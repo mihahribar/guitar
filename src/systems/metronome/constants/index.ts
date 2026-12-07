@@ -73,6 +73,24 @@ export const SUBDIVISIONS: RhythmPattern[] = [
     ],
   },
   {
+    id: 'dotted-eighth-sixteenth',
+    name: 'Dotted eighth and sixteenth',
+    category: 'sixteenths',
+    notes: [
+      { duration: 0.75, isRest: false },
+      { duration: 0.25, isRest: false },
+    ],
+  },
+  {
+    id: 'sixteenth-dotted-eighth',
+    name: 'Sixteenth and dotted eighth',
+    category: 'sixteenths',
+    notes: [
+      { duration: 0.25, isRest: false },
+      { duration: 0.75, isRest: false },
+    ],
+  },
+  {
     id: 'eighth-two-sixteenths',
     name: 'Eighth and two sixteenths',
     category: 'sixteenths',
@@ -100,24 +118,6 @@ export const SUBDIVISIONS: RhythmPattern[] = [
       { duration: 0.25, isRest: false },
       { duration: 0.5, isRest: false },
       { duration: 0.25, isRest: false },
-    ],
-  },
-  {
-    id: 'dotted-eighth-sixteenth',
-    name: 'Dotted eighth and sixteenth',
-    category: 'sixteenths',
-    notes: [
-      { duration: 0.75, isRest: false },
-      { duration: 0.25, isRest: false },
-    ],
-  },
-  {
-    id: 'sixteenth-dotted-eighth',
-    name: 'Sixteenth and dotted eighth',
-    category: 'sixteenths',
-    notes: [
-      { duration: 0.25, isRest: false },
-      { duration: 0.75, isRest: false },
     ],
   },
   {

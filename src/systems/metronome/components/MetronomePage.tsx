@@ -198,14 +198,13 @@ export default function MetronomePage() {
                     aria-pressed={selected}
                     aria-label={option.name}
                     title={option.name}
-                    className={`p-2 rounded-lg border-2 transition-all flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    className={`p-1 rounded-lg border-2 transition-all flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       selected
                         ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
                     }`}
                   >
-                    {/* Same size as the rhythm page's pattern picker */}
-                    <div className="w-12 h-12 text-gray-700 dark:text-gray-300">
+                    <div className="w-14 h-14 text-gray-700 dark:text-gray-300">
                       <NotationDisplay pattern={option} />
                     </div>
                   </button>
