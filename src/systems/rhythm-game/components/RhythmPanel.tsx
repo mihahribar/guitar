@@ -8,7 +8,7 @@
 import React from 'react';
 import type { RhythmPanelProps } from '../types';
 import { getPatternNameOnBeat } from '../utils/rhythmUtils';
-import { NotationDisplay } from './NotationDisplay';
+import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 
 /**
  * Individual rhythm panel showing one beat's pattern

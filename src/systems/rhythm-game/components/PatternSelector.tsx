@@ -10,7 +10,7 @@ import Modal from '@/shared/components/Modal';
 import type { RhythmPattern, SubdivisionType } from '../types';
 import { ALL_PATTERNS, PATTERNS_BY_CATEGORY, CATEGORY_DISPLAY_NAMES } from '../constants';
 import { getPatternNameOnBeat } from '../utils/rhythmUtils';
-import { NotationDisplay } from './NotationDisplay';
+import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 
 interface PatternSelectorProps {
   /** Whether the selector is open */
