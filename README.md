@@ -16,6 +16,7 @@ An interactive web application for learning various guitar system with a modular
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
 - **Rhythm Practice** - Interactive rhythm training with musical notation display, customizable BPM, and audio feedback
+- **Metronome** - 1-240 BPM with tap tempo, 1-12 beats per bar, an accented first beat, 12 subdivisions and a stop timer
 - **Shareable links** - Every page keeps its settings in the URL, so a teacher can send a link to an exact exercise
 - **Dark/Light theme toggle** with system preference detection
 - Authentic neck inlay dots for reference
@@ -128,9 +129,19 @@ set their own floor in that range; CI runs Node 24).
 - Enable "Random Change" to have patterns randomly change after each cycle
 - Use "Randomize" to shuffle all patterns at once
 
+### Metronome
+
+- Click "Metronome" to open it
+- Set the tempo with the slider or the − and + buttons, or press Tap in time with a song
+- Pick beats per bar, and turn "Stress first beat" on or off
+- Pick a subdivision to add quieter clicks between the beats: eighths, triplets, sixteenths, dotted, offbeat, swing or triplet offbeats
+- Turn on the timer to stop the metronome after a set time
+- **Space** starts and stops, **↑**/**↓** change the tempo by 1 (with **Shift** by 10), **T** taps
+
 ### Sharing a Setup
 
-Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/rhythm/`), and the
+Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/rhythm/`,
+`/metronome/`), and the
 address bar always holds the page's current settings. Set up an exercise, then press the share
 button in the top bar: it opens the share sheet on phones and copies the link everywhere else.
 Opening the link restores the same setup, and reloading the page keeps yours.

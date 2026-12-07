@@ -12,6 +12,11 @@ export default function AppNavigation() {
     { page: 'triads', label: 'Triads', description: 'Triad inversions on string sets' },
     { page: 'sevenths', label: '7ths', description: 'Seventh chord inversions on string sets' },
     { page: 'rhythm', label: 'Rhythm', description: 'Practice rhythm patterns' },
+    {
+      page: 'metronome',
+      label: 'Metronome',
+      description: 'Click track with subdivisions and a timer',
+    },
   ];
 
   return (
