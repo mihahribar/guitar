@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PATTERNS, PATTERNS_BY_CATEGORY } from '.';
 import type { RhythmNote } from '../types';
-import { getPlayedSlots } from '../utils/rhythmUtils';
+import { getPlayedSlots } from '@/shared/utils/rhythmNotation';
 
 const onsets = (notes: RhythmNote[], slotCount: number) =>
   getPlayedSlots(notes, slotCount)

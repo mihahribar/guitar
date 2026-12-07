@@ -5,36 +5,8 @@
  * for the rhythm practice feature.
  */
 
-/**
- * Subdivision type for rhythm patterns
- * Defines how a beat is divided
- */
-export type SubdivisionType = 'quarter' | 'eighths' | 'sixteenths' | 'triplets';
-
-/**
- * Individual note within a rhythm pattern
- */
-export interface RhythmNote {
-  /** Duration as fraction of a beat (e.g., 0.5 for eighth, 0.25 for sixteenth) */
-  duration: number;
-  /** Whether this is a rest (silence) */
-  isRest: boolean;
-}
-
-/**
- * Complete rhythm pattern for one beat
- * Note durations must sum to 1.0
- */
-export interface RhythmPattern {
-  /** Unique identifier for the pattern */
-  id: string;
-  /** Human-readable name (e.g., "Two Eighths", "Four Sixteenths") */
-  name: string;
-  /** Array of notes in the pattern */
-  notes: RhythmNote[];
-  /** Category for grouping in UI */
-  category: SubdivisionType;
-}
+export type { RhythmNote, RhythmPattern, SubdivisionType } from '@/shared/types/rhythm';
+import type { RhythmPattern, SubdivisionType } from '@/shared/types/rhythm';
 
 /**
  * Panel index (0-3) for the 2x2 grid
@@ -127,14 +99,4 @@ export interface RhythmPanelProps {
   panelIndex: PanelIndex;
   /** Click handler for pattern selection */
   onSelectPattern: () => void;
-}
-
-/**
- * Props for notation display component
- */
-export interface NotationDisplayProps {
-  /** Pattern to render as music notation */
-  pattern: RhythmPattern;
-  /** Optional className for styling */
-  className?: string;
 }

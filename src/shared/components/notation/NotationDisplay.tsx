@@ -7,10 +7,9 @@
  * pattern reads the same way as "1 e & a".
  */
 
-import React, { useMemo } from 'react';
-import type { NotationDisplayProps } from '../types';
-import type { RhythmNote } from '../types';
-import { getPlayedSlots } from '../utils/rhythmUtils';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import type { RhythmNote, RhythmPattern } from '../../types/rhythm';
+import { getPlayedSlots } from '../../utils/rhythmNotation';
 import {
   QuarterNote,
   QuarterRest,
@@ -144,8 +143,23 @@ const renderSixteenthGrid = (notes: RhythmNote[]): React.ReactElement => {
   );
 };
 
+interface NotationDisplayProps {
+  /** Pattern to render as music notation */
+  pattern: RhythmPattern;
+  /** Optional className for styling */
+  className?: string;
+}
+
 /**
- * Main notation display component
+ * Size of the window onto the notation. It is fixed so every pattern draws at
+ * the same scale, and tall enough for a triplet bracket over note heads.
+ */
+const VIEW_WIDTH = 70;
+const VIEW_HEIGHT = 60;
+
+/**
+ * Main notation display component. The notation is centered in its box after
+ * it renders, because each pattern's drawing has a different width and height.
  */
 export const NotationDisplay: React.FC<NotationDisplayProps> = ({ pattern, className = '' }) => {
   const renderedNotation = useMemo(() => {
@@ -165,13 +179,24 @@ export const NotationDisplay: React.FC<NotationDisplayProps> = ({ pattern, class
     }
   }, [pattern]);
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const notationRef = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    const box = notationRef.current?.getBBox();
+    if (!box || !svgRef.current) return;
+    const x = box.x + box.width / 2 - VIEW_WIDTH / 2;
+    const y = box.y + box.height / 2 - VIEW_HEIGHT / 2;
+    svgRef.current.setAttribute('viewBox', `${x} ${y} ${VIEW_WIDTH} ${VIEW_HEIGHT}`);
+  }, [renderedNotation]);
+
   return (
     <svg
-      viewBox="0 0 70 50"
+      ref={svgRef}
+      viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       className={`w-full h-full ${className}`}
       aria-label={`Rhythm pattern: ${pattern.name}`}
     >
-      <g transform="translate(5, 35)">{renderedNotation}</g>
+      <g ref={notationRef}>{renderedNotation}</g>
     </svg>
   );
 };
