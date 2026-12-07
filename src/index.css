@@ -77,3 +77,80 @@ body {
     animation: none;
   }
 }
+
+/* Tempo slider on the metronome page
+   The native look is turned off so the handle can be larger and easier to grab.
+   --fill is a percentage the page sets inline from the tempo. It sets how far
+   the coloured part of the track reaches, and how far the colour has moved
+   from soft to deep. */
+.tempo-slider {
+  --track: var(--color-gray-200);
+  /* Soft at slow tempos, deep and saturated at fast ones */
+  --slow: var(--color-blue-300);
+  --fast: var(--color-blue-600);
+  --accent: color-mix(in oklch, var(--fast) var(--fill), var(--slow));
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dark .tempo-slider {
+  --track: var(--color-gray-700);
+}
+
+.tempo-slider::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
+}
+
+.tempo-slider::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
+}
+
+.tempo-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  /* Centers the handle on the 0.375rem track */
+  margin-top: -0.5625rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: transform 100ms;
+}
+
+.tempo-slider::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: transform 100ms;
+}
+
+.tempo-slider:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.tempo-slider:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+.tempo-slider:focus-visible {
+  outline: none;
+}
+
+.tempo-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--color-blue-300);
+}
+
+.tempo-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--color-blue-300);
+}

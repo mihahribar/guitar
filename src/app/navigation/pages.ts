@@ -1,5 +1,5 @@
 /** Every page in the app; the build also emits one index.html per page from this list */
-export const APP_PAGES = ['caged', '3nps', 'triads', 'sevenths', 'rhythm'] as const;
+export const APP_PAGES = ['caged', '3nps', 'triads', 'sevenths', 'rhythm', 'metronome'] as const;
 
 export type AppPage = (typeof APP_PAGES)[number];
 
