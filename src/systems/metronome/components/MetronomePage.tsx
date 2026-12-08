@@ -69,7 +69,7 @@ export default function MetronomePage() {
 
         <section
           aria-label="Tempo"
-          className="rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-6"
+          className="rounded-lg shadow-sm p-6 bg-gray-50 dark:bg-gray-800/60 space-y-6"
         >
           {/* Beat lights; the accented first beat is larger */}
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3" aria-hidden="true">
@@ -147,7 +147,7 @@ export default function MetronomePage() {
             </button>
             <button
               onClick={metronome.tap}
-              className="w-28 py-3 rounded-xl font-semibold cursor-pointer bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-28 py-3 rounded-xl font-semibold cursor-pointer bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label="Tap tempo: tap in time to set the BPM"
             >
               Tap
