@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SCALE_DEFINITIONS } from './scales';
+import { BLUE_NOTE, SCALE_DEFINITIONS } from './scales';
 import type { ScaleType } from './scales';
 
 describe('SCALE_DEFINITIONS', () => {
@@ -88,5 +88,24 @@ describe('SCALE_DEFINITIONS', () => {
     expect(SCALE_DEFINITIONS.lydian.category).toBe('mode');
     expect(SCALE_DEFINITIONS.mixolydian.category).toBe('mode');
     expect(SCALE_DEFINITIONS.locrian.category).toBe('mode');
+  });
+});
+
+describe('BLUE_NOTE', () => {
+  it('adds the ♭5 over minor: A minor blues gets D#/E♭', () => {
+    const A = 9;
+    expect((A + BLUE_NOTE.minor.interval) % 12).toBe(3);
+    expect(BLUE_NOTE.minor.label).toBe('♭5');
+  });
+
+  it('adds the ♭3 over major: C major blues gets E♭', () => {
+    const C = 0;
+    expect((C + BLUE_NOTE.major.interval) % 12).toBe(3);
+    expect(BLUE_NOTE.major.label).toBe('♭3');
+  });
+
+  it('never adds a tone of the matching triad', () => {
+    expect([0, 4, 7]).not.toContain(BLUE_NOTE.major.interval);
+    expect([0, 3, 7]).not.toContain(BLUE_NOTE.minor.interval);
   });
 });

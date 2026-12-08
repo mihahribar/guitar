@@ -54,7 +54,22 @@ interface FretboardDisplayProps {
    * No-op when undefined or when the table already fits the container.
    */
   scrollToFret?: number;
+  /**
+   * Optional label for an accent note drawn outside the main pattern (e.g. the
+   * blues "♭5"). A position with a label and no main dot gets a labelled blue dot,
+   * in place of the overlay or scale dot.
+   */
+  getAccentLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  /**
+   * Fade the body of every main dot so an overlay reads on its own. Rings and the
+   * key note indicator stay at full strength.
+   */
+  dimMainDots?: boolean;
 }
+
+/** Blue body for an accent note, shared by the fret dots and the open-string labels */
+const ACCENT_CLASSES =
+  'border-2 border-blue-600 dark:border-blue-400 bg-blue-600/30 dark:bg-blue-400/30 text-blue-900 dark:text-blue-100';
 
 /**
  * Shared guitar fretboard display component for all learning systems
@@ -102,6 +117,8 @@ function FretboardDisplay({
   keyNoteIndicator = 'R',
   getDotLabel,
   scrollToFret,
+  getAccentLabel,
+  dimMainDots = false,
 }: FretboardDisplayProps) {
   const defaultAriaLabel =
     ariaLabel ||
@@ -158,12 +175,13 @@ function FretboardDisplay({
     const isKey = isKeyNote(si, 0);
     const isPent = showOverlay && shouldShowOverlayDot(si, 0);
     const isScale = showScaleOverlay && !!shouldShowScaleDot?.(si, 0);
+    const accentLabel = getAccentLabel?.(si, 0);
 
     // Always render the letter inside the same fixed-size centered box, so the
     // label sits in the exact same spot whether or not it gets circled.
     const layout = 'inline-flex items-center justify-center w-6 h-6 rounded-full';
 
-    if (!hasMain && !isPent && !isScale) {
+    if (!hasMain && !isPent && !isScale && !accentLabel) {
       return <span className={layout}>{stringName}</span>;
     }
 
@@ -174,11 +192,39 @@ function FretboardDisplay({
     if (hasMain) {
       const baseStyle = getDotStyle(si, 0) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
+      const ariaLabel = `${openLabel}${isKey ? ' (root note)' : ''}`;
+      if (dimMainDots) {
+        // Faded body under full-strength rings and letter
+        return (
+          <span
+            className={`${badgeBase} relative text-gray-900 dark:text-white`}
+            style={ringShadow ? { boxShadow: ringShadow } : undefined}
+            aria-label={ariaLabel}
+          >
+            <span className="absolute inset-0 rounded-full opacity-35" style={baseStyle} />
+            <span className="relative">{stringName}</span>
+          </span>
+        );
+      }
       return (
         <span
           className={`${badgeBase} text-white`}
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${openLabel}${isKey ? ' (root note)' : ''}`}
+          aria-label={ariaLabel}
+        >
+          {stringName}
+        </span>
+      );
+    }
+
+    // Accent note (e.g. the blue note): blue circle, violet ring if scale too.
+    if (accentLabel) {
+      const ringShadow = isScale ? `0 0 0 2px var(--ring-scale)` : undefined;
+      return (
+        <span
+          className={`${badgeBase} ${ACCENT_CLASSES}`}
+          style={ringShadow ? { boxShadow: ringShadow } : undefined}
+          aria-label={`${openLabel} (blue note ${accentLabel})`}
         >
           {stringName}
         </span>
@@ -218,19 +264,44 @@ function FretboardDisplay({
     const isKey = isKeyNote(si, fi);
     const isPent = showOverlay && shouldShowOverlayDot(si, fi);
     const isScale = showScaleOverlay && !!shouldShowScaleDot?.(si, fi);
+    const accentLabel = getAccentLabel?.(si, fi);
 
     let dot: React.ReactNode = null;
     if (hasMain) {
       const baseStyle = getDotStyle(si, fi) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
       const dotLabel = getDotLabel?.(si, fi);
-      dot = (
+      const ariaLabel = `${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`;
+      const text = dotLabel ?? (isKey ? keyNoteIndicator : '');
+      dot = dimMainDots ? (
+        // Faded body in its own layer, so the rings and the label keep full strength
+        <div
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-gray-900 dark:text-white text-xs font-medium fretboard-rings"
+          style={ringShadow ? { boxShadow: ringShadow } : undefined}
+          aria-label={ariaLabel}
+        >
+          <span className="absolute inset-0 rounded-full opacity-35" style={baseStyle} />
+          <span className="relative">{text}</span>
+        </div>
+      ) : (
         <div
           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
+          aria-label={ariaLabel}
         >
-          {dotLabel ?? (isKey ? keyNoteIndicator : '')}
+          {text}
+        </div>
+      );
+    } else if (accentLabel) {
+      // Accent note (e.g. the blue note): labelled blue dot, violet ring if scale too.
+      const ringShadow = isScale ? `0 0 0 2px var(--ring-scale)` : undefined;
+      dot = (
+        <div
+          className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold fretboard-rings ${ACCENT_CLASSES}`}
+          style={ringShadow ? { boxShadow: ringShadow } : undefined}
+          aria-label={`Blue note ${accentLabel}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
+        >
+          {accentLabel}
         </div>
       );
     } else if (isPent) {

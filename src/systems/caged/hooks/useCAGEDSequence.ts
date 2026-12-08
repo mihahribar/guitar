@@ -22,7 +22,7 @@ import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
  *
  * @param root - Pitch class of the chord root (0 = C … 11 = B)
  */
-function buildCAGEDSequence(root: number): CAGEDPosition[] {
+export function buildCAGEDSequence(root: number): CAGEDPosition[] {
   const positions: CAGEDPosition[] = [];
 
   for (const shape of FULL_CAGED_SEQUENCE) {

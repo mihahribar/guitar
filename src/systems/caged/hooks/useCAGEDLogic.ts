@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { ChordQuality } from '@/shared/types/core';
 import type { CAGEDPosition, ScaleType } from '../types';
 import { CHROMATIC_VALUES, CAGED_SHAPES_BY_QUALITY } from '../constants';
-import { SCALE_DEFINITIONS } from '../constants/scales';
+import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import {
   getNoteNameAtFret,
   shouldShowNoteName,
@@ -165,6 +165,15 @@ export function useCAGEDLogic(
     };
   }, [root, chordQuality]);
 
+  // The blue note added by the Blues option: ♭5 over minor, ♭3 over major
+  const isBlueNoteAtPosition = useMemo(() => {
+    const intervals = [BLUE_NOTE[chordQuality].interval];
+
+    return (stringIndex: number, fretNumber: number) => {
+      return isPentatonicNote(stringIndex, fretNumber, root, intervals);
+    };
+  }, [root, chordQuality]);
+
   // Scale note detection using selected scale type
   const isScaleNoteAtPosition = useMemo(() => {
     const intervals = SCALE_DEFINITIONS[selectedScale].intervals;
@@ -193,6 +202,7 @@ export function useCAGEDLogic(
     createGradientStyle,
     isPentatonicNote: isPentatonicNoteAtPosition,
     getPentatonicPositions: allPentatonicPositions,
+    isBlueNote: isBlueNoteAtPosition,
     isScaleNote: isScaleNoteAtPosition,
     getScalePositions: allScalePositions,
     getNoteNameAtFret,

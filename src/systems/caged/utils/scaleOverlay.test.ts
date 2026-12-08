@@ -2,10 +2,14 @@ import { describe, it, expect } from 'vitest';
 import {
   absoluteOpenPitches,
   dedupeUnisonsByLowestFret,
+  isInRanges,
+  pentatonicBoxRanges,
   positionKey,
   scaleWindow,
 } from './scaleOverlay';
-import { STANDARD_TUNING } from '@/shared/utils/musicTheory';
+import { BLUE_NOTE } from '../constants/scales';
+import { buildCAGEDSequence } from '../hooks/useCAGEDSequence';
+import { FRETBOARD_CONSTANTS, STANDARD_TUNING, isPentatonicNote } from '@/shared/utils/musicTheory';
 
 // String indices: 0 = high E, 1 = B, 2 = G, 3 = D, 4 = A, 5 = low E
 describe('absoluteOpenPitches', () => {
@@ -92,5 +96,76 @@ describe('scaleWindow', () => {
 describe('positionKey', () => {
   it('builds a stable string-fret key', () => {
     expect(positionKey(2, 13)).toBe('2-13');
+  });
+});
+
+describe('pentatonicBoxRanges', () => {
+  it('offsets the box pattern by the shape base fret', () => {
+    // Major E shape box spans -1..2 around its base; minor C shape box 0..4
+    expect(pentatonicBoxRanges([{ shape: 'E', basePosition: 5 }], 'major')).toEqual([
+      { start: 4, end: 7 },
+    ]);
+    expect(pentatonicBoxRanges([{ shape: 'C', basePosition: 3 }], 'minor')).toEqual([
+      { start: 3, end: 7 },
+    ]);
+  });
+
+  it('keeps the box on the neck at the open position', () => {
+    expect(pentatonicBoxRanges([{ shape: 'E', basePosition: 0 }], 'major')).toEqual([
+      { start: 0, end: 2 },
+    ]);
+  });
+
+  it('gives one range per stacked shape', () => {
+    const ranges = pentatonicBoxRanges(
+      [
+        { shape: 'E', basePosition: 5 },
+        { shape: 'D', basePosition: 7 },
+      ],
+      'major'
+    );
+    expect(ranges).toEqual([
+      { start: 4, end: 7 },
+      { start: 6, end: 10 },
+    ]);
+  });
+});
+
+describe('isInRanges', () => {
+  it('treats null as the whole neck', () => {
+    expect(isInRanges(0, null)).toBe(true);
+    expect(isInRanges(21, null)).toBe(true);
+  });
+
+  it('includes both ends of a range', () => {
+    const ranges = [{ start: 4, end: 7 }];
+    expect(isInRanges(4, ranges)).toBe(true);
+    expect(isInRanges(7, ranges)).toBe(true);
+    expect(isInRanges(3, ranges)).toBe(false);
+    expect(isInRanges(8, ranges)).toBe(false);
+  });
+});
+
+describe('blue note inside every pentatonic box', () => {
+  it('draws at least one blue note in each box, for every root and quality', () => {
+    for (let root = 0; root < 12; root++) {
+      for (const quality of ['major', 'minor'] as const) {
+        const blue = [BLUE_NOTE[quality].interval];
+        for (const entry of buildCAGEDSequence(root)) {
+          const [{ start, end }] = pentatonicBoxRanges([entry], quality);
+          let found = false;
+          for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length && !found; stringIndex++) {
+            for (
+              let fret = start;
+              fret <= Math.min(end, FRETBOARD_CONSTANTS.MAX_FRET) && !found;
+              fret++
+            ) {
+              found = isPentatonicNote(stringIndex, fret, root, blue);
+            }
+          }
+          expect(found, `root ${root} ${quality} ${entry.shape}@${entry.basePosition}`).toBe(true);
+        }
+      }
+    }
   });
 });

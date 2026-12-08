@@ -12,7 +12,7 @@ An interactive web application for learning various guitar system with a modular
 - **3NPS Scale System** - Three-notes-per-string major scale in all 12 keys, as two-string "dominoes" or full six-string positions, one color per mode
 - **Triads** - Major, minor, diminished and augmented triads in every inversion on the four three-string sets, labelled by chord tone
 - **7ths** - Major 7, dominant 7, minor 7, minor 7♭5 and diminished 7 chords in every inversion, as drop 2 and drop 3 voicings on three four-string sets, labelled by chord tone
-- **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context
+- **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context, with a Blues option that adds the blue note (♭5 over minor, ♭3 over major) and a Dim chord option that fades the shape
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
 - **Rhythm Practice** - Interactive rhythm training with musical notation display, customizable BPM, and audio feedback
@@ -48,7 +48,7 @@ set their own floor in that range; CI runs Node 24).
 - **Tap a chip to stack it** on the fretboard; tap again to remove it. Shift-click shows that position on its own
 - Use Previous/Next to walk every selected position one step up or down the neck together
 - Toggle "Show All Shapes" to light up the whole neck; switching it back off restores the selection you had
-- Toggle "Pentatonic Scale" to overlay major/minor pentatonic scale notes in green
+- Toggle "Pentatonic Scale" to overlay major/minor pentatonic scale notes in green; tick "Blues" for the blue note and "Dim chord" to fade the chord dots
 - Toggle "Scale" to overlay a chosen scale or mode, and pick the scale from the dropdown
 - Toggle "All Notes" to display natural note names on fret positions for easy navigation
 
@@ -148,14 +148,14 @@ Opening the link restores the same setup, and reloading the page keeps yours.
 
 Settings left at their defaults are left out of the link. Links can also be written by hand:
 
-| Page                | Params                                                                                                   | Example                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| All fretboard pages | `key` root note (`G`, `F#` or `Fs`, `Bb`)                                                                | `key=G`                                                      |
-| CAGED               | `q` major/minor, `pos` positions (or `all`), `penta=1`, `notes=1`, `scale` overlay                       | `/caged/?key=G&q=minor&pos=0,2&scale=dorian`                 |
-| 3NPS                | `modes` by name, `pair` low string (6-2), `strings=all`, `at` fret, `neck=1`, `notes=1`                  | `/3nps/?key=A&modes=ionian,lydian&pair=5`                    |
-| Triads              | `q` quality, `inv` inversions (0-2), `sets` (EAD, ADG, DGB, GBE), `at`, `neck=1`, `notes=1`              | `/triads/?key=D&q=minor&inv=1,2&sets=DGB,GBE`                |
-| 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1` | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
-| Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`   | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
+| Page                | Params                                                                                                       | Example                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| All fretboard pages | `key` root note (`G`, `F#` or `Fs`, `Bb`)                                                                    | `key=G`                                                      |
+| CAGED               | `q` major/minor, `pos` positions (or `all`), `penta=1` (with `blues=1`, `dim=1`), `notes=1`, `scale` overlay | `/caged/?key=G&q=minor&pos=0,2&scale=dorian`                 |
+| 3NPS                | `modes` by name, `pair` low string (6-2), `strings=all`, `at` fret, `neck=1`, `notes=1`                      | `/3nps/?key=A&modes=ionian,lydian&pair=5`                    |
+| Triads              | `q` quality, `inv` inversions (0-2), `sets` (EAD, ADG, DGB, GBE), `at`, `neck=1`, `notes=1`                  | `/triads/?key=D&q=minor&inv=1,2&sets=DGB,GBE`                |
+| 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1`     | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
+| Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`       | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
 
 Anything the app doesn't recognise falls back to its default, and `at` (the fret the selection
 sits near) snaps to the nearest real position.
