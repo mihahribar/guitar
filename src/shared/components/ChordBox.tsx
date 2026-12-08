@@ -360,6 +360,7 @@ function ChordBox({
                       aria-label={cellLabel}
                       aria-selected={selected}
                       tabIndex={isFocus ? 0 : -1}
+                      onFocus={() => setFocus({ string, row })}
                       onClick={() => {
                         setFocus({ string, row });
                         activate(string, row);
