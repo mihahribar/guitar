@@ -218,10 +218,10 @@ src/
 │   └── navigation/        # Page list and paths, navigation context, top bar
 ├── shared/                 # Reusable components, utilities, and types
 │   ├── components/        # Shared UI components (FretboardDisplay, voicing page, modal)
-│   ├── constants/         # Fretboard and music theory constants
+│   ├── constants/         # Fretboard, music theory, triad and seventh chord constants
 │   ├── hooks/             # Shared React hooks (URL settings sync)
 │   ├── types/            # Shared TypeScript type definitions
-│   └── utils/            # Shared utilities (music theory, chord voicings, selection reducer, URL params)
+│   └── utils/            # Shared utilities (music theory, chord voicings, triad and seventh sequences, selection reducer, URL params)
 ├── systems/              # Modular learning systems
 │   ├── caged/           # CAGED chord system module
 │   │   ├── components/  # CAGED-specific components
@@ -237,15 +237,15 @@ src/
 │   │   └── utils/       # Pattern and sequence generation (+ tests)
 │   ├── triads/          # Triads system module
 │   │   ├── components/  # Triads page (renders the shared VoicingPage)
-│   │   ├── constants/   # Qualities, inversion colours, string sets
-│   │   ├── types/       # Triads system types
-│   │   ├── utils/       # Triad and sequence generation (+ tests)
+│   │   ├── constants/   # Help text
+│   │   ├── types/       # Triads selection state
+│   │   ├── utils/       # Triad sequence and selection tests
 │   │   └── system.ts    # VoicingSystem definition: labels, string set chips, link names
 │   ├── sevenths/        # Seventh chords (7ths) system module
 │   │   ├── components/  # 7ths page (renders the shared VoicingPage)
-│   │   ├── constants/   # Qualities, inversion colours, string sets
-│   │   ├── types/       # 7ths system types
-│   │   ├── utils/       # Seventh chord sequences (+ tests)
+│   │   ├── constants/   # Help text
+│   │   ├── types/       # 7ths selection state
+│   │   ├── utils/       # Seventh chord sequence and selection tests
 │   │   └── system.ts    # VoicingSystem definition: labels, string set chips, link names
 │   ├── chords/          # Chord finder system module
 │   │   ├── components/  # Chords page and the name display

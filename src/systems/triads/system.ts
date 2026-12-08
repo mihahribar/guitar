@@ -2,9 +2,10 @@ import type { StringIndex } from '@/shared/types/core';
 import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared/types/voicing';
 import { CHROMATIC_TO_NOTE_NAME } from '@/shared/utils/musicTheory';
 import { createVoicingSelection } from '@/shared/utils/voicingSelection';
-import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES, TRIADS_HELP } from './constants';
-import type { Inversion, TriadQuality } from './types';
-import { ALL_INVERSIONS, buildSequence } from './utils/triads';
+import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '@/shared/constants/triads';
+import { TRIADS_HELP } from './constants/help';
+import type { Inversion, TriadQuality } from '@/shared/types/triads';
+import { ALL_INVERSIONS, buildSequence } from '@/shared/utils/triads';
 
 /** The G-B pair is tuned a major third apart; sets starting on D or G cross it */
 const CROSSES_G_B: readonly number[] = [3, 2];

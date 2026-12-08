@@ -1,5 +1,5 @@
-import type { InversionInfo } from '@/shared/types/voicing';
-import type { StringSet, TriadQuality, TriadQualityInfo } from '../types';
+import type { InversionInfo } from '../types/voicing';
+import type { StringSet, TriadQuality, TriadQualityInfo } from '../types/triads';
 
 export const TRIAD_QUALITIES: Record<TriadQuality, TriadQualityInfo> = {
   major: { name: 'Major', short: 'Maj', intervals: [0, 4, 7], toneLabels: ['R', '3', '5'] },
@@ -36,5 +36,3 @@ export const STRING_SETS: readonly StringSet[] = [
 ] as const;
 
 export const STRINGS_PER_TRIAD = 3;
-
-export * from './help';

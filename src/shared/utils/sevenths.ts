@@ -1,8 +1,8 @@
-import type { StringIndex } from '@/shared/types/core';
-import type { VoicingLayout } from '@/shared/types/voicing';
-import { buildVoicingSequence } from '@/shared/utils/voicings';
-import { SEVENTH_QUALITIES, STRING_SETS } from '../constants';
-import type { Inversion, SeventhChord, SeventhQuality, StringSetId } from '../types';
+import type { StringIndex } from '../types/core';
+import type { VoicingLayout } from '../types/voicing';
+import { buildVoicingSequence } from './voicings';
+import { SEVENTH_QUALITIES, STRING_SETS } from '../constants/sevenths';
+import type { Inversion, SeventhChord, SeventhQuality, StringSetId } from '../types/sevenths';
 
 /** Every inversion, in order */
 export const ALL_INVERSIONS: readonly Inversion[] = [0, 1, 2, 3];

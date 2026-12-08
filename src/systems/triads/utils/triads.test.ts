@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
-import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '../constants';
-import type { TriadsState, Inversion, Triad, TriadQuality } from '../types';
+import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '@/shared/constants/triads';
+import type { Inversion, Triad, TriadQuality } from '@/shared/types/triads';
+import type { TriadsState } from '../types';
 import type { VoicingSelectionAction } from '@/shared/types/voicing';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
 import {
@@ -13,7 +14,7 @@ import {
 import { voicingSelectionReducer } from '@/shared/utils/voicingSelection';
 import { decodeVoicingSelection, encodeVoicingSelection } from '@/shared/utils/voicingUrl';
 import { TRIADS } from '../system';
-import { ALL_INVERSIONS, buildSequence } from './triads';
+import { ALL_INVERSIONS, buildSequence } from '@/shared/utils/triads';
 
 const createInitialTriadsState = (root = 0) => TRIADS.url.initial(root);
 const triadsReducer = (
