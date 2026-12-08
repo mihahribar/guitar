@@ -15,13 +15,18 @@ import type { ChordType } from '../constants/chordTypes';
 
 type Labels = readonly (StringLabel | null)[];
 
+/** A chord by name alone: its root, type and bass note, all pitch classes */
+export interface ChordSpec {
+  root: number;
+  type: ChordType;
+  /** Equals `root` unless the chord is a slash chord */
+  bass: number;
+}
+
 /** One way to name the shape */
-export interface Reading {
+export interface Reading extends ChordSpec {
   /** Full name as printed and as written in a link, e.g. `Am7/C` */
   name: string;
-  root: number;
-  bass: number;
-  type: ChordType;
   /** Tones of the type that don't sound */
   omitted: number;
   /** Note and role per string, index 0 = high E; muted strings are `null` */
@@ -55,7 +60,8 @@ function labelsFor(
   });
 }
 
-function chordName(root: number, suffix: string, bass: number): string {
+/** Name of a chord as printed and written in a link, e.g. `Am7/C` */
+export function chordName(root: number, suffix: string, bass: number): string {
   const name = `${CHORD_NOTE_NAMES[root]}${suffix}`;
   return root === bass ? name : `${name}/${CHORD_NOTE_NAMES[bass]}`;
 }

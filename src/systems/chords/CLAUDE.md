@@ -1,6 +1,8 @@
 # Chords
 
-The chord finder: the player taps frets on the shared `ChordBox` (`src/shared/components/ChordBox.tsx`) and `utils/recognise.ts` names the chord. A chord dictionary is planned as a second mode on this page, reusing the box.
+A chord dictionary and finder on one page, both driving the shared `ChordBox` (`src/shared/components/ChordBox.tsx`). Tapping the box names the chord through `utils/recognise.ts`. Picking a root, type and bass in `components/ChordPicker.tsx` loads that chord through `findVoicings`.
+
+- **Picker** (`ChordPicker.tsx`): its selects show the active reading. They are not state of their own, so tapping the box updates them, and they show "—" when the shape names no chord. A pick loads the voicing nearest the current window (`nearestVoicing`), so switching chords keeps the player's place on the neck. The bass select offers only the chord's own tones. Some slash chords have no playable shape; the picker says so and leaves the box alone. A picked chord is written to the link as `frets` and `as`, like a tapped one, so the page has no mode param.
 
 - **String order**: shapes are indexed like the rest of the app, index 0 = high E. The box draws low E on the left, and the link writes low E first, so both reverse the index.
 - **Vocabulary**: `constants/chordTypes.ts` maps each type's semitones to the label shown under the string, plus the tones that may be missing. An unaltered 5th is always optional, a 13 may drop its 9 and 11, and an 11 may drop its 3rd. Table order is the last ranking key, so keep simpler types first.

@@ -15,7 +15,7 @@ An interactive web application for learning various guitar system with a modular
 - **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
-- **Chord Finder** - Tap frets on a chord box and get the chord's name, with each string's note and interval every other way to read the shape, and the same chord in each shape up the neck
+- **Chords** - Pick a chord to see its shapes up the neck, or tap frets on a chord box to get its name, with each string's note and interval and every other way to read the shape
 - **Rhythm Practice** - Interactive rhythm training with musical notation display, customizable BPM, and audio feedback
 - **Metronome** - 1-240 BPM with tap tempo, 1-12 beats per bar, an accented first beat, 12 subdivisions and a stop timer
 - **Shareable links** - Every page keeps its settings in the URL, so a teacher can send a link to an exact exercise
@@ -119,9 +119,10 @@ set their own floor in that range; CI runs Node 24).
 - **Space**: Toggle whole neck
 - **N**: Toggle all notes display
 
-### Chord Finder
+### Chords
 
 - Click "Chords" to open it
+- Pick a root, a type and a bass note to load that chord in the shape nearest where you are on the neck
 - Tap a fret on a string to place its dot, and tap the dot again to mute the string
 - Tap above the nut to switch a string between open (o) and muted (x)
 - Use ▲ and ▼ beside the box to look further up the neck; a dot outside the box shows its fret number at the edge
