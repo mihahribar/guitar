@@ -1,0 +1,95 @@
+import FretboardDisplay from '@/shared/components/FretboardDisplay';
+import SystemHelp from '@/shared/components/SystemHelp';
+import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
+import { PROGRESSIONS_HELP } from '../constants/help';
+import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
+import { useProgressionLogic } from '../hooks/useProgressionLogic';
+import { useProgressionState } from '../hooks/useProgressionState';
+import { KEY_NAMES } from '../utils/harmony';
+import ProgressionControls from './ProgressionControls';
+import ProgressionStrip from './ProgressionStrip';
+
+const never = () => false;
+
+/**
+ * Chords in a major key, one at a time: the current chord as solid dots, the
+ * next chord as dashed ghosts, and a ring on each note the next chord keeps.
+ * Each chord's voicing is chosen so the fingers move as little as possible.
+ */
+export default function ProgressionsPage() {
+  const { state, actions } = useProgressionState();
+  const {
+    chords,
+    currentChord,
+    nextChord,
+    isDraft,
+    shouldShowDot,
+    getDotStyle,
+    getDotLabel,
+    getDotDescription,
+    scrollToFret,
+  } = useProgressionLogic(state);
+  useProgressionKeyboard(actions);
+
+  const keyName = `${KEY_NAMES[state.key]} major`;
+  const showing = currentChord
+    ? `${currentChord.name} (${currentChord.numeral})${nextChord ? `, then ${nextChord.name}` : ''}`
+    : 'no chord';
+
+  return (
+    <div className="max-w-6xl mx-auto p-8">
+      <ProgressionControls state={state} actions={actions} />
+      <ProgressionStrip chords={chords} step={state.step} actions={actions} />
+
+      {isDraft && (
+        <p className="text-center text-sm text-gray-600 dark:text-gray-400 mb-4" role="status">
+          Add at least two chords to see how they connect.
+        </p>
+      )}
+
+      <FretboardDisplay
+        selectedRoot={KEY_NAMES[state.key]}
+        currentPattern={showing}
+        showAllPatterns={false}
+        showOverlay={false}
+        showNoteNames={false}
+        shouldShowDot={shouldShowDot}
+        getDotStyle={getDotStyle}
+        getDotLabel={getDotLabel}
+        getDotDescription={getDotDescription}
+        isKeyNote={never}
+        shouldShowOverlayDot={never}
+        shouldShowNoteName={shouldShowNoteName}
+        getNoteNameAtFret={getNoteNameAtFret}
+        ariaLabel={`Guitar fretboard in ${keyName} showing ${showing}`}
+        scrollToFret={scrollToFret}
+      />
+
+      {!isDraft && (
+        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs text-gray-600 dark:text-gray-400">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500" aria-hidden />
+            this chord
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span
+              className="inline-block w-3.5 h-3.5 rounded-full border-2 border-dashed border-gray-500"
+              aria-hidden
+            />
+            next chord
+          </span>
+          <span className="flex items-center gap-1.5 fretboard-rings">
+            <span
+              className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500"
+              style={{ boxShadow: '0 0 0 2px var(--ring-key)' }}
+              aria-hidden
+            />
+            stays for the next chord
+          </span>
+        </p>
+      )}
+
+      <SystemHelp content={PROGRESSIONS_HELP} />
+    </div>
+  );
+}

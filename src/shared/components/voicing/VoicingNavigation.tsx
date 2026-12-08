@@ -1,6 +1,7 @@
 import Kbd from '../Kbd';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
+import { navButtonClass, segmentActiveClass, segmentButtonClass, segmentIdleClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -19,18 +20,8 @@ interface VoicingNavigationProps<Q extends string, I extends number, S extends s
   onToggleAllInversions: () => void;
 }
 
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
-
 const inversionButtonClass =
   'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
-
-const segmentButtonClass =
-  'px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700';
-
-const segmentActiveClass = 'bg-blue-600 text-white shadow-sm focus:ring-blue-500';
-const segmentIdleClass =
-  'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400';
 
 export default function VoicingNavigation<
   Q extends string,

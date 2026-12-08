@@ -64,6 +64,12 @@ export const NAV_GROUPS: NavGroup[] = [
         shortLabel: 'Chords',
         description: 'Chord shapes up the neck, and the name of any shape you tap',
       },
+      {
+        page: 'progressions',
+        label: 'Progressions',
+        shortLabel: 'Progs',
+        description: 'Chords in a key, voice-led one to the next',
+      },
     ],
   },
   {

@@ -1,0 +1,145 @@
+import {
+  segmentActiveClass,
+  segmentButtonClass,
+  segmentIdleClass,
+} from '@/shared/components/voicing/styles';
+import { FAMILIES, FAMILY_ORDER } from '../system';
+import type { ProgressionActions } from '../hooks/useProgressionState';
+import { chordInKey, DEGREES, KEY_NAMES, PRESETS } from '../utils/harmony';
+import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
+
+const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1';
+const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
+const smallButtonClass =
+  'px-3 py-1.5 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-40 disabled:cursor-default';
+
+const segment = (active: boolean) =>
+  `${segmentButtonClass} ${active ? segmentActiveClass : segmentIdleClass}`;
+
+/** Key, triads or 7ths, string set, presets and the progression builder */
+export default function ProgressionControls({
+  state,
+  actions,
+}: {
+  state: ProgressionState;
+  actions: ProgressionActions;
+}) {
+  const { key, family, degrees, stringSet } = state;
+  const progressionId = degrees.join('-');
+
+  return (
+    <div className="flex flex-col gap-6 mb-6">
+      <div className="flex flex-wrap items-start justify-center gap-6">
+        <label className="flex flex-col items-center gap-2">
+          <span className={labelClass}>Key</span>
+          <select
+            value={key}
+            onChange={(e) => actions.setKey(Number(e.target.value))}
+            className="rounded-lg px-4 py-2 bg-blue-600 text-white font-medium focus:ring-2 focus:ring-blue-300 focus:outline-none cursor-pointer shadow-md"
+            aria-label="Select the major key"
+          >
+            {KEY_NAMES.map((name, pitchClass) => (
+              <option key={name} value={pitchClass} className="bg-gray-800 text-white">
+                {name} major
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex flex-col items-center gap-2">
+          <span className={labelClass}>Chords</span>
+          <div className={groupClass} role="group" aria-label="Triads or seventh chords">
+            {FAMILY_ORDER.map((option) => (
+              <button
+                key={option}
+                onClick={() => actions.setFamily(option)}
+                className={segment(option === family)}
+                aria-pressed={option === family}
+              >
+                {FAMILIES[option].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <span className={labelClass}>Strings</span>
+          <div className={groupClass} role="group" aria-label="String set">
+            {FAMILIES[family].stringSets.map((set) => (
+              <button
+                key={set.id}
+                onClick={() => actions.setStringSet(set.id)}
+                className={segment(set.id === stringSet)}
+                aria-pressed={set.id === stringSet}
+                aria-label={set.ariaLabel}
+                title={`${set.ariaLabel} (↑↓)`}
+              >
+                {set.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-2">
+        <span className={labelClass}>Progression</span>
+        <div className={groupClass} role="group" aria-label="Common progressions">
+          {PRESETS.map((preset) => {
+            const active = preset.degrees.join('-') === progressionId;
+            return (
+              <button
+                key={preset.label}
+                onClick={() => actions.setProgression(preset.degrees)}
+                className={segment(active)}
+                aria-pressed={active}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-2">
+        <span className={labelClass}>Build your own: tap chords to add them</span>
+        <div
+          className="flex flex-wrap justify-center gap-1.5"
+          role="group"
+          aria-label="Add a chord"
+        >
+          {DEGREES.map((degree) => {
+            const chord = chordInKey(key, degree, family);
+            return (
+              <button
+                key={degree}
+                onClick={() => actions.appendDegree(degree)}
+                disabled={degrees.length >= MAX_CHORDS}
+                className={`${smallButtonClass} flex flex-col items-center min-w-14`}
+                aria-label={`Add ${chord.name}, ${chord.numeral}`}
+              >
+                <span className="font-medium">{chord.name}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{chord.numeral}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={actions.removeLast}
+            disabled={degrees.length === 0}
+            className={smallButtonClass}
+          >
+            Remove last
+          </button>
+          <button
+            onClick={actions.clear}
+            disabled={degrees.length === 0}
+            className={smallButtonClass}
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

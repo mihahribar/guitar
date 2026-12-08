@@ -17,7 +17,7 @@ import type { Family } from './types';
 import type { KeyChord } from './utils/harmony';
 
 /** One string set chip; `id` is also the set's name in a link */
-export interface FamilyStringSet {
+interface FamilyStringSet {
   id: string;
   /** Chip text, e.g. "DGB" or "E·DGB" */
   label: string;
@@ -25,7 +25,7 @@ export interface FamilyStringSet {
 }
 
 /** What differs between harmonizing into triads and into seventh chords */
-export interface FamilyInfo {
+interface FamilyInfo {
   /** Switch text */
   label: string;
   /** Value of `chords=` in a link */
