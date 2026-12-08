@@ -9,6 +9,7 @@ import {
   calculateChromaticDistance,
   transposePattern,
   CHROMATIC_TO_NOTE_NAME,
+  CHORD_NOTE_NAMES,
   STANDARD_TUNING,
 } from './musicTheory';
 
@@ -147,6 +148,25 @@ describe('musicTheory utilities', () => {
       const pattern = [0, 4, 7];
       const transposed = transposePattern(pattern, 0, 0);
       expect(transposed).toEqual(pattern);
+    });
+  });
+
+  describe('CHORD_NOTE_NAMES', () => {
+    it('spells black-key roots the way chord charts do', () => {
+      expect(CHORD_NOTE_NAMES).toEqual([
+        'C',
+        'C#',
+        'D',
+        'Eb',
+        'E',
+        'F',
+        'F#',
+        'G',
+        'Ab',
+        'A',
+        'Bb',
+        'B',
+      ]);
     });
   });
 
