@@ -5,6 +5,7 @@ export const APP_PAGES = [
   'triads',
   'sevenths',
   'chords',
+  'fifths',
   'rhythm',
   'metronome',
   'notes',

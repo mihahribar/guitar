@@ -1,7 +1,7 @@
 # Fretboard Lab
 
 React + TypeScript app for learning guitar: CAGED chord shapes (major and minor), three-notes-per-string
-scales, triads, seventh chords, a chord dictionary and finder, a note explorer, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
+scales, triads, seventh chords, a chord dictionary and finder, a note explorer, a circle of fifths, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
 deploys to GitHub Pages.
 
 System-specific notes live in `src/systems/<system>/CLAUDE.md`.
@@ -32,7 +32,7 @@ changing any of them:
 
 ## Shareable URLs
 
-Every page has its own path (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/chords/`, `/rhythm/`, `/metronome/`, `/notes/`) and keeps
+Every page has its own path (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/chords/`, `/fifths/`, `/rhythm/`, `/metronome/`, `/notes/`) and keeps
 its settings in the query string, so a teacher can send a link to an exact setup.
 
 - **Paths**: GitHub Pages has no SPA fallback, so a Vite plugin in `vite.config.ts` emits an

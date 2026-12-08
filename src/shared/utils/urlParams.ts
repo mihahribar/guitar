@@ -15,13 +15,26 @@ export function encodeRoot(root: number): string {
   return CHROMATIC_TO_NOTE_NAME[root];
 }
 
-/** Note name to pitch class; accepts `C#`, `Cs`, `C♯` and flats such as `Db`, any case */
-export function parseRoot(value: string | null): number | undefined {
+/**
+ * Note name as written, keeping its spelling: `Gb` is letter `g` with shift -1.
+ * Accepts `C#`, `Cs`, `C♯` and flats such as `Db` or `D♭`, any case.
+ */
+export function parseNoteName(
+  value: string | null
+): { letter: 'c' | 'd' | 'e' | 'f' | 'g' | 'a' | 'b'; shift: number } | undefined {
   const match = value?.trim().match(/^([a-g])(#|s|♯|b|♭)?$/i);
   if (!match) return undefined;
-  const natural = NATURAL_PITCH[match[1].toLowerCase()];
-  const shift = ACCIDENTAL_SHIFT[(match[2] ?? '').toLowerCase()];
-  return (natural + shift + 12) % 12;
+  return {
+    letter: match[1].toLowerCase() as 'c' | 'd' | 'e' | 'f' | 'g' | 'a' | 'b',
+    shift: ACCIDENTAL_SHIFT[(match[2] ?? '').toLowerCase()],
+  };
+}
+
+/** Note name to pitch class; accepts `C#`, `Cs`, `C♯` and flats such as `Db`, any case */
+export function parseRoot(value: string | null): number | undefined {
+  const note = parseNoteName(value);
+  if (!note) return undefined;
+  return (NATURAL_PITCH[note.letter] + note.shift + 12) % 12;
 }
 
 /** One of `allowed`, matched by its text form */
