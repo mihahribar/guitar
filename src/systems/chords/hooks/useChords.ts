@@ -1,6 +1,6 @@
 /**
  * Chord finder page state: the tapped shape, the reading the player picked,
- * and the chord box window
+ * the chord box window, and the voicings of that chord up the neck
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -8,6 +8,7 @@ import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { fittingWindowStart } from '@/shared/utils/chordBox';
 import type { ChordShape } from '@/shared/types/chordBox';
 import { recognise } from '../utils/recognise';
+import { findVoicings, shapePosition } from '../utils/voicings';
 import { decodeChords, encodeChords } from '../utils/urlState';
 
 /**
@@ -19,6 +20,8 @@ import { decodeChords, encodeChords } from '../utils/urlState';
  *   - recognition: what `recognise` makes of the shape
  *   - active: the chosen reading, or the primary one; `undefined` when nothing names a chord
  *   - choose: pick a reading by name
+ *   - previousVoicing, nextVoicing: the same chord one position lower or higher, if any
+ *   - goToVoicing: play a voicing, keeping the active name and moving the window to it
  */
 export function useChords() {
   const [initial] = useState(() => decodeChords(new URLSearchParams(window.location.search)));
@@ -34,10 +37,24 @@ export function useChords() {
 
   useUrlSync(useMemo(() => encodeChords({ shape, as }), [shape, as]));
 
+  const voicings = useMemo(() => (active ? findVoicings(active) : []), [active]);
+  const position = shapePosition(shape);
+  const nextVoicing = voicings.find((voicing) => shapePosition(voicing) > position);
+  const previousVoicing = voicings.filter((voicing) => shapePosition(voicing) < position).at(-1);
+
   const setShape = useCallback((next: ChordShape) => {
     setShapeState(next);
     setChosenName('');
   }, []);
+
+  const goToVoicing = useCallback(
+    (voicing: ChordShape) => {
+      setShapeState(voicing);
+      setChosenName(active?.name ?? '');
+      setWindowStart(fittingWindowStart(voicing));
+    },
+    [active]
+  );
 
   return {
     shape,
@@ -47,5 +64,8 @@ export function useChords() {
     recognition,
     active,
     choose: setChosenName,
+    previousVoicing,
+    nextVoicing,
+    goToVoicing,
   };
 }

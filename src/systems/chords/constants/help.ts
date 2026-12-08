@@ -15,7 +15,8 @@ export const CHORDS_HELP: HelpContent = {
   tips: [
     'Tap above the nut to switch a string between open (o) and muted (x).',
     'Tap a dot again to mute that string.',
-    'Use the arrows beside the box to look further up the neck.',
+    'Use ▲ and ▼ beside the box to look further up the neck. A dot outside the box shows its fret number at the edge.',
+    'Press Higher or Lower to play the same chord in its next shape up or down the neck.',
     'Share the page to send a student the exact shape and name you picked.',
   ],
   reading: [

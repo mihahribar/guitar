@@ -11,6 +11,7 @@
 import { CHORD_NOTE_NAMES, absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { ChordShape, StringLabel } from '@/shared/types/chordBox';
 import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
+import type { ChordType } from '../constants/chordTypes';
 
 type Labels = readonly (StringLabel | null)[];
 
@@ -20,6 +21,7 @@ export interface Reading {
   name: string;
   root: number;
   bass: number;
+  type: ChordType;
   /** Tones of the type that don't sound */
   omitted: number;
   /** Note and role per string, index 0 = high E; muted strings are `null` */
@@ -78,6 +80,7 @@ function readingsFor(
           name: chordName(root, type.suffix, bass),
           root,
           bass,
+          type,
           omitted: missing.length,
           labels: labelsFor(
             shape,

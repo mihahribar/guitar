@@ -8,7 +8,7 @@
  * `bb7` in Cdim7).
  */
 
-interface ChordType {
+export interface ChordType {
   /** Written after the root, e.g. `m7b5` in Bm7b5; empty for a major triad */
   suffix: string;
   /** Semitones above the root and the role each one plays */
