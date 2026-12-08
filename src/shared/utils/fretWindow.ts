@@ -22,12 +22,12 @@ interface FretPosition {
  * @param tuning - Open-string pitch classes used to compute absolute pitch
  * @returns Positions with unison duplicates removed (lowest fret kept)
  */
-export function dedupeUnisonsByLowestFret(
-  positions: readonly FretPosition[],
+export function dedupeUnisonsByLowestFret<T extends FretPosition>(
+  positions: readonly T[],
   tuning: readonly number[] = STANDARD_TUNING
-): FretPosition[] {
+): T[] {
   const openAbs = absoluteOpenPitches(tuning);
-  const lowestByPitch = new Map<number, FretPosition>();
+  const lowestByPitch = new Map<number, T>();
 
   for (const pos of positions) {
     const pitch = openAbs[pos.stringIndex] + pos.fretNumber;
