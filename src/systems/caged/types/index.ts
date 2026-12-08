@@ -9,12 +9,12 @@ import type { ChordType, ChordQuality, MusicShape, ShapesByQuality } from '@/sha
 import type { ScaleType } from '../constants/scales';
 
 // Re-export shared types for CAGED system use
-export type { ChordType, ChordQuality, ScaleType };
+export type { ChordQuality, ScaleType };
 
 /**
  * Individual CAGED chord shape definition
  */
-export interface CAGEDShape extends MusicShape {
+interface CAGEDShape extends MusicShape {
   /** Finger positions for playing the shape (0 = open, 1-4 = fingers) */
   fingers: readonly number[];
   /** String indices that contain the root note of the chord */
@@ -54,7 +54,7 @@ export interface CAGEDPosition {
  * Pentatonic box pattern definition
  * Each box covers a specific fret range and has defined note positions
  */
-export interface PentatonicBoxPattern {
+interface PentatonicBoxPattern {
   /** Starting fret for this box pattern (relative to root position) */
   startFret: number;
   /** Ending fret for this box pattern (relative to root position) */

@@ -89,7 +89,7 @@ export interface InversionInfo {
   color: string;
 }
 
-export interface VoicingQualityInfo {
+interface VoicingQualityInfo {
   name: string;
   short: string;
   /** Semitones above the root for each chord tone */
@@ -99,7 +99,7 @@ export interface VoicingQualityInfo {
 }
 
 /** One string set chip and how it is described */
-export interface VoicingStringSetChip<S> {
+interface VoicingStringSetChip<S> {
   id: S;
   /** Chip text, e.g. "GBE" */
   label: string;

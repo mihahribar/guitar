@@ -49,7 +49,7 @@ export interface MusicShape {
 /**
  * Collection of shapes indexed by identifier
  */
-export interface ShapeData {
+interface ShapeData {
   [key: string]: MusicShape;
 }
 
