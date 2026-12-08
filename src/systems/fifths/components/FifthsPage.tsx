@@ -30,14 +30,11 @@ export default function FifthsPage() {
   return (
     <div className="py-8 px-4">
       <div className="max-w-5xl mx-auto">
-        <header className="text-center mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
-            Circle of fifths
-          </h1>
-        </header>
-
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           <div>
+            <h1 className="mb-4 text-center text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
+              Circle of fifths
+            </h1>
             <CircleWheel selected={musicalKey} onSelect={setMusicalKey} />
             <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
               <Kbd>←</Kbd> <Kbd>→</Kbd> one fifth · <Kbd>↑</Kbd> <Kbd>↓</Kbd> relative key

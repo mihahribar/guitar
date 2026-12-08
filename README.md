@@ -149,7 +149,7 @@ set their own floor in that range; CI runs Node 24).
 
 - Click "Fifths" to open it
 - Click a key on the outer ring for major or the inner ring for minor. The three bottom cells hold two keys each, such as F♯ and G♭
-- The panel shows the key signature on a staff, the relative key and the seven chords of the key
+- The panel shows the key signature on a staff, the seven notes of the key with the altered ones highlighted, the relative key and the seven chords of the key
 - Each chord links to CAGED (major and minor chords only), Triads, 7ths (its diatonic seventh chord) and 3NPS (its mode)
 - **←**/**→** step one fifth around the circle, **↑**/**↓** switch to the relative key
 

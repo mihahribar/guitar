@@ -8,6 +8,7 @@ import {
   keyName,
   pitchClass,
   relativeKey,
+  scaleNotes,
   signatureNotes,
   spellNote,
   stepKey,
@@ -84,6 +85,23 @@ describe('keys', () => {
       'F♭',
     ]);
     expect(signatureNotes(major(0))).toEqual([]);
+  });
+
+  it('lists the seven notes of the key from its tonic', () => {
+    expect(scaleNotes(major(1)).map(spellNote)).toEqual(['G', 'A', 'B', 'C', 'D', 'E', 'F♯']);
+    expect(scaleNotes(minor(-6)).map(spellNote)).toEqual(['E♭', 'F', 'G♭', 'A♭', 'B♭', 'C♭', 'D♭']);
+    expect(scaleNotes(major(7)).map(spellNote)).toEqual(['C♯', 'D♯', 'E♯', 'F♯', 'G♯', 'A♯', 'B♯']);
+  });
+
+  it('uses each letter once, altering only the signature notes', () => {
+    for (let fifths = -7; fifths <= 7; fifths++) {
+      for (const key of [major(fifths), minor(fifths)]) {
+        const notes = scaleNotes(key).map(spellNote);
+        expect(new Set(notes.map((note) => note[0])).size).toBe(7);
+        const altered = notes.filter((note) => note.length > 1).sort();
+        expect(altered).toEqual(signatureNotes(key).map(spellNote).sort());
+      }
+    }
   });
 
   it('describes a signature in words', () => {

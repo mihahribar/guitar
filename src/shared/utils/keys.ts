@@ -125,6 +125,14 @@ export function signatureNotes(key: MusicalKey): number[] {
   );
 }
 
+/**
+ * The seven notes of the key from its tonic, as line-of-fifths positions:
+ * G major is G A B C D E F♯. They are the roots of the key's seven chords.
+ */
+export function scaleNotes(key: MusicalKey): number[] {
+  return diatonicChords(key).map((chord) => chord.root);
+}
+
 /** E.g. `3 flats: B♭ E♭ A♭`, or `No sharps or flats` */
 export function describeSignature(key: MusicalKey): string {
   const count = Math.abs(key.fifths);

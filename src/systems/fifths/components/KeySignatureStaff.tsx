@@ -2,7 +2,13 @@
  * The selected key's signature on a treble staff, as printed in sheet music
  */
 
-import { describeSignature, signatureNotes, type MusicalKey } from '@/shared/utils/keys';
+import {
+  describeSignature,
+  scaleNotes,
+  signatureNotes,
+  spellNote,
+  type MusicalKey,
+} from '@/shared/utils/keys';
 
 /** Staff space in SVG units; a staff step (line to space) is half of it */
 const SPACE = 10;
@@ -60,10 +66,10 @@ export default function KeySignatureStaff({ musicalKey }: { musicalKey: MusicalK
   const description = describeSignature(musicalKey);
 
   return (
-    <figure className="flex flex-col items-center gap-2">
+    <figure className="flex flex-col items-center gap-1">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full max-w-xs text-gray-800 dark:text-gray-100"
+        className="w-36 text-gray-800 dark:text-gray-100"
         role="img"
         aria-label={`Key signature: ${description}`}
       >
@@ -92,7 +98,23 @@ export default function KeySignatureStaff({ musicalKey }: { musicalKey: MusicalK
           />
         ))}
       </svg>
-      <figcaption className="text-sm text-gray-600 dark:text-gray-300">{description}</figcaption>
+      <figcaption className="text-center text-sm text-gray-600 dark:text-gray-300">
+        <p>{description}</p>
+        <p className="mt-1">
+          Notes:{' '}
+          {scaleNotes(musicalKey).map((note) => {
+            const altered = notes.includes(note);
+            return (
+              <span
+                key={note}
+                className={`ml-1.5 ${altered ? 'font-semibold text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-gray-100'}`}
+              >
+                {spellNote(note)}
+              </span>
+            );
+          })}
+        </p>
+      </figcaption>
     </figure>
   );
 }
