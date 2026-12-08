@@ -6,8 +6,8 @@
  * above the nut show open (o) and muted (x) strings. The box shows a 5-fret
  * window, and every fret row is numbered on the left, inlay frets in bold.
  * The nut is drawn thick only when the window starts at the first fret. The
- * window slides freely, and a dot outside it shows as an arrow and its fret
- * number at the top or bottom edge of its string.
+ * caller owns the window and slides it freely; a dot outside it shows as an
+ * arrow and its fret number at the top or bottom edge of its string.
  *
  * With `onShapeChange` the box is also the input: an ARIA grid with one tab
  * stop, a roving focus cell, and tap or keyboard edits. Without it the box is
@@ -28,7 +28,10 @@ interface ChordBoxProps {
   windowStart: number;
   /** Makes the box editable; leave out for a read-only picture */
   onShapeChange?: (shape: ChordShape) => void;
-  /** Called with a new window start, already kept between 1 and `MAX_WINDOW_START` */
+  /**
+   * Called when the keyboard focus moves past the window's top or bottom row,
+   * with the new start already kept between 1 and `MAX_WINDOW_START`
+   */
   onWindowChange?: (start: number) => void;
   /** Note and interval under each string, index 0 = high E */
   labels?: readonly (StringLabel | null)[];
@@ -319,7 +322,7 @@ function ChordBox({
     </svg>
   );
 
-  const box = (
+  return (
     <div className="relative w-60 max-w-full" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
       {drawing}
       {editable && (
@@ -378,37 +381,6 @@ function ChordBox({
           })}
         </div>
       )}
-    </div>
-  );
-
-  if (!onWindowChange) return box;
-
-  const buttonClass =
-    'w-10 h-10 rounded-lg border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 disabled:opacity-40 disabled:hover:border-gray-200 dark:disabled:hover:border-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
-
-  return (
-    <div className="flex items-center justify-center gap-4">
-      {box}
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          className={buttonClass}
-          aria-label="Show lower frets"
-          disabled={windowStart <= 1}
-          onClick={() => slideWindow(-1)}
-        >
-          ▲
-        </button>
-        <button
-          type="button"
-          className={buttonClass}
-          aria-label="Show higher frets"
-          disabled={windowStart >= MAX_WINDOW_START}
-          onClick={() => slideWindow(1)}
-        >
-          ▼
-        </button>
-      </div>
     </div>
   );
 }

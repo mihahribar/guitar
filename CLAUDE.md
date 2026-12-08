@@ -1,7 +1,7 @@
 # Fretboard Lab
 
 React + TypeScript app for learning guitar: CAGED chord shapes (major and minor), three-notes-per-string
-scales, triads, seventh chords, a chord finder, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
+scales, triads, seventh chords, a chord dictionary and finder, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
 deploys to GitHub Pages.
 
 System-specific notes live in `src/systems/<system>/CLAUDE.md`.

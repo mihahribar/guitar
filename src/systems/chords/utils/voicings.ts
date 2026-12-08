@@ -1,9 +1,9 @@
 /**
- * Playable voicings of one chord reading, found by searching the neck
+ * Playable voicings of one chord, found by searching the neck
  *
  * For each 4-fret window up the neck, every combination of muted, open and
  * fretted strings is tried. A candidate is kept when its notes all belong to
- * the chord, every required tone sounds, its lowest note is the reading's
+ * the chord, every required tone sounds, its lowest note is the chord's
  * bass, its sounding strings sit next to each other, and one hand can fret it:
  * at most 4 fingers, where the notes on the lowest fret may share one barre.
  * Open strings only join shapes fretted at fret 4 or below, as open chords are.
@@ -14,7 +14,7 @@
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { ChordShape, FretState } from '@/shared/types/chordBox';
-import type { Reading } from './recognise';
+import type { ChordSpec } from './recognise';
 
 const STRING_COUNT = 6;
 /** Frets one hand covers without a stretch */
@@ -61,8 +61,8 @@ interface Candidate {
   score: number;
 }
 
-/** The shape's score, or `undefined` when it isn't a playable voicing of the reading */
-function scoreShape(shape: ChordShape, reading: Reading, required: readonly number[]) {
+/** The shape's score, or `undefined` when it isn't a playable voicing of the chord */
+function scoreShape(shape: ChordShape, spec: ChordSpec, required: readonly number[]) {
   const sounding = shape.flatMap((fret, string) => (fret === null ? [] : [string]));
   if (sounding.length < MIN_SOUNDING) return undefined;
   // Sounding strings must be adjacent: no muted string in the middle of the chord
@@ -74,13 +74,13 @@ function scoreShape(shape: ChordShape, reading: Reading, required: readonly numb
   for (const string of sounding) {
     const fret = shape[string] as number;
     const pitchClass = getNoteAtFret(string, fret);
-    present.add(interval(reading.root, pitchClass));
+    present.add(interval(spec.root, pitchClass));
     if (OPEN_PITCHES[string] + fret < lowest) {
       lowest = OPEN_PITCHES[string] + fret;
       bass = pitchClass;
     }
   }
-  if (bass !== reading.bass) return undefined;
+  if (bass !== spec.bass) return undefined;
   if (shape.includes(0) && shape.some((fret) => fret !== null && fret > OPEN_POSITION_MAX_FRET)) {
     return undefined;
   }
@@ -91,7 +91,7 @@ function scoreShape(shape: ChordShape, reading: Reading, required: readonly numb
   const fingers = fingersNeeded(shape);
   if (fingers > MAX_FINGERS) return undefined;
 
-  const omitted = Object.keys(reading.type.tones).length - present.size;
+  const omitted = Object.keys(spec.type.tones).length - present.size;
   // More strings and fewer omitted tones sound fuller; fewer fingers and less stretch are easier
   return sounding.length * 10 - omitted * 6 - fingers - stretch(shape) * 2;
 }
@@ -121,9 +121,9 @@ function* shapesAt(low: number, allowed: ReadonlySet<number>): Generator<FretSta
 }
 
 /**
- * Playable voicings of a reading, one per position, lowest on the neck first
+ * Playable voicings of a chord, one per position, lowest on the neck first
  *
- * @param reading - The chord to voice; its root, type and bass stay the same in every voicing
+ * @param spec - The chord to voice; its root, type and bass stay the same in every voicing
  * @returns Shapes in ascending `shapePosition`, each one naming the same chord
  *
  * @example
@@ -131,15 +131,15 @@ function* shapesAt(low: number, allowed: ReadonlySet<number>): Generator<FretSta
  * findVoicings(cMajor); // [x32010, x35553, …, 8-10-10-9-8-8, …]
  * ```
  */
-export function findVoicings(reading: Reading): ChordShape[] {
-  const tones = Object.keys(reading.type.tones).map(Number);
-  const allowed = new Set(tones.map((semitones) => (reading.root + semitones) % 12));
-  const required = tones.filter((semitones) => !reading.type.optional.includes(semitones));
+export function findVoicings(spec: ChordSpec): ChordShape[] {
+  const tones = Object.keys(spec.type.tones).map(Number);
+  const allowed = new Set(tones.map((semitones) => (spec.root + semitones) % 12));
+  const required = tones.filter((semitones) => !spec.type.optional.includes(semitones));
 
   const best = new Map<number, Candidate>();
   for (let low = 1; low <= FRETBOARD_CONSTANTS.MAX_FRET; low++) {
     for (const shape of shapesAt(low, allowed)) {
-      const score = scoreShape(shape, reading, required);
+      const score = scoreShape(shape, spec, required);
       if (score === undefined) continue;
       const position = shapePosition(shape);
       const current = best.get(position);
@@ -147,4 +147,20 @@ export function findVoicings(reading: Reading): ChordShape[] {
     }
   }
   return [...best.entries()].sort(([a], [b]) => a - b).map(([, candidate]) => candidate.shape);
+}
+
+/**
+ * The voicing that sits closest to a window start, so picking a new chord keeps
+ * the player's place on the neck. An open-position shape counts as fret 1, and
+ * a tie goes to the lower voicing.
+ */
+export function nearestVoicing(
+  voicings: readonly ChordShape[],
+  windowStart: number
+): ChordShape | undefined {
+  const distance = (shape: ChordShape) => Math.abs(Math.max(shapePosition(shape), 1) - windowStart);
+  return voicings.reduce<ChordShape | undefined>(
+    (best, shape) => (best === undefined || distance(shape) < distance(best) ? shape : best),
+    undefined
+  );
 }

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { recognise } from './recognise';
+import { chordName, recognise } from './recognise';
 import type { Reading } from './recognise';
-import { findVoicings, shapePosition } from './voicings';
+import { findVoicings, nearestVoicing, shapePosition } from './voicings';
+import { CHORD_TYPES } from '../constants/chordTypes';
+import { CHORD_NOTE_NAMES } from '@/shared/utils/musicTheory';
 import { encodeFrets, parseFrets } from './urlState';
 
 function primaryReading(written: string): Reading {
@@ -49,6 +51,50 @@ describe('findVoicings', () => {
       const result = recognise(shape);
       expect(result.kind === 'chord' && result.readings[0].bass, encodeFrets(shape)).toBe(4);
     }
+  });
+});
+
+describe('every chord type', () => {
+  it.each(CHORD_TYPES.map((type) => [type.suffix || 'major', type] as const))(
+    '%s has a voicing on every root that recognise names back',
+    (_, type) => {
+      for (let root = 0; root < 12; root++) {
+        const voicings = findVoicings({ root, type, bass: root });
+        const name = `${CHORD_NOTE_NAMES[root]}${type.suffix}`;
+        expect(voicings.length, name).toBeGreaterThan(0);
+        const result = recognise(voicings[0]);
+        const names = result.kind === 'chord' ? result.readings.map((r) => r.name) : [];
+        expect(names, name).toContain(name);
+      }
+    }
+  );
+});
+
+describe('nearestVoicing', () => {
+  const cVoicings = findVoicings(primaryReading('x32010'));
+
+  it('keeps the place on the neck', () => {
+    expect(encodeFrets(nearestVoicing(cVoicings, 8)!)).toBe('8-10-10-9-8-8');
+  });
+
+  it('treats an open shape as fret 1', () => {
+    expect(encodeFrets(nearestVoicing(cVoicings, 1)!)).toBe('x32010');
+  });
+
+  it('breaks a tie toward the nut', () => {
+    // C voicings sit at 3 and 5; fret 4 is one away from both
+    expect(encodeFrets(nearestVoicing(cVoicings, 4)!)).toBe('x35553');
+  });
+
+  it('has nothing to offer for no voicings', () => {
+    expect(nearestVoicing([], 5)).toBeUndefined();
+  });
+});
+
+describe('chordName', () => {
+  it('spells roots with flats and adds a slash bass', () => {
+    expect(chordName(10, '7', 10)).toBe('Bb7');
+    expect(chordName(9, 'm7', 0)).toBe('Am7/C');
   });
 });
 

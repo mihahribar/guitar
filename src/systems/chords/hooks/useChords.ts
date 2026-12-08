@@ -7,8 +7,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { fittingWindowStart } from '@/shared/utils/chordBox';
 import type { ChordShape } from '@/shared/types/chordBox';
-import { recognise } from '../utils/recognise';
-import { findVoicings, shapePosition } from '../utils/voicings';
+import { chordName, recognise } from '../utils/recognise';
+import type { ChordSpec } from '../utils/recognise';
+import { findVoicings, nearestVoicing, shapePosition } from '../utils/voicings';
 import { decodeChords, encodeChords } from '../utils/urlState';
 
 /**
@@ -22,6 +23,7 @@ import { decodeChords, encodeChords } from '../utils/urlState';
  *   - choose: pick a reading by name
  *   - previousVoicing, nextVoicing: the same chord one position lower or higher, if any
  *   - goToVoicing: play a voicing, keeping the active name and moving the window to it
+ *   - pick: load a chord by name, in the voicing nearest the window; false when no shape plays it
  */
 export function useChords() {
   const [initial] = useState(() => decodeChords(new URLSearchParams(window.location.search)));
@@ -47,13 +49,25 @@ export function useChords() {
     setChosenName('');
   }, []);
 
+  const load = useCallback((voicing: ChordShape, name: string) => {
+    setShapeState(voicing);
+    setChosenName(name);
+    setWindowStart(fittingWindowStart(voicing));
+  }, []);
+
   const goToVoicing = useCallback(
-    (voicing: ChordShape) => {
-      setShapeState(voicing);
-      setChosenName(active?.name ?? '');
-      setWindowStart(fittingWindowStart(voicing));
+    (voicing: ChordShape) => load(voicing, active?.name ?? ''),
+    [active, load]
+  );
+
+  const pick = useCallback(
+    (spec: ChordSpec): boolean => {
+      const voicing = nearestVoicing(findVoicings(spec), windowStart);
+      if (!voicing) return false;
+      load(voicing, chordName(spec.root, spec.type.suffix, spec.bass));
+      return true;
     },
-    [active]
+    [windowStart, load]
   );
 
   return {
@@ -67,5 +81,6 @@ export function useChords() {
     previousVoicing,
     nextVoicing,
     goToVoicing,
+    pick,
   };
 }
