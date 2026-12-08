@@ -1,20 +1,21 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import {
-  SEVENTH_QUALITIES,
-  QUALITY_ORDER as SEVENTH_QUALITY_ORDER,
-} from '@/shared/constants/sevenths';
-import type { SeventhQuality } from '@/shared/types/sevenths';
 import type { ChordType } from '@/shared/types/core';
-import { CHROMATIC_TO_NOTE_NAME, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
+import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
+import {
+  ARPEGGIO_TYPES,
+  ARPEGGIO_TYPE_GROUPS,
+  arpeggioChordName,
+  type ArpeggioType,
+} from '../constants/types';
 
 interface ArpeggiosNavigationProps {
   root: number;
-  quality: SeventhQuality;
+  quality: ArpeggioType;
   shapes: ChordType[];
   onRootChange: (root: number) => void;
-  onQualityChange: (quality: SeventhQuality) => void;
+  onQualityChange: (quality: ArpeggioType) => void;
   onPrevious: () => void;
   onNext: () => void;
   onToggleShape: (shape: ChordType) => void;
@@ -42,7 +43,7 @@ function ArpeggiosNavigation({
 }: ArpeggiosNavigationProps) {
   const allSelected = shapes.length === FULL_CAGED_SEQUENCE.length;
   const isLastSelected = (shape: ChordType) => shapes.length === 1 && shapes[0] === shape;
-  const chordName = `${CHROMATIC_TO_NOTE_NAME[root]}${SEVENTH_QUALITIES[quality].short}`;
+  const chordName = arpeggioChordName(root, quality);
 
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
@@ -85,26 +86,31 @@ function ArpeggiosNavigation({
 
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Type</span>
-            <div
-              className="flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
-              role="group"
-              aria-label="Arpeggio type selector"
-            >
-              {SEVENTH_QUALITY_ORDER.map((id) => (
-                <button
-                  key={id}
-                  onClick={() => onQualityChange(id)}
-                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700 ${
-                    id === quality
-                      ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-500'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
-                  }`}
-                  aria-pressed={id === quality}
-                  aria-label={SEVENTH_QUALITIES[id].name}
-                  title={`${SEVENTH_QUALITIES[id].name} (↑↓)`}
+            <div className="flex flex-wrap justify-center gap-2">
+              {ARPEGGIO_TYPE_GROUPS.map(({ label, types }) => (
+                <div
+                  key={label}
+                  className="flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
+                  role="group"
+                  aria-label={`${label} arpeggio types`}
                 >
-                  {SEVENTH_QUALITIES[id].short}
-                </button>
+                  {types.map((id) => (
+                    <button
+                      key={id}
+                      onClick={() => onQualityChange(id)}
+                      className={`px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700 ${
+                        id === quality
+                          ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-500'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
+                      }`}
+                      aria-pressed={id === quality}
+                      aria-label={ARPEGGIO_TYPES[id].name}
+                      title={`${ARPEGGIO_TYPES[id].name} (↑↓)`}
+                    >
+                      {ARPEGGIO_TYPES[id].short}
+                    </button>
+                  ))}
+                </div>
               ))}
             </div>
           </div>

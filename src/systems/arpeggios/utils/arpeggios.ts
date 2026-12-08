@@ -1,13 +1,12 @@
 import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
-import type { SeventhQuality } from '@/shared/types/sevenths';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
 import { chordToneLabel } from '@/shared/utils/voicings';
+import { ARPEGGIO_TYPES, type ArpeggioType } from '../constants/types';
 import type { ArpeggioNote, ArpeggioPosition } from '../types';
 
 const SHAPE_COUNT = FULL_CAGED_SEQUENCE.length;
@@ -33,11 +32,11 @@ export function shapeWindow(
  */
 export function buildArpeggio(
   root: number,
-  quality: SeventhQuality,
+  quality: ArpeggioType,
   shape: ChordType,
   basePosition: number
 ): ArpeggioPosition {
-  const chord = SEVENTH_QUALITIES[quality];
+  const chord = ARPEGGIO_TYPES[quality];
   const { minFret, maxFret } = shapeWindow(shape, basePosition);
   const candidates: ArpeggioNote[] = [];
 
@@ -53,7 +52,7 @@ export function buildArpeggio(
 }
 
 /** Every arpeggio position up the neck, in the CAGED walk order */
-export function buildSequence(root: number, quality: SeventhQuality): ArpeggioPosition[] {
+export function buildSequence(root: number, quality: ArpeggioType): ArpeggioPosition[] {
   return buildCagedPositions(root).map(({ shape, basePosition }) =>
     buildArpeggio(root, quality, shape, basePosition)
   );

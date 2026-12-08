@@ -45,7 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
         page: 'arpeggios',
         label: 'Arpeggios',
         shortLabel: 'Arps',
-        description: 'Seventh arpeggios in the five CAGED positions',
+        description: 'Triad and seventh arpeggios in the five CAGED positions',
       },
     ],
   },

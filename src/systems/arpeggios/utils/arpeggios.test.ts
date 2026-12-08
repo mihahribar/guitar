@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import {
-  SEVENTH_QUALITIES,
-  QUALITY_ORDER as SEVENTH_QUALITY_ORDER,
-} from '@/shared/constants/sevenths';
+import { ARPEGGIO_TYPES, ARPEGGIO_TYPE_ORDER, arpeggioChordName } from '../constants/types';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { buildCagedPositions } from '@/shared/utils/cagedPositions';
 import { absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
@@ -39,6 +36,18 @@ function fretsByString(position: ArpeggioPosition): number[][] {
 }
 
 describe('buildArpeggio', () => {
+  it('builds C major from the E shape at fret 8', () => {
+    // Low E to high E: C | E G | C | E | G | C
+    expect(fretsByString(buildArpeggio(0, 'major', 'E', 8))).toEqual([
+      [8],
+      [7, 10],
+      [10],
+      [9],
+      [8],
+      [8],
+    ]);
+  });
+
   it('builds C maj7 from the E shape at fret 8', () => {
     // Low E to high E: B C | E G | B C | E | G | B C
     expect(fretsByString(buildArpeggio(0, 'maj7', 'E', 8))).toEqual([
@@ -62,9 +71,9 @@ describe('buildArpeggio', () => {
   });
 
   for (const root of ROOTS) {
-    for (const quality of SEVENTH_QUALITY_ORDER) {
+    for (const quality of ARPEGGIO_TYPE_ORDER) {
       it(`holds a clean arpeggio in every shape of root ${root} ${quality}`, () => {
-        const chord = SEVENTH_QUALITIES[quality];
+        const chord = ARPEGGIO_TYPES[quality];
         for (const { shape, basePosition } of buildCagedPositions(root)) {
           const { minFret, maxFret } = shapeWindow(shape, basePosition);
           const { notes } = buildArpeggio(root, quality, shape, basePosition);
@@ -90,7 +99,7 @@ describe('buildArpeggio', () => {
     for (const root of ROOTS) {
       for (const { shape, basePosition } of buildCagedPositions(root)) {
         const window = shapeWindow(shape, basePosition);
-        for (const quality of SEVENTH_QUALITY_ORDER) {
+        for (const quality of ARPEGGIO_TYPE_ORDER) {
           for (const note of buildArpeggio(root, quality, shape, basePosition).notes) {
             expect(note.fretNumber).toBeGreaterThanOrEqual(window.minFret);
             expect(note.fretNumber).toBeLessThanOrEqual(window.maxFret);
@@ -196,7 +205,14 @@ describe('arpeggiosReducer', () => {
     expect(minor.quality).toBe('min7');
     expect(at(minor)).toEqual(at(initial));
     expect(arpeggiosReducer(initial, { type: 'QUALITY_NEXT' }).quality).toBe('dom7');
-    expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' })).toBe(initial);
+    expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' }).quality).toBe('augmented');
+  });
+
+  it('steps through the triads, then the sevenths, and stops at either end', () => {
+    const major = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'major' });
+    expect(arpeggiosReducer(major, { type: 'QUALITY_PREVIOUS' })).toBe(major);
+    const dim7 = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'dim7' });
+    expect(arpeggiosReducer(dim7, { type: 'QUALITY_NEXT' })).toBe(dim7);
   });
 
   it('keeps the shapes on a new root, at their lowest position', () => {
@@ -208,6 +224,12 @@ describe('arpeggiosReducer', () => {
 describe('arpeggios URL', () => {
   it('leaves the defaults out of the link', () => {
     expect(encodeArpeggios(createInitialArpeggiosState()).toString()).toBe('');
+  });
+
+  it('reads a triad type from a link and writes it back', () => {
+    const state = decodeArpeggios(new URLSearchParams('type=minor'));
+    expect(state.quality).toBe('minor');
+    expect(encodeArpeggios(state).toString()).toBe('type=minor');
   });
 
   it('reads type and shapes from a link', () => {
@@ -223,7 +245,7 @@ describe('arpeggios URL', () => {
 
   it('round-trips every root, type and walk step', () => {
     for (const root of ROOTS) {
-      for (const quality of SEVENTH_QUALITY_ORDER) {
+      for (const quality of ARPEGGIO_TYPE_ORDER) {
         let state: ArpeggiosState = { ...createInitialArpeggiosState(root), quality };
         for (let i = 0; i < 8; i++) {
           expect(decodeArpeggios(encodeArpeggios(state))).toEqual(state);
@@ -241,5 +263,14 @@ describe('arpeggios URL', () => {
 
   it('snaps a fret to the nearest real position', () => {
     expect(decodeArpeggios(new URLSearchParams('at=9')).anchorFret).toBe(8);
+  });
+});
+
+describe('arpeggioChordName', () => {
+  it('spells triads out and writes sevenths as chord symbols', () => {
+    expect(arpeggioChordName(9, 'minor')).toBe('A minor');
+    expect(arpeggioChordName(0, 'augmented')).toBe('C augmented');
+    expect(arpeggioChordName(9, 'min7')).toBe('Am7');
+    expect(arpeggioChordName(0, 'dom7')).toBe('C7');
   });
 });

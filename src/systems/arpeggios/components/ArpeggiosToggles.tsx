@@ -1,14 +1,13 @@
 import { memo } from 'react';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
-import type { SeventhQuality } from '@/shared/types/sevenths';
 import type { ChordType } from '@/shared/types/core';
 import { CHROMATIC_TO_NOTE_NAME } from '@/shared/utils/musicTheory';
+import { ARPEGGIO_TYPES, arpeggioChordName, type ArpeggioType } from '../constants/types';
 
 interface ArpeggiosTogglesProps {
   root: number;
-  quality: SeventhQuality;
+  quality: ArpeggioType;
   shapes: ChordType[];
   fretRange?: [number, number];
   wholeNeck: boolean;
@@ -27,8 +26,8 @@ function ArpeggiosToggles({
   onToggleWholeNeck,
   onToggleShowAllNotes,
 }: ArpeggiosTogglesProps) {
-  const chord = SEVENTH_QUALITIES[quality];
-  const chordName = `${CHROMATIC_TO_NOTE_NAME[root]}${chord.short}`;
+  const chord = ARPEGGIO_TYPES[quality];
+  const chordName = arpeggioChordName(root, quality);
   const tones = chord.intervals.map(
     (interval, i) => `${chord.toneLabels[i]} ${CHROMATIC_TO_NOTE_NAME[(root + interval) % 12]}`
   );

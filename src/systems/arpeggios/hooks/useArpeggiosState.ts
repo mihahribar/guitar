@@ -1,8 +1,6 @@
 import { useMemo, useReducer } from 'react';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import { QUALITY_ORDER as SEVENTH_QUALITY_ORDER } from '@/shared/constants/sevenths';
-import type { SeventhQuality } from '@/shared/types/sevenths';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import type { ChordType } from '@/shared/types/core';
 import {
@@ -14,12 +12,13 @@ import {
   parseRoot,
   withoutDefaults,
 } from '@/shared/utils/urlParams';
+import { ARPEGGIO_TYPE_ORDER, type ArpeggioType } from '../constants/types';
 import type { ArpeggioPosition, ArpeggiosState } from '../types';
 import { anchoredPositions, buildSequence, rotateShape, sortShapes } from '../utils/arpeggios';
 
 type ArpeggiosAction =
   | { type: 'SET_ROOT'; payload: number }
-  | { type: 'SET_QUALITY'; payload: SeventhQuality }
+  | { type: 'SET_QUALITY'; payload: ArpeggioType }
   | { type: 'QUALITY_NEXT' }
   | { type: 'QUALITY_PREVIOUS' }
   | { type: 'NEXT' }
@@ -101,7 +100,7 @@ export function decodeArpeggios(params: URLSearchParams): ArpeggiosState {
   return anchorNear(
     {
       root,
-      quality: parseEnum(params.get('type'), SEVENTH_QUALITY_ORDER) ?? defaults.quality,
+      quality: parseEnum(params.get('type'), ARPEGGIO_TYPE_ORDER) ?? defaults.quality,
       shapes: shapes ? sortShapes(shapes) : defaults.shapes,
       anchorFret: 0,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
@@ -130,10 +129,10 @@ function step(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
   };
 }
 
-/** The type `delta` places along maj7 … °7, staying put at either end */
+/** The type `delta` places along major … augmented, maj7 … °7, staying put at either end */
 function stepQuality(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
-  const index = SEVENTH_QUALITY_ORDER.indexOf(state.quality) + delta;
-  const quality = SEVENTH_QUALITY_ORDER[index];
+  const index = ARPEGGIO_TYPE_ORDER.indexOf(state.quality) + delta;
+  const quality = ARPEGGIO_TYPE_ORDER[index];
   return quality ? { ...state, quality } : state;
 }
 
@@ -203,7 +202,7 @@ export function useArpeggiosState() {
   const actions = useMemo(
     () => ({
       setRoot: (root: number) => dispatch({ type: 'SET_ROOT', payload: root }),
-      setQuality: (quality: SeventhQuality) => dispatch({ type: 'SET_QUALITY', payload: quality }),
+      setQuality: (quality: ArpeggioType) => dispatch({ type: 'SET_QUALITY', payload: quality }),
       qualityNext: () => dispatch({ type: 'QUALITY_NEXT' }),
       qualityPrevious: () => dispatch({ type: 'QUALITY_PREVIOUS' }),
       next: () => dispatch({ type: 'NEXT' }),

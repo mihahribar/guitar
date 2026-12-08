@@ -1,5 +1,5 @@
 import type { ChordType, StringIndex } from '@/shared/types/core';
-import type { SeventhQuality } from '@/shared/types/sevenths';
+import type { ArpeggioType } from '../constants/types';
 
 /** One arpeggio note: a chord tone at a string and fret */
 export interface ArpeggioNote {
@@ -19,7 +19,7 @@ export interface ArpeggioPosition {
 
 export interface ArpeggiosState {
   root: number;
-  quality: SeventhQuality;
+  quality: ArpeggioType;
   /** Selected shapes in C A G E D order, never empty */
   shapes: ChordType[];
   /** Base fret the selection is anchored near; snaps to a real position */
