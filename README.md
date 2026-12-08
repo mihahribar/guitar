@@ -13,6 +13,7 @@ An interactive web application for learning various guitar system with a modular
 - **Triads** - Major, minor, diminished and augmented triads in every inversion on the four three-string sets, labelled by chord tone
 - **7ths** - Major 7, dominant 7, minor 7, minor 7♭5 and diminished 7 chords in every inversion, as drop 2 and drop 3 voicings on three four-string sets, labelled by chord tone
 - **Progressions** - The chords of any major or minor key by Roman numeral (I ii iii IV V vi vii°, or i ii° III iv V VI VII in minor, as triads or seventh chords), stepped through one at a time with the next chord shown as a ghost, each voicing chosen so the fingers move as little as possible
+- **Arpeggios** - The same five seventh types played one note at a time, in the five CAGED positions, labelled by chord tone
 - **Notes** - Every place one note sits on the neck: pick it from a menu or tap any fret
 - **Circle of Fifths** - All 15 major and 15 minor keys, spelled correctly, with each key's signature on a staff, its relative key and its seven chords, each linking to the fretboard pages
 - **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context, with a Blues option that adds the blue note (♭5 over minor, ♭3 over major)
@@ -122,6 +123,25 @@ set their own floor in that range; CI runs Node 24).
 - **Space**: Toggle whole neck
 - **N**: Toggle all notes display
 
+### Arpeggios
+
+- Click "Arpeggios" to explore seventh arpeggios, one note at a time across the neck
+- **Pick any of the 12 roots** and a type: maj7, 7, m7, m7♭5 or °7
+- Each chip is one CAGED shape (C, A, G, E, D) in its CAGED colour. A position is every chord tone inside that shape's frets, one fret either side
+- The box stays put when the type changes, so you can compare types in one position
+- Every dot shows its chord tone (R, 3, 5, 7, with ♭ as the type needs)
+- Use Previous/Next to walk the selected shapes up or down the neck
+- Toggle "Whole Neck" to show every occurrence of the selected shapes
+
+#### Keyboard Shortcuts
+
+- **Arrow Keys (←/→)**: Walk the selection down/up the neck
+- **Arrow Keys (↑/↓)**: Previous/next type
+- **Numbers (1-5)**: Add or remove that shape (C A G E D); **⇧1-5** shows it on its own
+- **0**: Select every shape, or collapse back to one
+- **Space**: Toggle whole neck
+- **N**: Toggle all notes display
+
 ### Chords
 
 - Click "Chords" to open it
@@ -192,7 +212,7 @@ set their own floor in that range; CI runs Node 24).
 
 ### Sharing a Setup
 
-Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/chords/`,
+Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`,
 `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`), and the
 address bar always holds the page's current settings. Set up an exercise, then press the share
 button in the top bar: it opens the share sheet on phones and copies the link everywhere else.
@@ -207,6 +227,7 @@ Settings left at their defaults are left out of the link. Links can also be writ
 | 3NPS                | `modes` by name, `pair` low string (6-2), `strings=all`, `at` fret, `neck=1`, `notes=1`                                     | `/3nps/?key=A&modes=ionian,lydian&pair=5`                    |
 | Triads              | `q` quality, `inv` inversions (0-2), `sets` (EAD, ADG, DGB, GBE), `at`, `neck=1`, `notes=1`                                 | `/triads/?key=D&q=minor&inv=1,2&sets=DGB,GBE`                |
 | 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1`                    | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
+| Arpeggios           | `type` (maj7, dom7, min7, min7b5, dim7), `shapes` (c, a, g, e, d), `at`, `neck=1`, `notes=1`                                | `/arpeggios/?key=A&type=min7&shapes=e,d`                     |
 | Chords              | `frets` low E to high E (`x32010`, or `x-10-12-12-11-x` past fret 9), `as` chosen name                                      | `/chords/?frets=x32213&as=Am7%2FC`                           |
 | Fifths              | `key` tonic as spelled (`Gb` and `F#` are different keys), `q=minor`                                                        | `/fifths/?key=Eb&q=minor`                                    |
 | Progressions        | `q` major/minor, `chords` (3 or 7), `prog` degrees 1-7 joined by `-`, `set` (a Triads or 7ths set), `at` first chord's fret | `/progressions/?key=Bb&chords=7&prog=2-5-1&set=dgbe`         |
@@ -268,6 +289,12 @@ src/
 │   │   ├── types/       # 7ths selection state
 │   │   ├── utils/       # Seventh chord sequence and selection tests
 │   │   └── system.ts    # VoicingSystem definition: labels, string set chips, link names
+│   ├── arpeggios/       # Seventh arpeggios in the CAGED positions
+│   │   ├── components/  # Arpeggios page, navigation, toggles
+│   │   ├── constants/   # Help content
+│   │   ├── hooks/       # Arpeggios state, logic, keyboard
+│   │   ├── types/       # Arpeggios system types
+│   │   └── utils/       # Position and sequence generation (+ tests)
 │   ├── chords/          # Chord finder system module
 │   │   ├── components/  # Chords page and the name display
 │   │   ├── constants/   # Chord type table and help
@@ -302,12 +329,12 @@ src/
 
 ### Key Architecture Features
 
-- **Modular Systems**: Each guitar learning system (CAGED, 3NPS, Triads, 7ths, Chords, Fifths, Progressions, Notes, Rhythm, Metronome) is completely isolated
+- **Modular Systems**: Each guitar learning system (CAGED, 3NPS, Triads, 7ths, Arpeggios, Chords, Fifths, Progressions, Notes, Rhythm, Metronome) is completely isolated
 - **Settings in the URL**: each system's state hook reads its settings from the query string on load and writes changes back with `replaceState`
 - **Shared Resources**: Common components and utilities are centralized for reuse
 - **TypeScript Path Aliases**: Clean imports using `@/shared` and `@/systems`
 - **Barrel Exports**: Each module provides clean export interfaces
-- **Code Splitting**: 3NPS, Triads, 7ths, Chords, Progressions, Notes, Rhythm and Metronome systems are lazy-loaded for optimal performance
+- **Code Splitting**: 3NPS, Triads, 7ths, Arpeggios, Chords, Fifths, Progressions, Notes, Rhythm and Metronome systems are lazy-loaded for optimal performance
 - **Tree Shaking**: Optimized bundle sizes through proper module structure
 
 ### Tech Stack
@@ -342,6 +369,7 @@ The modular architecture enables excellent bundle optimization:
 - **3NPS chunk**: ~18kB (6kB gzipped) - Lazy-loaded 3NPS system
 - **Triads chunk**: ~15kB (5kB gzipped) - Lazy-loaded triads system
 - **7ths chunk**: ~16kB (5.5kB gzipped) - Lazy-loaded seventh chords system
+- **Arpeggios chunk**: ~16kB (5.5kB gzipped) - Lazy-loaded arpeggios system
 - **CSS bundle**: ~36kB (7.5kB gzipped) - Optimized styles
 - **Total**: Fast loading with effective code splitting
 
