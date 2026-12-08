@@ -1,20 +1,20 @@
 /**
- * Plain-language explanation of the note and interval map, shown in the page help modal
+ * Plain-language explanation of the note explorer, shown in the page help modal
  */
 
 import type { HelpContent } from '@/shared/types/help';
 
 export const NOTES_HELP: HelpContent = {
-  title: 'Notes and intervals',
+  title: 'Notes on the neck',
   teaser: 'New to the note map?',
   paragraphs: [
-    'Every fret on the neck is one of twelve notes. This page shows where each one sits, so you can learn the neck the way you would learn a map: find the C notes first, then the notes around them.',
-    'Switch the labels to intervals and the same dots are named by their distance from the root instead: R for the root, 3 for the major third, ♭7 for the minor seventh. An interval keeps its shape wherever the root moves, so learning "the major third is one string up and one fret back" works in every key.',
+    'Every fret on the neck is one of twelve notes, and each note turns up in several places. This page shows every place one note sits, so you can learn the neck the way you would learn a map: find all the Cs first, then the notes around them.',
+    'Pick a note from the menu, or tap any fret to see every other place that note appears.',
   ],
   tips: [
-    'Find the root on every string, then press 0 to see every note around it.',
-    'Light R, 3 and 5 with interval labels on to see the major triad shapes across the neck.',
-    'Use the arrow keys to move the root a fret at a time and watch the shapes travel with it.',
+    'Find the note on each string in turn, from the low E up, then check yourself against the dots.',
+    'Use the arrow keys to move up a semitone at a time and watch every dot shift one fret.',
+    'Turn on All Notes to see the natural note names around the one you picked.',
   ],
   reading: [],
   videos: [],

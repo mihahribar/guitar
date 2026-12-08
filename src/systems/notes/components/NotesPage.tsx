@@ -2,92 +2,70 @@ import { useCallback } from 'react';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
-import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { NOTES_HELP, ROOT_COLOR, TONE_COLOR, TONES } from '../constants';
+import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
+import { NOTES_HELP, ROOT_COLOR } from '../constants';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
-import { rootForPitch, rootName, spellNote, toneAt } from '../utils/notes';
+import { rootForPitch, rootName } from '../utils/notes';
 import NotesNavigation from './NotesNavigation';
 
 const never = () => false;
+const rootStyle = { backgroundColor: ROOT_COLOR };
 
 /**
- * Note and interval map
+ * Note explorer
  *
- * Shows where every lit tone sits on the whole neck, relative to a root, and
- * labels each dot with its note name or its interval from the root.
+ * Shows every place one note sits on the neck. Pick the note from the menu,
+ * step it a semitone with the arrows, or tap any fret to pick the note there.
  */
 export default function NotesPage() {
   const { state, actions } = useNotesState();
-  const { rootPc, tones, intervalLabels } = state;
-  const root = rootForPitch(rootPc);
+  const { rootPc, showAllNotes } = state;
+  const name = rootName(rootForPitch(rootPc));
 
   useNotesKeyboard({
     onNextRoot: actions.nextRoot,
     onPreviousRoot: actions.previousRoot,
-    onToggleTone: actions.toggleTone,
-    onSoloTone: actions.soloTone,
-    onToggleAllTones: actions.toggleAllTones,
-    onToggleLabels: actions.toggleLabels,
+    onToggleAllNotes: actions.toggleAllNotes,
   });
 
-  const shouldShowDot = useCallback(
-    (stringIndex: StringIndex, fret: FretNumber) =>
-      tones.includes(toneAt(rootPc, stringIndex, fret)),
-    [rootPc, tones]
-  );
-  const isKeyNote = useCallback(
-    (stringIndex: StringIndex, fret: FretNumber) => toneAt(rootPc, stringIndex, fret) === 0,
+  const isSelectedNote = useCallback(
+    (stringIndex: StringIndex, fret: FretNumber) => getNoteAtFret(stringIndex, fret) === rootPc,
     [rootPc]
   );
-  const getDotStyle = useCallback(
-    (stringIndex: StringIndex, fret: FretNumber) => ({
-      backgroundColor: toneAt(rootPc, stringIndex, fret) === 0 ? ROOT_COLOR : TONE_COLOR,
-    }),
-    [rootPc]
+  const getDotStyle = useCallback(() => rootStyle, []);
+  const getDotLabel = useCallback(() => name, [name]);
+  const { setRoot } = actions;
+  const selectFret = useCallback(
+    (stringIndex: StringIndex, fret: FretNumber) => setRoot(getNoteAtFret(stringIndex, fret)),
+    [setRoot]
   );
-  const getDotLabel = useCallback(
-    (stringIndex: StringIndex, fret: FretNumber) => {
-      const tone = toneAt(rootPc, stringIndex, fret);
-      return intervalLabels ? TONES[tone].label : spellNote(rootForPitch(rootPc), tone);
-    },
-    [rootPc, intervalLabels]
-  );
-
-  const name = rootName(root);
-  const toneList = tones.map((tone) => TONES[tone].label).join(', ');
 
   return (
     <div className="max-w-6xl mx-auto p-8">
       <NotesNavigation
         rootPc={rootPc}
-        tones={tones}
-        intervalLabels={intervalLabels}
+        showAllNotes={showAllNotes}
         onRootChange={actions.setRoot}
         onPreviousRoot={actions.previousRoot}
         onNextRoot={actions.nextRoot}
-        onToggleTone={actions.toggleTone}
-        onSoloTone={actions.soloTone}
-        onToggleAllTones={actions.toggleAllTones}
-        onToggleLabels={actions.toggleLabels}
+        onToggleAllNotes={actions.toggleAllNotes}
       />
 
       <FretboardDisplay
         selectedRoot={name}
-        currentPattern={toneList}
         showAllPatterns
         showOverlay={false}
-        showNoteNames={false}
-        shouldShowDot={shouldShowDot}
+        showNoteNames={showAllNotes}
+        shouldShowDot={isSelectedNote}
         getDotStyle={getDotStyle}
-        isKeyNote={isKeyNote}
+        isKeyNote={isSelectedNote}
         shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         getDotLabel={getDotLabel}
-        ariaLabel={`Guitar fretboard showing ${toneList} from root ${name}, labelled by ${
-          intervalLabels ? 'interval' : 'note name'
-        }`}
+        onFretSelect={selectFret}
+        ariaLabel={`Guitar fretboard showing every ${name}${showAllNotes ? ', with note names' : ''}`}
       />
 
       <SystemHelp content={NOTES_HELP} />

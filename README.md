@@ -12,7 +12,7 @@ An interactive web application for learning various guitar system with a modular
 - **3NPS Scale System** - Three-notes-per-string major scale in all 12 keys, as two-string "dominoes" or full six-string positions, one color per mode
 - **Triads** - Major, minor, diminished and augmented triads in every inversion on the four three-string sets, labelled by chord tone
 - **7ths** - Major 7, dominant 7, minor 7, minor 7♭5 and diminished 7 chords in every inversion, as drop 2 and drop 3 voicings on three four-string sets, labelled by chord tone
-- **Notes and intervals** - Every note on the neck, or any set of intervals from a root you pick (R, ♭3, 5, ♭7), labelled by note name or by interval
+- **Notes** - Every place one note sits on the neck: pick it from a menu or tap any fret
 - **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context, with a Blues option that adds the blue note (♭5 over minor, ♭3 over major)
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
@@ -155,11 +155,11 @@ set their own floor in that range; CI runs Node 24).
 
 ### Notes
 
-- Click "Notes" to see every C on the neck. Press **0** or "All notes" to see every note
-- Pick a root, then tap the tone chips, laid out like a piano octave with the flats above, to choose which intervals to show. Shift-click a chip to show only that one
-- Turn on "Interval labels" to name each dot by its interval from the root in place of its note name
-- Note names are spelled from the interval, so F's ♭7 reads E♭, not D#
-- **←**/**→** move the root a semitone, **1**-**7** toggle R and 2 through 7 (with **Shift** for that one alone), **0** shows every tone or just the root, **N** switches the labels
+- Click "Notes" to see every C on the neck
+- Pick another note from the menu, or tap any fret (open strings included) to see every place its note sits
+- Notes are spelled as most key signatures write them: D♭ E♭ F# A♭ B♭
+- Toggle "All Notes" to show natural note names on every fret, as on the CAGED page
+- **←**/**→** move a semitone, **N** toggles note names
 
 ### Sharing a Setup
 
@@ -180,7 +180,7 @@ Settings left at their defaults are left out of the link. Links can also be writ
 | 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1` | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
 | Chords              | `frets` low E to high E (`x32010`, or `x-10-12-12-11-x` past fret 9), `as` chosen name                   | `/chords/?frets=x32213&as=Am7%2FC`                           |
 | Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`   | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
-| Notes               | `tones` (R, b2, 2, b3, 3, 4, b5, 5, b6, 6, b7, 7), `int=1` interval labels                               | `/notes/?key=Bb&tones=R,b3,5&int=1`                          |
+| Notes               | `notes=1` note names                                                                                     | `/notes/?key=Bb&notes=1`                                     |
 
 Anything the app doesn't recognise falls back to its default, and `at` (the fret the selection
 sits near) snaps to the nearest real position.
@@ -242,11 +242,11 @@ src/
 │   │   ├── constants/   # Chord type table and help
 │   │   ├── hooks/       # Finder state and URL sync
 │   │   └── utils/       # Chord naming and link format (+ tests)
-│   ├── notes/           # Note and interval map
+│   ├── notes/           # Note explorer
 │   │   ├── components/  # Notes page and navigation
-│   │   ├── constants/   # Root spellings, tones, colours
+│   │   ├── constants/   # Note spellings, colour, help
 │   │   ├── hooks/       # Notes state and keyboard
-│   │   └── utils/       # Note speller and fret helpers (+ tests)
+│   │   └── utils/       # Note names (+ tests)
 │   └── rhythm-game/     # Rhythm practice system module
 │       ├── components/  # Rhythm UI (panels, controls, notation)
 │       ├── constants/   # Rhythm patterns, defaults and metronome settings
