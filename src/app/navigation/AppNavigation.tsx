@@ -9,10 +9,10 @@ const SIDEBAR_STORAGE_KEY = 'guitar-app-sidebar-collapsed';
 /** Tailwind's `md` breakpoint: the sidebar shows from here, the top bar and drawer below it */
 const DESKTOP_QUERY = '(min-width: 768px)';
 
-function MenuIcon({ path }: { path: string }) {
+function MenuIcon({ path, className = 'w-5 h-5' }: { path: string; className?: string }) {
   return (
     <svg
-      className="w-5 h-5"
+      className={className}
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"
@@ -173,7 +173,7 @@ export default function AppNavigation() {
         onKeyDown={(event) => event.stopPropagation()}
         className="md:hidden m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-transparent backdrop:bg-black/50"
       >
-        <div className="flex flex-col h-full p-3 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700">
+        <div className="flex flex-col h-full p-3 bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <span className="px-3 text-lg font-light text-gray-800 dark:text-gray-100">
               Fretboard Lab 🎸
@@ -199,12 +199,12 @@ export default function AppNavigation() {
       <aside
         className={`
           hidden md:flex flex-col shrink-0 sticky top-0 h-dvh p-3 gap-3
-          bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700
+          bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700
           transition-[width] duration-200
           ${collapsed ? 'w-20' : 'w-56'}
         `}
       >
-        <div className={`flex items-center ${collapsed ? 'flex-col gap-2' : 'justify-between'}`}>
+        <div className={`flex items-center h-8 ${collapsed ? 'justify-center' : 'px-3'}`}>
           <span className="text-xl font-light text-gray-800 dark:text-gray-100">
             {collapsed ? (
               <span role="img" aria-label="Fretboard Lab">
@@ -214,17 +214,24 @@ export default function AppNavigation() {
               'Fretboard Lab 🎸'
             )}
           </span>
-          <button
-            onClick={toggleCollapsed}
-            className={iconButtonClass}
-            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
-            aria-expanded={!collapsed}
-            aria-controls="app-sidebar-pages"
-            title={collapsed ? 'Expand menu' : 'Collapse menu'}
-          >
-            <MenuIcon path={collapsed ? ICON_EXPAND : ICON_COLLAPSE} />
-          </button>
         </div>
+        {/* Sits on the sidebar's right border, level with the logo; the sticky aside positions it */}
+        <button
+          onClick={toggleCollapsed}
+          className="
+            absolute z-10 top-4 right-0 translate-x-1/2
+            flex items-center justify-center w-6 h-6 rounded-full
+            bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-sm
+            text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100
+            cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400
+          "
+          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
+          aria-expanded={!collapsed}
+          aria-controls="app-sidebar-pages"
+          title={collapsed ? 'Expand menu' : 'Collapse menu'}
+        >
+          <MenuIcon path={collapsed ? ICON_EXPAND : ICON_COLLAPSE} className="w-3.5 h-3.5" />
+        </button>
         <nav id="app-sidebar-pages" className="flex-1 overflow-y-auto" aria-label="Main navigation">
           <PageList compact={collapsed} currentPage={currentPage} onSelect={navigateTo} />
         </nav>
