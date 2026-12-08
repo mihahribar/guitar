@@ -408,6 +408,18 @@ function ChordBox({
         >
           ▼
         </button>
+        {onShapeChange && (
+          // Mutes every string and keeps the window, so a new shape starts where the player is
+          <button
+            type="button"
+            className={`${buttonClass} mt-4 text-xs font-medium`}
+            aria-label="Clear the chord box"
+            disabled={shape.every((fret) => fret === null)}
+            onClick={() => onShapeChange(shape.map(() => null))}
+          >
+            Clear
+          </button>
+        )}
       </div>
     </div>
   );

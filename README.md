@@ -124,6 +124,7 @@ set their own floor in that range; CI runs Node 24).
 - Click "Chords" to open it
 - Pick a root, a type and a bass note to load that chord in the shape nearest where you are on the neck
 - Tap a fret on a string to place its dot, and tap the dot again to mute the string
+- Press Clear beside the box to mute every string; the window stays put and still slides with ▲ and ▼
 - Tap above the nut to switch a string between open (o) and muted (x)
 - Use ▲ and ▼ beside the box to look further up the neck; a dot outside the box shows its fret number at the edge
 - Press Higher or Lower to play the same chord in its next shape up or down the neck
