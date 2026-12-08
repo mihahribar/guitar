@@ -7,7 +7,7 @@ import type { ChordType, MusicShape } from './core';
 /**
  * Individual CAGED chord shape definition
  */
-export interface CAGEDShape extends MusicShape {
+interface CAGEDShape extends MusicShape {
   /** Finger positions for playing the shape (0 = open, 1-4 = fingers) */
   fingers: readonly number[];
   /** String indices that contain the root note of the chord */
