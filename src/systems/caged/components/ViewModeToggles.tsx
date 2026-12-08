@@ -64,35 +64,15 @@ function ViewModeToggles({
               showPentatonic ? 'Hide pentatonic scale overlay' : 'Show pentatonic scale overlay'
             }
           >
-            {/* Segmented pill styled after ChordQualityToggle, at the inline size */}
-            <div
-              className="flex bg-gray-200 dark:bg-gray-700 rounded-md p-0.5"
-              role="group"
-              aria-label="Pentatonic or blues scale"
-            >
-              <button
-                onClick={() => showBlues && onToggleShowBlues()}
-                className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 focus:outline-none focus:ring-2 ${
-                  !showBlues
-                    ? 'bg-green-600 text-white shadow-sm focus:ring-green-400'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
-                }`}
-                aria-pressed={!showBlues}
-              >
-                Penta
-              </button>
-              <button
-                onClick={() => !showBlues && onToggleShowBlues()}
-                className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 focus:outline-none focus:ring-2 ${
-                  showBlues
-                    ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-400'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
-                }`}
-                aria-pressed={showBlues}
-              >
-                Blues
-              </button>
-            </div>
+            <label className="flex items-center gap-2 -my-1 py-1 pr-1 cursor-pointer text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={showBlues}
+                onChange={onToggleShowBlues}
+                className="w-5 h-5 cursor-pointer accent-blue-600"
+              />
+              Blues
+            </label>
           </ToggleSwitch>
           <ToggleSwitch
             label="All Notes"

@@ -48,7 +48,7 @@ set their own floor in that range; CI runs Node 24).
 - **Tap a chip to stack it** on the fretboard; tap again to remove it. Shift-click shows that position on its own
 - Use Previous/Next to walk every selected position one step up or down the neck together
 - Toggle "Show All Shapes" to light up the whole neck; switching it back off restores the selection you had
-- Toggle "Pentatonic Scale" to overlay major/minor pentatonic scale notes in green; pick "Blues" for the blue note
+- Toggle "Pentatonic Scale" to overlay major/minor pentatonic scale notes in green; tick "Blues" for the blue note
 - Toggle "Scale" to overlay a chosen scale or mode, and pick the scale from the dropdown
 - Toggle "All Notes" to display natural note names on fret positions for easy navigation
 

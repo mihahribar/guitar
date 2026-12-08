@@ -15,7 +15,7 @@ export const CAGED_HELP: HelpContent = {
     'Pick a root, then step through the shapes with the arrow keys and watch the same chord climb the neck.',
     'Select two shapes at once to see how they overlap and share notes.',
     'Turn on the pentatonic overlay to see the scale box that sits around each shape.',
-    'With the pentatonic on, pick Blues to add the blue note (♭5 over minor, ♭3 over major).',
+    'With the pentatonic on, tick Blues to add the blue note (♭5 over minor, ♭3 over major).',
   ],
   reading: [
     {
