@@ -11,6 +11,7 @@ export default function AppNavigation() {
     { page: '3nps', label: '3NPS', description: 'Three notes per string scale system' },
     { page: 'triads', label: 'Triads', description: 'Triad inversions on string sets' },
     { page: 'sevenths', label: '7ths', description: 'Seventh chord inversions on string sets' },
+    { page: 'chords', label: 'Chords', description: 'Name the chord a fret shape plays' },
     { page: 'rhythm', label: 'Rhythm', description: 'Practice rhythm patterns' },
     {
       page: 'metronome',
