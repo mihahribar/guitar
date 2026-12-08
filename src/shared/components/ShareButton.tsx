@@ -7,7 +7,12 @@ const MESSAGE_DURATION_MS = 2000;
  * them, so the link is simply the current URL. Phones get the share sheet,
  * everything else copies to the clipboard.
  */
-export default function ShareButton() {
+export default function ShareButton({
+  messagePosition = 'below',
+}: {
+  /** Where "Link copied" appears: `above` suits a button at the bottom-left of the screen */
+  messagePosition?: 'below' | 'above';
+}) {
   const [message, setMessage] = useState('');
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -63,7 +68,7 @@ export default function ShareButton() {
       </button>
       <span
         role="status"
-        className={`absolute right-0 top-full mt-2 whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-xs text-white dark:bg-gray-100 dark:text-gray-900 ${message ? '' : 'sr-only'}`}
+        className={`absolute ${messagePosition === 'above' ? 'left-0 bottom-full mb-2' : 'right-0 top-full mt-2'} whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-xs text-white dark:bg-gray-100 dark:text-gray-900 ${message ? '' : 'sr-only'}`}
       >
         {message}
       </span>
