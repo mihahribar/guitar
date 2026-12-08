@@ -89,7 +89,7 @@ export interface InversionInfo {
   color: string;
 }
 
-interface VoicingQualityInfo {
+export interface VoicingQualityInfo {
   name: string;
   short: string;
   /** Semitones above the root for each chord tone */
