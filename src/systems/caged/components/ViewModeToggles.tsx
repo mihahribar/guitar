@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { ChordQuality, ScaleType } from '../types';
-import { SCALE_DEFINITIONS } from '../constants/scales';
+import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
 
 interface ViewModeTogglesProps {
@@ -11,11 +11,14 @@ interface ViewModeTogglesProps {
   selectedCount: number;
   showAllShapes: boolean;
   showPentatonic: boolean;
+  /** Blue note added to the pentatonic overlay */
+  showBlues: boolean;
   showAllNotes: boolean;
   showScale: boolean;
   selectedScale: ScaleType;
   onToggleShowAllShapes: () => void;
   onToggleShowPentatonic: () => void;
+  onToggleShowBlues: () => void;
   onToggleShowAllNotes: () => void;
   onToggleShowScale: () => void;
   onSetScaleType: (scaleType: ScaleType) => void;
@@ -27,11 +30,13 @@ function ViewModeToggles({
   selectedCount,
   showAllShapes,
   showPentatonic,
+  showBlues,
   showAllNotes,
   showScale,
   selectedScale,
   onToggleShowAllShapes,
   onToggleShowPentatonic,
+  onToggleShowBlues,
   onToggleShowAllNotes,
   onToggleShowScale,
   onSetScaleType,
@@ -58,7 +63,17 @@ function ViewModeToggles({
             ariaLabel={
               showPentatonic ? 'Hide pentatonic scale overlay' : 'Show pentatonic scale overlay'
             }
-          />
+          >
+            <label className="flex items-center gap-2 -my-1 py-1 pr-1 cursor-pointer text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={showBlues}
+                onChange={onToggleShowBlues}
+                className="w-4 h-4 cursor-pointer accent-blue-600"
+              />
+              Blues
+            </label>
+          </ToggleSwitch>
           <ToggleSwitch
             label="All Notes"
             checked={showAllNotes}
@@ -148,9 +163,15 @@ function ViewModeToggles({
         {showPentatonic && (
           <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
             <p className="font-medium text-green-600 dark:text-green-400 text-sm">
-              {rootName} {chordQuality === 'major' ? 'Major' : 'Minor'} Pentatonic Scale Active
+              {rootName} {chordQuality === 'major' ? 'Major' : 'Minor'}{' '}
+              {showBlues ? 'Blues' : 'Pentatonic'} Scale Active
             </p>
             <p className="text-xs">Green dots: scale notes • Green rings: chord + scale overlap</p>
+            {showBlues && (
+              <p className="text-xs">
+                Blue dots: blue note ({BLUE_NOTE[chordQuality].label}) added to the pentatonic
+              </p>
+            )}
           </div>
         )}
 

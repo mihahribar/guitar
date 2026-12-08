@@ -8,13 +8,15 @@ import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { CHROMATIC_TO_NOTE_NAME, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
+import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
+import { BLUE_NOTE } from '../constants/scales';
 import {
-  CAGED_SHAPES_BY_QUALITY,
-  PENTATONIC_BOX_PATTERNS,
-  CAGED_TO_PENTATONIC_BOX,
-  CAGED_HELP,
-} from '../constants';
-import { dedupeUnisonsByLowestFret, positionKey, scaleWindow } from '../utils/scaleOverlay';
+  dedupeUnisonsByLowestFret,
+  isInRanges,
+  pentatonicBoxRanges as boxRangesFor,
+  positionKey,
+  scaleWindow,
+} from '../utils/scaleOverlay';
 
 /**
  * Expand a CAGED shape pattern into its absolute fret numbers.
@@ -72,6 +74,7 @@ export default function CAGEDVisualizer() {
     chordQuality,
     selectedPositions,
     showPentatonic,
+    showBlues,
     showAllNotes,
     showScale,
     selectedScale,
@@ -99,6 +102,7 @@ export default function CAGEDVisualizer() {
     getShapesAtPosition,
     createGradientStyle,
     isPentatonicNote,
+    isBlueNote,
     isScaleNote,
     getNoteNameAtFret,
     shouldShowNoteName,
@@ -134,36 +138,29 @@ export default function CAGEDVisualizer() {
 
   // Fret window of the pentatonic box belonging to each selected shape. The
   // overlay shows the union, so stacking shapes stacks their boxes too.
-  const pentatonicBoxRanges = useMemo(() => {
-    if (showAllShapes) return null;
-
-    return selectedEntries.flatMap(({ shape, basePosition }) => {
-      const boxPattern = PENTATONIC_BOX_PATTERNS[chordQuality][CAGED_TO_PENTATONIC_BOX[shape]];
-      if (!boxPattern) return [];
-      return [
-        {
-          start: Math.max(0, basePosition + boxPattern.startFret),
-          end: basePosition + boxPattern.endFret,
-        },
-      ];
-    });
-  }, [showAllShapes, selectedEntries, chordQuality]);
+  // Null in the full-neck view, where the overlay covers every fret.
+  const pentatonicBoxRanges = useMemo(
+    () => (showAllShapes ? null : boxRangesFor(selectedEntries, chordQuality)),
+    [showAllShapes, selectedEntries, chordQuality]
+  );
 
   // Check if a pentatonic dot should be shown at this position
   const shouldShowPentatonicDot = useCallback(
-    (stringIndex: number, fretNumber: number) => {
-      if (!isPentatonicNote(stringIndex, fretNumber)) {
-        return false;
-      }
-
-      // Full-neck view: every pentatonic note
-      if (!pentatonicBoxRanges) {
-        return true;
-      }
-
-      return pentatonicBoxRanges.some(({ start, end }) => fretNumber >= start && fretNumber <= end);
-    },
+    (stringIndex: number, fretNumber: number) =>
+      isPentatonicNote(stringIndex, fretNumber) && isInRanges(fretNumber, pentatonicBoxRanges),
     [isPentatonicNote, pentatonicBoxRanges]
+  );
+
+  // Label for the blue note (♭5 or ♭3), boxed exactly like the pentatonic
+  const getBlueNoteLabel = useCallback(
+    (stringIndex: number, fretNumber: number) =>
+      showPentatonic &&
+      showBlues &&
+      isBlueNote(stringIndex, fretNumber) &&
+      isInRanges(fretNumber, pentatonicBoxRanges)
+        ? BLUE_NOTE[chordQuality].label
+        : undefined,
+    [showPentatonic, showBlues, isBlueNote, pentatonicBoxRanges, chordQuality]
   );
 
   // Pre-compute which scale dots the selected boxes should render. Scale notes
@@ -280,6 +277,7 @@ export default function CAGEDVisualizer() {
         ariaLabel={`Guitar fretboard showing ${rootName} ${chordQuality} chord — ${selectionLabel}`}
         keyNoteIndicator="R"
         scrollToFret={activeCenterFret}
+        getAccentLabel={getBlueNoteLabel}
       />
 
       <ViewModeToggles
@@ -288,11 +286,13 @@ export default function CAGEDVisualizer() {
         selectedCount={selectedEntries.length}
         showAllShapes={showAllShapes}
         showPentatonic={showPentatonic}
+        showBlues={showBlues}
         showAllNotes={showAllNotes}
         showScale={showScale}
         selectedScale={selectedScale}
         onToggleShowAllShapes={actions.toggleAllPositions}
         onToggleShowPentatonic={actions.toggleShowPentatonic}
+        onToggleShowBlues={actions.toggleShowBlues}
         onToggleShowAllNotes={actions.toggleShowAllNotes}
         onToggleShowScale={actions.toggleShowScale}
         onSetScaleType={actions.setScaleType}

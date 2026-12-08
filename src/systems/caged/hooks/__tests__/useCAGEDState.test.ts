@@ -271,5 +271,34 @@ describe('CAGED URL settings', () => {
 
   it('falls back to the defaults for junk', () => {
     expect(decode('key=Z&q=dim&pos=x&penta=yes&scale=blues')).toEqual(initialState);
+    expect(decode('blues=yes')).toEqual(initialState);
+  });
+
+  it('round-trips blues while the pentatonic is on', () => {
+    const state = decode('penta=1&blues=1');
+    expect(state.showBlues).toBe(true);
+    expect(decodeCAGED(encodeCAGED(state))).toEqual(state);
+  });
+
+  it('writes blues only while the pentatonic is on', () => {
+    let state = cagedReducer(initialState, { type: 'TOGGLE_SHOW_BLUES' });
+    expect(encodeCAGED(state).has('blues')).toBe(false);
+    state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
+    expect(encodeCAGED(state).toString()).toBe('penta=1&blues=1');
+  });
+});
+
+describe('useCAGEDState - blues', () => {
+  it('flips only its own flag', () => {
+    const blues = cagedReducer(initialState, { type: 'TOGGLE_SHOW_BLUES' });
+    expect(blues).toEqual({ ...initialState, showBlues: true });
+  });
+
+  it('keeps its value while the pentatonic goes off and on', () => {
+    let state = cagedReducer(initialState, { type: 'TOGGLE_SHOW_PENTATONIC' });
+    state = cagedReducer(state, { type: 'TOGGLE_SHOW_BLUES' });
+    state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
+    state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
+    expect(state.showBlues).toBe(true);
   });
 });

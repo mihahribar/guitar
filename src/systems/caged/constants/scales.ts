@@ -5,6 +5,8 @@
  * used to overlay scale notes on the fretboard alongside CAGED chord shapes.
  */
 
+import type { ChordQuality } from '@/shared/types/core';
+
 /**
  * Scale type identifier - 9 supported scale types
  */
@@ -49,4 +51,14 @@ export const SCALE_DEFINITIONS: Record<ScaleType, ScaleDefinition> = {
   lydian: { name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11], category: 'mode' },
   mixolydian: { name: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10], category: 'mode' },
   locrian: { name: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10], category: 'mode' },
+};
+
+/**
+ * The blue note the Blues option adds to the pentatonic overlay. Minor blues is
+ * minor pentatonic plus the ♭5; major blues is major pentatonic plus the ♭3.
+ * Neither is a tone of the matching triad, so a blue note never lands on a chord dot.
+ */
+export const BLUE_NOTE: Record<ChordQuality, { interval: number; label: string }> = {
+  major: { interval: 3, label: '♭3' },
+  minor: { interval: 6, label: '♭5' },
 };
