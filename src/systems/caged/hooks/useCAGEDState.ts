@@ -23,8 +23,6 @@ interface CAGEDState {
   showPentatonic: boolean;
   /** Add the blue note to the pentatonic overlay */
   showBlues: boolean;
-  /** Fade the chord dots under the pentatonic overlay */
-  dimChord: boolean;
   showAllNotes: boolean;
   showScale: boolean;
   selectedScale: ScaleType;
@@ -40,7 +38,6 @@ type CAGEDAction =
   | { type: 'TOGGLE_ALL_POSITIONS' }
   | { type: 'TOGGLE_SHOW_PENTATONIC' }
   | { type: 'TOGGLE_SHOW_BLUES' }
-  | { type: 'TOGGLE_DIM_CHORD' }
   | { type: 'TOGGLE_SHOW_ALL_NOTES' }
   | { type: 'TOGGLE_SHOW_SCALE' }
   | { type: 'SET_SCALE_TYPE'; payload: ScaleType };
@@ -134,11 +131,9 @@ export function cagedReducer(state: CAGEDState, action: CAGEDAction): CAGEDState
         ...state,
         showPentatonic: !state.showPentatonic,
       };
-    // Blues and Dim chord keep their values while the pentatonic is off
+    // Blues keeps its value while the pentatonic is off
     case 'TOGGLE_SHOW_BLUES':
       return { ...state, showBlues: !state.showBlues };
-    case 'TOGGLE_DIM_CHORD':
-      return { ...state, dimChord: !state.dimChord };
     case 'TOGGLE_SHOW_ALL_NOTES':
       return {
         ...state,
@@ -166,7 +161,6 @@ export const initialState: CAGEDState = {
   collapsedSelection: [0],
   showPentatonic: false,
   showBlues: false,
-  dimChord: false,
   showAllNotes: false,
   showScale: false,
   selectedScale: 'major',
@@ -176,7 +170,7 @@ const SCALE_TYPES = Object.keys(SCALE_DEFINITIONS) as ScaleType[];
 
 /**
  * Every setting as it appears in a link: pos=0,2 (or pos=all), scale=<type>
- * only while the scale overlay is on, and blues/dim only while the pentatonic is on
+ * only while the scale overlay is on, and blues only while the pentatonic is on
  */
 function encodeAll(state: CAGEDState): URLSearchParams {
   return new URLSearchParams({
@@ -185,7 +179,6 @@ function encodeAll(state: CAGEDState): URLSearchParams {
     pos: isEverythingSelected(state) ? 'all' : state.selectedPositions.join(','),
     penta: state.showPentatonic ? '1' : '0',
     blues: state.showPentatonic && state.showBlues ? '1' : '0',
-    dim: state.showPentatonic && state.dimChord ? '1' : '0',
     notes: state.showAllNotes ? '1' : '0',
     scale: state.showScale ? state.selectedScale : '',
   });
@@ -212,7 +205,6 @@ export function decodeCAGED(params: URLSearchParams): CAGEDState {
     selectedPositions: selectedPositions ? sortPositions(selectedPositions) : [0],
     showPentatonic: parseFlag(params.get('penta')) ?? initialState.showPentatonic,
     showBlues: parseFlag(params.get('blues')) ?? initialState.showBlues,
-    dimChord: parseFlag(params.get('dim')) ?? initialState.dimChord,
     showAllNotes: parseFlag(params.get('notes')) ?? initialState.showAllNotes,
     showScale: scale !== undefined,
     // With the overlay off, start from the scale that matches the chord, as switching quality does
@@ -266,7 +258,6 @@ export function useCAGEDState(): {
     toggleAllPositions: () => void;
     toggleShowPentatonic: () => void;
     toggleShowBlues: () => void;
-    toggleDimChord: () => void;
     toggleShowAllNotes: () => void;
     toggleShowScale: () => void;
     setScaleType: (scaleType: ScaleType) => void;
@@ -290,7 +281,6 @@ export function useCAGEDState(): {
       toggleAllPositions: () => dispatch({ type: 'TOGGLE_ALL_POSITIONS' }),
       toggleShowPentatonic: () => dispatch({ type: 'TOGGLE_SHOW_PENTATONIC' }),
       toggleShowBlues: () => dispatch({ type: 'TOGGLE_SHOW_BLUES' }),
-      toggleDimChord: () => dispatch({ type: 'TOGGLE_DIM_CHORD' }),
       toggleShowAllNotes: () => dispatch({ type: 'TOGGLE_SHOW_ALL_NOTES' }),
       toggleShowScale: () => dispatch({ type: 'TOGGLE_SHOW_SCALE' }),
       setScaleType: (scaleType: ScaleType) =>

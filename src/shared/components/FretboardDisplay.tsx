@@ -60,11 +60,6 @@ interface FretboardDisplayProps {
    * in place of the overlay or scale dot.
    */
   getAccentLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
-  /**
-   * Fade the body of every main dot so an overlay reads on its own. Rings and the
-   * key note indicator stay at full strength.
-   */
-  dimMainDots?: boolean;
 }
 
 /** Blue body for an accent note, shared by the fret dots and the open-string labels */
@@ -118,7 +113,6 @@ function FretboardDisplay({
   getDotLabel,
   scrollToFret,
   getAccentLabel,
-  dimMainDots = false,
 }: FretboardDisplayProps) {
   const defaultAriaLabel =
     ariaLabel ||
@@ -192,25 +186,11 @@ function FretboardDisplay({
     if (hasMain) {
       const baseStyle = getDotStyle(si, 0) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
-      const ariaLabel = `${openLabel}${isKey ? ' (root note)' : ''}`;
-      if (dimMainDots) {
-        // Faded body under full-strength rings and letter
-        return (
-          <span
-            className={`${badgeBase} relative text-gray-900 dark:text-white`}
-            style={ringShadow ? { boxShadow: ringShadow } : undefined}
-            aria-label={ariaLabel}
-          >
-            <span className="absolute inset-0 rounded-full opacity-35" style={baseStyle} />
-            <span className="relative">{stringName}</span>
-          </span>
-        );
-      }
       return (
         <span
           className={`${badgeBase} text-white`}
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={ariaLabel}
+          aria-label={`${openLabel}${isKey ? ' (root note)' : ''}`}
         >
           {stringName}
         </span>
@@ -271,25 +251,13 @@ function FretboardDisplay({
       const baseStyle = getDotStyle(si, fi) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
       const dotLabel = getDotLabel?.(si, fi);
-      const ariaLabel = `${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`;
-      const text = dotLabel ?? (isKey ? keyNoteIndicator : '');
-      dot = dimMainDots ? (
-        // Faded body in its own layer, so the rings and the label keep full strength
-        <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-gray-900 dark:text-white text-xs font-medium fretboard-rings"
-          style={ringShadow ? { boxShadow: ringShadow } : undefined}
-          aria-label={ariaLabel}
-        >
-          <span className="absolute inset-0 rounded-full opacity-35" style={baseStyle} />
-          <span className="relative">{text}</span>
-        </div>
-      ) : (
+      dot = (
         <div
           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={ariaLabel}
+          aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
         >
-          {text}
+          {dotLabel ?? (isKey ? keyNoteIndicator : '')}
         </div>
       );
     } else if (accentLabel) {

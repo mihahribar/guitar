@@ -75,7 +75,6 @@ export default function CAGEDVisualizer() {
     selectedPositions,
     showPentatonic,
     showBlues,
-    dimChord,
     showAllNotes,
     showScale,
     selectedScale,
@@ -279,7 +278,6 @@ export default function CAGEDVisualizer() {
         keyNoteIndicator="R"
         scrollToFret={activeCenterFret}
         getAccentLabel={getBlueNoteLabel}
-        dimMainDots={showPentatonic && dimChord}
       />
 
       <ViewModeToggles
@@ -289,14 +287,12 @@ export default function CAGEDVisualizer() {
         showAllShapes={showAllShapes}
         showPentatonic={showPentatonic}
         showBlues={showBlues}
-        dimChord={dimChord}
         showAllNotes={showAllNotes}
         showScale={showScale}
         selectedScale={selectedScale}
         onToggleShowAllShapes={actions.toggleAllPositions}
         onToggleShowPentatonic={actions.toggleShowPentatonic}
         onToggleShowBlues={actions.toggleShowBlues}
-        onToggleDimChord={actions.toggleDimChord}
         onToggleShowAllNotes={actions.toggleShowAllNotes}
         onToggleShowScale={actions.toggleShowScale}
         onSetScaleType={actions.setScaleType}

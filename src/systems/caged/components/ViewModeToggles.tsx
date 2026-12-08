@@ -13,15 +13,12 @@ interface ViewModeTogglesProps {
   showPentatonic: boolean;
   /** Blue note added to the pentatonic overlay */
   showBlues: boolean;
-  /** Chord dots faded under the pentatonic overlay */
-  dimChord: boolean;
   showAllNotes: boolean;
   showScale: boolean;
   selectedScale: ScaleType;
   onToggleShowAllShapes: () => void;
   onToggleShowPentatonic: () => void;
   onToggleShowBlues: () => void;
-  onToggleDimChord: () => void;
   onToggleShowAllNotes: () => void;
   onToggleShowScale: () => void;
   onSetScaleType: (scaleType: ScaleType) => void;
@@ -34,14 +31,12 @@ function ViewModeToggles({
   showAllShapes,
   showPentatonic,
   showBlues,
-  dimChord,
   showAllNotes,
   showScale,
   selectedScale,
   onToggleShowAllShapes,
   onToggleShowPentatonic,
   onToggleShowBlues,
-  onToggleDimChord,
   onToggleShowAllNotes,
   onToggleShowScale,
   onSetScaleType,
@@ -69,25 +64,34 @@ function ViewModeToggles({
               showPentatonic ? 'Hide pentatonic scale overlay' : 'Show pentatonic scale overlay'
             }
           >
-            <div className="flex items-center gap-3 text-xs text-gray-700 dark:text-gray-300">
-              <label className="flex items-center gap-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showBlues}
-                  onChange={onToggleShowBlues}
-                  className="accent-blue-600"
-                />
+            {/* Segmented pill styled after ChordQualityToggle, at the inline size */}
+            <div
+              className="flex bg-gray-200 dark:bg-gray-700 rounded-md p-0.5"
+              role="group"
+              aria-label="Pentatonic or blues scale"
+            >
+              <button
+                onClick={() => showBlues && onToggleShowBlues()}
+                className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 focus:outline-none focus:ring-2 ${
+                  !showBlues
+                    ? 'bg-green-600 text-white shadow-sm focus:ring-green-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
+                }`}
+                aria-pressed={!showBlues}
+              >
+                Penta
+              </button>
+              <button
+                onClick={() => !showBlues && onToggleShowBlues()}
+                className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 focus:outline-none focus:ring-2 ${
+                  showBlues
+                    ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
+                }`}
+                aria-pressed={showBlues}
+              >
                 Blues
-              </label>
-              <label className="flex items-center gap-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={dimChord}
-                  onChange={onToggleDimChord}
-                  className="accent-green-600"
-                />
-                Dim chord
-              </label>
+              </button>
             </div>
           </ToggleSwitch>
           <ToggleSwitch
@@ -182,10 +186,7 @@ function ViewModeToggles({
               {rootName} {chordQuality === 'major' ? 'Major' : 'Minor'}{' '}
               {showBlues ? 'Blues' : 'Pentatonic'} Scale Active
             </p>
-            <p className="text-xs">
-              Green dots: scale notes • Green rings: chord + scale overlap
-              {dimChord ? ' • Chord dots dimmed' : ''}
-            </p>
+            <p className="text-xs">Green dots: scale notes • Green rings: chord + scale overlap</p>
             {showBlues && (
               <p className="text-xs">
                 Blue dots: blue note ({BLUE_NOTE[chordQuality].label}) added to the pentatonic

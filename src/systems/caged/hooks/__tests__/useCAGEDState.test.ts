@@ -271,41 +271,34 @@ describe('CAGED URL settings', () => {
 
   it('falls back to the defaults for junk', () => {
     expect(decode('key=Z&q=dim&pos=x&penta=yes&scale=blues')).toEqual(initialState);
-    expect(decode('blues=yes&dim=2')).toEqual(initialState);
+    expect(decode('blues=yes')).toEqual(initialState);
   });
 
-  it('round-trips blues and dim while the pentatonic is on', () => {
-    const state = decode('penta=1&blues=1&dim=1');
+  it('round-trips blues while the pentatonic is on', () => {
+    const state = decode('penta=1&blues=1');
     expect(state.showBlues).toBe(true);
-    expect(state.dimChord).toBe(true);
     expect(decodeCAGED(encodeCAGED(state))).toEqual(state);
   });
 
-  it('writes blues and dim only while the pentatonic is on', () => {
+  it('writes blues only while the pentatonic is on', () => {
     let state = cagedReducer(initialState, { type: 'TOGGLE_SHOW_BLUES' });
-    state = cagedReducer(state, { type: 'TOGGLE_DIM_CHORD' });
     expect(encodeCAGED(state).has('blues')).toBe(false);
-    expect(encodeCAGED(state).has('dim')).toBe(false);
     state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
-    expect(encodeCAGED(state).toString()).toBe('penta=1&blues=1&dim=1');
+    expect(encodeCAGED(state).toString()).toBe('penta=1&blues=1');
   });
 });
 
-describe('useCAGEDState - blues and dim chord', () => {
+describe('useCAGEDState - blues', () => {
   it('flips only its own flag', () => {
     const blues = cagedReducer(initialState, { type: 'TOGGLE_SHOW_BLUES' });
     expect(blues).toEqual({ ...initialState, showBlues: true });
-    const dim = cagedReducer(initialState, { type: 'TOGGLE_DIM_CHORD' });
-    expect(dim).toEqual({ ...initialState, dimChord: true });
   });
 
-  it('keeps both values while the pentatonic goes off and on', () => {
+  it('keeps its value while the pentatonic goes off and on', () => {
     let state = cagedReducer(initialState, { type: 'TOGGLE_SHOW_PENTATONIC' });
     state = cagedReducer(state, { type: 'TOGGLE_SHOW_BLUES' });
-    state = cagedReducer(state, { type: 'TOGGLE_DIM_CHORD' });
     state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
     state = cagedReducer(state, { type: 'TOGGLE_SHOW_PENTATONIC' });
     expect(state.showBlues).toBe(true);
-    expect(state.dimChord).toBe(true);
   });
 });
