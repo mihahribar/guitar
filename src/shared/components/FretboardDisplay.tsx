@@ -186,13 +186,15 @@ function FretboardDisplay({
     if (hasMain) {
       const baseStyle = getDotStyle(si, 0) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
+      // A page that labels its dots labels the open string the same way
+      const dotLabel = getDotLabel?.(si, 0);
       return (
         <span
           className={`${badgeBase} text-white`}
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${openLabel}${isKey ? ' (root note)' : ''}`}
+          aria-label={`${openLabel}${dotLabel ? ` ${dotLabel}` : ''}${isKey ? ' (root note)' : ''}`}
         >
-          {stringName}
+          {dotLabel ?? stringName}
         </span>
       );
     }
