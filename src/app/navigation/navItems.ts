@@ -67,6 +67,17 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    heading: 'Theory',
+    items: [
+      {
+        page: 'fifths',
+        label: 'Fifths',
+        shortLabel: 'Fifths',
+        description: 'Circle of fifths: keys, signatures and their chords',
+      },
+    ],
+  },
+  {
     heading: 'Practice',
     items: [
       {

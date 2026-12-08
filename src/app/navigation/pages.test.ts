@@ -11,6 +11,7 @@ describe('navigation paths', () => {
   it('gives every page its own path with a trailing slash', () => {
     expect(pathForPage('caged')).toBe('/caged/');
     expect(pathForPage('triads')).toBe('/triads/');
+    expect(pathForPage('fifths')).toBe('/fifths/');
   });
 
   it('opens the default page at the root', () => {
