@@ -23,7 +23,7 @@ export default function ChordList({ musicalKey }: { musicalKey: MusicalKey }) {
                   href={link.href}
                   title={`${link.label} on the ${link.pageName} page`}
                   aria-label={`${link.label} on the ${link.pageName} page`}
-                  className="px-2 py-0.5 rounded-md text-xs border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-2 py-0.5 rounded-md text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <span className="text-gray-400 dark:text-gray-500">{link.pageName}</span>{' '}
                   {link.label}

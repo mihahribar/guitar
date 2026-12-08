@@ -43,7 +43,7 @@ export default function FifthsPage() {
 
           <section
             aria-label="Selected key"
-            className="rounded-2xl border border-gray-200 dark:border-gray-700 p-5 space-y-5"
+            className="rounded-lg shadow-sm p-5 bg-gray-50 dark:bg-gray-800/60 space-y-5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
