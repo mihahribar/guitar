@@ -43,7 +43,7 @@ export default function ChordsPage() {
           </p>
         </header>
 
-        <section className="rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-6">
+        <section className="bg-amber-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm space-y-6">
           <ChordPicker active={active} onPick={pick} />
           <ChordBox
             shape={shape}
