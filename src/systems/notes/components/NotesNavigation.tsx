@@ -21,7 +21,7 @@ const navButtonClass =
   'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
 const toneButtonClass =
-  'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
+  'relative w-full h-[2.375rem] sm:h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
 
 function NotesNavigation({
   rootPc,
@@ -123,14 +123,21 @@ function NotesNavigation({
 
         {/* Tone selection: any number of tones can be lit at once */}
         <div className="flex flex-col items-center">
+          {/*
+            Laid out like one octave of a piano: the naturals R 2 3 4 5 6 7 on
+            the bottom row, the flats above and between them. Each chip spans
+            two of 14 narrow columns, so a flat can sit halfway between two
+            naturals, with gaps above 3-4 and 7 where a piano has no black key.
+          */}
           <div
-            className="flex flex-wrap justify-center gap-1.5 max-w-xl"
+            className="grid grid-cols-[repeat(14,1rem)] sm:grid-cols-[repeat(14,1.1875rem)] gap-x-1.5 gap-y-2"
             role="group"
             aria-label="Tone selector"
           >
             {TONES.map((tone) => {
               const isActive = tones.includes(tone.semitones);
               const note = spellNote(root, tone.semitones);
+              const isFlat = tone.label.startsWith('♭');
               return (
                 <button
                   key={tone.token}
@@ -142,7 +149,11 @@ function NotesNavigation({
                       ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
                       : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
                   } ${isLastSelected(tone.semitones) ? 'cursor-default' : ''}`}
-                  style={{ backgroundColor: tone.semitones === 0 ? ROOT_COLOR : TONE_COLOR }}
+                  style={{
+                    backgroundColor: tone.semitones === 0 ? ROOT_COLOR : TONE_COLOR,
+                    gridRow: isFlat ? 1 : 2,
+                    gridColumn: `${isFlat ? 2 * tone.steps : 2 * tone.steps + 1} / span 2`,
+                  }}
                   aria-pressed={isActive}
                   aria-label={`${tone.label} (${note})`}
                   title={`${tone.label}, ${note} (⇧ for this tone only)`}
@@ -154,21 +165,21 @@ function NotesNavigation({
                 </button>
               );
             })}
-
-            <button
-              onClick={onToggleAllTones}
-              className={`${toneButtonClass} ${
-                allSelected
-                  ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
-                  : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
-              }`}
-              aria-pressed={allSelected}
-              aria-label={allSelected ? 'Show the root only' : 'Show every note'}
-              title={allSelected ? 'Show the root only (0)' : 'Show every note (0)'}
-            >
-              All
-            </button>
           </div>
+
+          <button
+            onClick={onToggleAllTones}
+            className={`mt-3 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 ${
+              allSelected
+                ? 'bg-indigo-600 dark:bg-indigo-500 text-white'
+                : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+            }`}
+            aria-pressed={allSelected}
+            aria-label={allSelected ? 'Show the root only' : 'Show every note'}
+            title={allSelected ? 'Show the root only (0)' : 'Show every note (0)'}
+          >
+            {allSelected ? 'Root only' : 'All notes'}
+          </button>
           <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
             <span>Tap tones to stack them •</span>
             <Kbd>1-7</Kbd>
