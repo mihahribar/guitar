@@ -19,14 +19,11 @@ function AppContent() {
   const { currentPage } = useNavigation();
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
-      {/* Navigation Bar */}
-      <header>
-        <AppNavigation />
-      </header>
+    <div className="min-h-screen md:flex bg-white dark:bg-gray-900 transition-colors duration-200">
+      <AppNavigation />
 
-      {/* Main Content */}
-      <main>
+      {/* min-w-0 lets wide content scroll inside main instead of pushing past the sidebar */}
+      <main className="flex-1 min-w-0">
         {currentPage === 'caged' && (
           <ErrorBoundary componentName="CAGEDVisualizer">
             <CAGEDVisualizer />
