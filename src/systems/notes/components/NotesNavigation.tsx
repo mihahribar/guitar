@@ -1,16 +1,13 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { ROOT_COLOR, ROOTS } from '../constants';
 import { rootName } from '../utils/notes';
 
 interface NotesNavigationProps {
   rootPc: number;
-  showAllNotes: boolean;
   onRootChange: (rootPc: number) => void;
   onPreviousRoot: () => void;
   onNextRoot: () => void;
-  onToggleAllNotes: () => void;
 }
 
 const navButtonClass =
@@ -26,11 +23,9 @@ function ArrowIcon({ path }: { path: string }) {
 
 function NotesNavigation({
   rootPc,
-  showAllNotes,
   onRootChange,
   onPreviousRoot,
   onNextRoot,
-  onToggleAllNotes,
 }: NotesNavigationProps) {
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
@@ -77,16 +72,6 @@ function NotesNavigation({
               </button>
             </div>
           </div>
-
-          <ToggleSwitch
-            label="All Notes"
-            checked={showAllNotes}
-            onToggle={onToggleAllNotes}
-            color="blue"
-            ariaLabel={
-              showAllNotes ? 'Hide note names on fretboard' : 'Show note names on fretboard'
-            }
-          />
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
