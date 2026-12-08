@@ -54,12 +54,14 @@ export default function HelpModal({ isOpen, onClose, content }: HelpModalProps) 
           </div>
         )}
 
-        <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-            Read more
-          </h3>
-          <ResourceList resources={content.reading} />
-        </div>
+        {content.reading.length > 0 && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
+              Read more
+            </h3>
+            <ResourceList resources={content.reading} />
+          </div>
+        )}
 
         {content.videos.length > 0 && (
           <div>

@@ -12,6 +12,7 @@ An interactive web application for learning various guitar system with a modular
 - **3NPS Scale System** - Three-notes-per-string major scale in all 12 keys, as two-string "dominoes" or full six-string positions, one color per mode
 - **Triads** - Major, minor, diminished and augmented triads in every inversion on the four three-string sets, labelled by chord tone
 - **7ths** - Major 7, dominant 7, minor 7, minor 7♭5 and diminished 7 chords in every inversion, as drop 2 and drop 3 voicings on three four-string sets, labelled by chord tone
+- **Notes** - Every place one note sits on the neck: pick it from a menu or tap any fret
 - **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context, with a Blues option that adds the blue note (♭5 over minor, ♭3 over major)
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
@@ -152,10 +153,18 @@ set their own floor in that range; CI runs Node 24).
 - Turn on the timer to stop the metronome after a set time
 - **Space** starts and stops, **↑**/**↓** change the tempo by 1 (with **Shift** by 10), **T** taps
 
+### Notes
+
+- Click "Notes" to see every C on the neck
+- Pick another note from the menu, or tap any fret (open strings included) to see every place its note sits
+- Notes are spelled as most key signatures write them: D♭ E♭ F# A♭ B♭
+- Toggle "All Notes" to show natural note names on every fret, as on the CAGED page
+- **←**/**→** move a semitone, **N** toggles note names
+
 ### Sharing a Setup
 
 Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/chords/`,
-`/rhythm/`, `/metronome/`), and the
+`/rhythm/`, `/metronome/`, `/notes/`), and the
 address bar always holds the page's current settings. Set up an exercise, then press the share
 button in the top bar: it opens the share sheet on phones and copies the link everywhere else.
 Opening the link restores the same setup, and reloading the page keeps yours.
@@ -171,6 +180,7 @@ Settings left at their defaults are left out of the link. Links can also be writ
 | 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1` | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
 | Chords              | `frets` low E to high E (`x32010`, or `x-10-12-12-11-x` past fret 9), `as` chosen name                   | `/chords/?frets=x32213&as=Am7%2FC`                           |
 | Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`   | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
+| Notes               | `notes=1` note names                                                                                     | `/notes/?key=Bb&notes=1`                                     |
 
 Anything the app doesn't recognise falls back to its default, and `at` (the fret the selection
 sits near) snaps to the nearest real position.
@@ -232,6 +242,11 @@ src/
 │   │   ├── constants/   # Chord type table and help
 │   │   ├── hooks/       # Finder state and URL sync
 │   │   └── utils/       # Chord naming and link format (+ tests)
+│   ├── notes/           # Note explorer
+│   │   ├── components/  # Notes page and navigation
+│   │   ├── constants/   # Note spellings, colour, help
+│   │   ├── hooks/       # Notes state and keyboard
+│   │   └── utils/       # Note names (+ tests)
 │   └── rhythm-game/     # Rhythm practice system module
 │       ├── components/  # Rhythm UI (panels, controls, notation)
 │       ├── constants/   # Rhythm patterns, defaults and metronome settings
@@ -244,12 +259,12 @@ src/
 
 ### Key Architecture Features
 
-- **Modular Systems**: Each guitar learning system (CAGED, 3NPS, Triads, 7ths, Chords, Rhythm, Metronome) is completely isolated
+- **Modular Systems**: Each guitar learning system (CAGED, 3NPS, Triads, 7ths, Chords, Notes, Rhythm, Metronome) is completely isolated
 - **Settings in the URL**: each system's state hook reads its settings from the query string on load and writes changes back with `replaceState`
 - **Shared Resources**: Common components and utilities are centralized for reuse
 - **TypeScript Path Aliases**: Clean imports using `@/shared` and `@/systems`
 - **Barrel Exports**: Each module provides clean export interfaces
-- **Code Splitting**: 3NPS, Triads, 7ths, Chords, Rhythm and Metronome systems are lazy-loaded for optimal performance
+- **Code Splitting**: 3NPS, Triads, 7ths, Chords, Notes, Rhythm and Metronome systems are lazy-loaded for optimal performance
 - **Tree Shaking**: Optimized bundle sizes through proper module structure
 
 ### Tech Stack

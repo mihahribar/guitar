@@ -7,6 +7,7 @@ export const APP_PAGES = [
   'chords',
   'rhythm',
   'metronome',
+  'notes',
 ] as const;
 
 export type AppPage = (typeof APP_PAGES)[number];

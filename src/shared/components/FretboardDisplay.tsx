@@ -60,6 +60,12 @@ interface FretboardDisplayProps {
    * in place of the overlay or scale dot.
    */
   getAccentLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  /**
+   * Makes every fret tappable, the open strings included (fret 0). Each gets a
+   * transparent button over it; they stay out of the tab order, since 126 tab
+   * stops would bury the page's own controls, which must offer the same choice.
+   */
+  onFretSelect?: (stringIndex: StringIndex, fretNumber: FretNumber) => void;
 }
 
 /** Blue body for an accent note, shared by the fret dots and the open-string labels */
@@ -113,6 +119,7 @@ function FretboardDisplay({
   getDotLabel,
   scrollToFret,
   getAccentLabel,
+  onFretSelect,
 }: FretboardDisplayProps) {
   const defaultAriaLabel =
     ariaLabel ||
@@ -186,13 +193,15 @@ function FretboardDisplay({
     if (hasMain) {
       const baseStyle = getDotStyle(si, 0) || {};
       const ringShadow = buildRings(isKey, isPent, isScale, 0);
+      // A page that labels its dots labels the open string the same way
+      const dotLabel = getDotLabel?.(si, 0);
       return (
         <span
           className={`${badgeBase} text-white`}
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${openLabel}${isKey ? ' (root note)' : ''}`}
+          aria-label={`${openLabel}${dotLabel ? ` ${dotLabel}` : ''}${isKey ? ' (root note)' : ''}`}
         >
-          {stringName}
+          {dotLabel ?? stringName}
         </span>
       );
     }
@@ -318,6 +327,18 @@ function FretboardDisplay({
     );
   };
 
+  // A transparent button over a fret, on top of its dot and note name, when the page lets frets be tapped
+  const renderSelectButton = (si: StringIndex, fi: FretNumber, stringName: string) =>
+    onFretSelect && (
+      <button
+        type="button"
+        tabIndex={-1}
+        onClick={() => onFretSelect(si, fi)}
+        className="absolute inset-0 z-30 w-full h-full cursor-pointer rounded hover:bg-gray-900/5 dark:hover:bg-white/10"
+        aria-label={`Select ${getNoteNameAtFret(si, fi)}, ${stringName} string ${fi === 0 ? 'open' : `fret ${fi}`}`}
+      />
+    );
+
   return (
     <section
       className="bg-amber-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm"
@@ -353,7 +374,10 @@ function FretboardDisplay({
                     scope="row"
                     aria-label={`${stringName} string`}
                   >
-                    {renderStringLabel(si, stringName)}
+                    <div className="relative">
+                      {renderStringLabel(si, stringName)}
+                      {renderSelectButton(si, 0, stringName)}
+                    </div>
                   </th>
 
                   {Array.from({ length: FRETBOARD_CONSTANTS.MAX_FRET }, (_, fretIndex) => (
@@ -364,6 +388,7 @@ function FretboardDisplay({
                       aria-label={`${stringName} string, fret ${fretIndex + 1}`}
                     >
                       {renderCellInner(si, (fretIndex + 1) as FretNumber, stringName)}
+                      {renderSelectButton(si, (fretIndex + 1) as FretNumber, stringName)}
                     </td>
                   ))}
                 </tr>

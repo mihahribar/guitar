@@ -16,6 +16,17 @@ interface NavGroup {
 /** Sidebar entries, grouped; every page in `APP_PAGES` appears exactly once */
 export const NAV_GROUPS: NavGroup[] = [
   {
+    heading: 'Fretboard',
+    items: [
+      {
+        page: 'notes',
+        label: 'Notes',
+        shortLabel: 'Notes',
+        description: 'Every note and interval on the neck',
+      },
+    ],
+  },
+  {
     heading: 'Shapes',
     items: [
       {
