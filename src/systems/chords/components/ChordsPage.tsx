@@ -1,18 +1,37 @@
 /**
  * Chords page: pick a chord to see its shapes up the neck, or tap frets on the
  * chord box to get its name. Both directions drive the same box.
+ *
+ * Two panels: the neck panel holds only the box, and the control panel holds
+ * everything that changes it, grouped as Chord, Voicing and Neck. On a phone
+ * the control panel stacks under the box.
  */
 
+import type { ReactNode } from 'react';
 import ChordBox from '@/shared/components/ChordBox';
 import Kbd from '@/shared/components/Kbd';
 import SystemHelp from '@/shared/components/SystemHelp';
+import { MAX_WINDOW_START } from '@/shared/utils/chordBox';
 import { CHORDS_HELP } from '../constants';
 import { useChords } from '../hooks/useChords';
 import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';
 
-const voicingButton =
-  'px-3 py-1.5 rounded-lg text-sm border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 disabled:opacity-40 disabled:hover:border-gray-200 dark:disabled:hover:border-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+const controlButton =
+  'px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 disabled:opacity-40 disabled:hover:border-gray-200 dark:disabled:hover:border-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+
+const panel = 'rounded-lg shadow-sm p-6';
+
+function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="space-y-3">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 export default function ChordsPage() {
   const {
@@ -30,10 +49,11 @@ export default function ChordsPage() {
   } = useChords();
   // A chord is labelled by its active reading; other results label each note from the bass
   const labels = recognition.kind === 'chord' ? active?.labels : recognition.labels;
+  const empty = shape.every((fret) => fret === null);
 
   return (
     <div className="py-8 px-4">
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <header className="text-center mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
             Chords
@@ -43,43 +63,88 @@ export default function ChordsPage() {
           </p>
         </header>
 
-        <section className="bg-amber-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm space-y-6">
-          <ChordPicker active={active} onPick={pick} />
-          <ChordBox
-            shape={shape}
-            windowStart={windowStart}
-            onShapeChange={setShape}
-            onWindowChange={setWindowStart}
-            labels={labels}
-            label="Chord box: strings from low E on the left, frets down from the nut"
-          />
-          <ChordResult recognition={recognition} active={active} onChoose={choose} />
-          {active && (
-            <div className="flex items-center justify-center gap-3">
-              <button
-                type="button"
-                className={voicingButton}
-                disabled={!previousVoicing}
-                onClick={() => previousVoicing && goToVoicing(previousVoicing)}
-                aria-label={`Previous ${active.name} voicing, lower on the neck`}
-              >
-                ◀ Lower
-              </button>
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                {active.name} up the neck
-              </span>
-              <button
-                type="button"
-                className={voicingButton}
-                disabled={!nextVoicing}
-                onClick={() => nextVoicing && goToVoicing(nextVoicing)}
-                aria-label={`Next ${active.name} voicing, higher on the neck`}
-              >
-                Higher ▶
-              </button>
-            </div>
-          )}
-        </section>
+        <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-start">
+          <section
+            aria-label="Chord box"
+            className={`${panel} bg-amber-50 dark:bg-gray-800 flex justify-center`}
+          >
+            <ChordBox
+              shape={shape}
+              windowStart={windowStart}
+              onShapeChange={setShape}
+              onWindowChange={setWindowStart}
+              labels={labels}
+              label="Chord box: strings from low E on the left, frets down from the nut"
+            />
+          </section>
+
+          <div className={`${panel} bg-gray-50 dark:bg-gray-800/60 space-y-6`}>
+            <ControlGroup title="Chord">
+              <ChordPicker active={active} onPick={pick} />
+              <ChordResult recognition={recognition} active={active} onChoose={choose} />
+            </ControlGroup>
+
+            <ControlGroup title="Voicing">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={controlButton}
+                  disabled={!previousVoicing}
+                  onClick={() => previousVoicing && goToVoicing(previousVoicing)}
+                  aria-label={
+                    active ? `Previous ${active.name} voicing, lower on the neck` : 'Lower voicing'
+                  }
+                >
+                  ◀ Lower
+                </button>
+                <button
+                  type="button"
+                  className={controlButton}
+                  disabled={!nextVoicing}
+                  onClick={() => nextVoicing && goToVoicing(nextVoicing)}
+                  aria-label={
+                    active ? `Next ${active.name} voicing, higher on the neck` : 'Higher voicing'
+                  }
+                >
+                  Higher ▶
+                </button>
+              </div>
+            </ControlGroup>
+
+            <ControlGroup title="Neck">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={controlButton}
+                  aria-label="Show lower frets"
+                  disabled={windowStart <= 1}
+                  onClick={() => setWindowStart(windowStart - 1)}
+                >
+                  ▲ Toward the nut
+                </button>
+                <button
+                  type="button"
+                  className={controlButton}
+                  aria-label="Show higher frets"
+                  disabled={windowStart >= MAX_WINDOW_START}
+                  onClick={() => setWindowStart(windowStart + 1)}
+                >
+                  ▼ Up the neck
+                </button>
+                {/* Mutes every string and keeps the window, so a new shape starts where the player is */}
+                <button
+                  type="button"
+                  className={controlButton}
+                  aria-label="Clear the chord box"
+                  disabled={empty}
+                  onClick={() => setShape(shape.map(() => null))}
+                >
+                  Clear
+                </button>
+              </div>
+            </ControlGroup>
+          </div>
+        </div>
 
         <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
           In the box: <Kbd>←</Kbd> <Kbd>→</Kbd> strings · <Kbd>↑</Kbd> <Kbd>↓</Kbd> frets ·{' '}

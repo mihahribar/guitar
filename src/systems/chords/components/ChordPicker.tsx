@@ -38,7 +38,7 @@ function PickerSelect({
   children: ReactNode;
 }) {
   return (
-    <label className="flex flex-col items-center gap-2">
+    <label className="flex flex-col items-start gap-2">
       <span className="text-xs text-gray-600 dark:text-gray-400">{label}</span>
       <span className="relative">
         <select
@@ -88,7 +88,7 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-center gap-6">
+      <div className="flex flex-wrap items-start gap-4">
         <PickerSelect
           label="Root"
           value={active ? String(active.root) : NONE}
@@ -139,7 +139,7 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
         </PickerSelect>
       </div>
       {unplayable && (
-        <p role="status" className="text-center text-sm text-amber-700 dark:text-amber-400">
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
           No playable shape for {unplayable}.
         </p>
       )}
