@@ -69,7 +69,7 @@ function ViewModeToggles({
                 type="checkbox"
                 checked={showBlues}
                 onChange={onToggleShowBlues}
-                className="w-5 h-5 cursor-pointer accent-blue-600"
+                className="w-4 h-4 cursor-pointer accent-blue-600"
               />
               Blues
             </label>
