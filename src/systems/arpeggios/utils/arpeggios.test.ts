@@ -1,10 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import { SEVENTH_QUALITIES, SEVENTH_QUALITY_ORDER } from '@/shared/constants/seventhQualities';
+import {
+  SEVENTH_QUALITIES,
+  QUALITY_ORDER as SEVENTH_QUALITY_ORDER,
+} from '@/shared/constants/sevenths';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { buildCagedPositions } from '@/shared/utils/cagedPositions';
 import { absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
-import type { ArpeggioPosition } from '../types';
+import type { ArpeggioPosition, ArpeggiosState } from '../types';
+import {
+  arpeggiosReducer,
+  createInitialArpeggiosState,
+  decodeArpeggios,
+  encodeArpeggios,
+} from '../hooks/useArpeggiosState';
 import {
   buildArpeggio,
   buildPositionMap,
@@ -133,5 +142,104 @@ describe('visiblePositions', () => {
     const shared = [...map.values()].find((dot) => dot.shapes.length === 2);
     expect(shared?.shapes).toEqual(['E', 'D']);
     expect(createShapeStyle(shared!.shapes)).toHaveProperty('background');
+  });
+});
+
+describe('arpeggiosReducer', () => {
+  // C walk: C0 A3 G5 E8 D10 C12 A15 G17
+  const initial = createInitialArpeggiosState();
+  const at = (state: ArpeggiosState) => [state.shapes, state.anchorFret];
+
+  it('starts on the E shape of C maj7', () => {
+    expect(at(initial)).toEqual([['E'], 8]);
+    expect(initial.quality).toBe('maj7');
+  });
+
+  it('walks one position up or down the neck', () => {
+    const up = arpeggiosReducer(initial, { type: 'NEXT' });
+    expect(at(up)).toEqual([['D'], 10]);
+    expect(at(arpeggiosReducer(up, { type: 'NEXT' }))).toEqual([['C'], 12]);
+    expect(at(arpeggiosReducer(initial, { type: 'PREVIOUS' }))).toEqual([['G'], 5]);
+  });
+
+  it('wraps from the top of the neck back to the bottom', () => {
+    const top: ArpeggiosState = { ...initial, shapes: ['G'], anchorFret: 17 };
+    expect(at(arpeggiosReducer(top, { type: 'NEXT' }))).toEqual([['C'], 0]);
+  });
+
+  it('walks a group and keeps its spacing', () => {
+    const group: ArpeggiosState = { ...initial, shapes: ['E', 'D'] };
+    const up = arpeggiosReducer(group, { type: 'NEXT' });
+    expect(at(up)).toEqual([['C', 'D'], 10]);
+    expect(at(arpeggiosReducer(up, { type: 'PREVIOUS' }))).toEqual([['E', 'D'], 8]);
+  });
+
+  it('never empties the selection', () => {
+    expect(arpeggiosReducer(initial, { type: 'TOGGLE_SHAPE', payload: 'E' })).toBe(initial);
+    const two = arpeggiosReducer(initial, { type: 'TOGGLE_SHAPE', payload: 'C' });
+    expect(two.shapes).toEqual(['C', 'E']);
+  });
+
+  it('solos a shape at its position nearest the anchor', () => {
+    const solo = arpeggiosReducer(initial, { type: 'SOLO_SHAPE', payload: 'A' });
+    expect(at(solo)).toEqual([['A'], 3]);
+  });
+
+  it('selects every shape, then collapses back to the lead', () => {
+    const all = arpeggiosReducer(initial, { type: 'TOGGLE_ALL_SHAPES' });
+    expect(all.shapes).toEqual([...FULL_CAGED_SEQUENCE]);
+    expect(arpeggiosReducer(all, { type: 'TOGGLE_ALL_SHAPES' }).shapes).toEqual(['E']);
+  });
+
+  it('changes the type without moving the box', () => {
+    const minor = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'min7' });
+    expect(minor.quality).toBe('min7');
+    expect(at(minor)).toEqual(at(initial));
+    expect(arpeggiosReducer(initial, { type: 'QUALITY_NEXT' }).quality).toBe('dom7');
+    expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' })).toBe(initial);
+  });
+
+  it('keeps the shapes on a new root, at their lowest position', () => {
+    // G: the E shape sits at fret 3
+    expect(at(arpeggiosReducer(initial, { type: 'SET_ROOT', payload: 7 }))).toEqual([['E'], 3]);
+  });
+});
+
+describe('arpeggios URL', () => {
+  it('leaves the defaults out of the link', () => {
+    expect(encodeArpeggios(createInitialArpeggiosState()).toString()).toBe('');
+  });
+
+  it('reads type and shapes from a link', () => {
+    const state = decodeArpeggios(new URLSearchParams('type=min7b5&shapes=d,e'));
+    expect(state.quality).toBe('min7b5');
+    expect(state.shapes).toEqual(['E', 'D']);
+    expect(encodeArpeggios(state).get('shapes')).toBe('e,d');
+  });
+
+  it("starts a key-only link at that key's defaults", () => {
+    expect(decodeArpeggios(new URLSearchParams('key=G'))).toEqual(createInitialArpeggiosState(7));
+  });
+
+  it('round-trips every root, type and walk step', () => {
+    for (const root of ROOTS) {
+      for (const quality of SEVENTH_QUALITY_ORDER) {
+        let state: ArpeggiosState = { ...createInitialArpeggiosState(root), quality };
+        for (let i = 0; i < 8; i++) {
+          expect(decodeArpeggios(encodeArpeggios(state))).toEqual(state);
+          state = arpeggiosReducer(state, { type: 'NEXT' });
+        }
+      }
+    }
+  });
+
+  it('falls back to the defaults on junk', () => {
+    expect(
+      decodeArpeggios(new URLSearchParams('key=zz&type=foo&shapes=x,y&at=99&neck=7&notes=no'))
+    ).toEqual(createInitialArpeggiosState());
+  });
+
+  it('snaps a fret to the nearest real position', () => {
+    expect(decodeArpeggios(new URLSearchParams('at=9')).anchorFret).toBe(8);
   });
 });

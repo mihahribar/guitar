@@ -1,5 +1,5 @@
 import type { ChordType, StringIndex } from '@/shared/types/core';
-import type { SeventhQuality } from '@/shared/constants/seventhQualities';
+import type { SeventhQuality } from '@/shared/types/sevenths';
 
 /** One arpeggio note: a chord tone at a string and fret */
 export interface ArpeggioNote {

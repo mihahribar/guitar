@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import { SEVENTH_QUALITIES, type SeventhQuality } from '@/shared/constants/seventhQualities';
+import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
+import type { SeventhQuality } from '@/shared/types/sevenths';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
@@ -70,7 +71,7 @@ export function sortShapes(shapes: readonly ChordType[]): ChordType[] {
 }
 
 /** The position of `shape` whose base fret is closest to `anchorFret` */
-export function findNearest(
+function findNearest(
   sequence: readonly ArpeggioPosition[],
   shape: ChordType,
   anchorFret: number
@@ -122,7 +123,7 @@ export function arpeggioPositionKey(stringIndex: number, fretNumber: number): st
 }
 
 /** A drawn note: its chord tone and the shapes covering it, in C A G E D order */
-export interface ArpeggioDot {
+interface ArpeggioDot {
   toneLabel: string;
   shapes: ChordType[];
 }

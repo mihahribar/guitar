@@ -41,6 +41,12 @@ export const NAV_GROUPS: NavGroup[] = [
         shortLabel: '3NPS',
         description: 'Three notes per string scale system',
       },
+      {
+        page: 'arpeggios',
+        label: 'Arpeggios',
+        shortLabel: 'Arps',
+        description: 'Seventh arpeggios in the five CAGED positions',
+      },
     ],
   },
   {

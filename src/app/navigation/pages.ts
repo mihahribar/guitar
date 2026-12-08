@@ -4,6 +4,7 @@ export const APP_PAGES = [
   '3nps',
   'triads',
   'sevenths',
+  'arpeggios',
   'chords',
   'fifths',
   'progressions',

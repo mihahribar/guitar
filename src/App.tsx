@@ -7,12 +7,13 @@ import { useNavigation } from './app/navigation/navigationContext';
 import { NavigationProvider } from './app/navigation/NavigationProvider';
 import { ThemeProvider } from './app/theme/ThemeProvider';
 
-// Lazy load 3NPS, Triads, 7ths, Chords, Fifths, Progressions, Notes, Rhythm and Metronome components for better initial bundle size
+// Lazy load every page but CAGED for a smaller initial bundle
 const RhythmPage = lazy(() => import('@/systems/rhythm-game/components/RhythmPage'));
 const ThreeNpsPage = lazy(() => import('@/systems/three-nps/components/ThreeNpsPage'));
 const TriadsPage = lazy(() => import('@/systems/triads/components/TriadsPage'));
 const MetronomePage = lazy(() => import('@/systems/metronome/components/MetronomePage'));
 const SeventhsPage = lazy(() => import('@/systems/sevenths/components/SeventhsPage'));
+const ArpeggiosPage = lazy(() => import('@/systems/arpeggios/components/ArpeggiosPage'));
 const ChordsPage = lazy(() => import('@/systems/chords/components/ChordsPage'));
 const NotesPage = lazy(() => import('@/systems/notes/components/NotesPage'));
 const FifthsPage = lazy(() => import('@/systems/fifths/components/FifthsPage'));
@@ -50,6 +51,13 @@ function AppContent() {
           <ErrorBoundary componentName="SeventhsPage">
             <Suspense fallback={<LoadingFallback message="Loading 7ths..." size="large" />}>
               <SeventhsPage />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+        {currentPage === 'arpeggios' && (
+          <ErrorBoundary componentName="ArpeggiosPage">
+            <Suspense fallback={<LoadingFallback message="Loading arpeggios..." size="large" />}>
+              <ArpeggiosPage />
             </Suspense>
           </ErrorBoundary>
         )}
