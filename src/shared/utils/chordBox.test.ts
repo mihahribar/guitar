@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
+  clampWindowStart,
   fittingWindowStart,
-  fretSpanFits,
   MAX_WINDOW_START,
   setString,
   tapCell,
   tapNut,
-  windowRange,
 } from './chordBox';
 import type { ChordShape } from '../types/chordBox';
 
@@ -15,22 +14,6 @@ const C: ChordShape = [0, 1, 0, 2, 3, null];
 const ALL_MUTED: ChordShape = [null, null, null, null, null, null];
 
 describe('chordBox', () => {
-  describe('fretSpanFits', () => {
-    it('accepts shapes within five frets', () => {
-      expect(fretSpanFits(C)).toBe(true);
-      expect(fretSpanFits([5, null, null, null, 1, null])).toBe(true);
-    });
-
-    it('rejects shapes wider than five frets', () => {
-      expect(fretSpanFits([6, null, null, null, 1, null])).toBe(false);
-    });
-
-    it('ignores open and muted strings', () => {
-      expect(fretSpanFits([0, 0, 0, null, 12, null])).toBe(true);
-      expect(fretSpanFits(ALL_MUTED)).toBe(true);
-    });
-  });
-
   describe('fittingWindowStart', () => {
     it('opens at the nut when every dot is within fret 5', () => {
       expect(fittingWindowStart(C)).toBe(1);
@@ -41,27 +24,20 @@ describe('chordBox', () => {
       expect(fittingWindowStart([null, 11, 12, 12, 10, null])).toBe(10);
     });
 
+    it('opens at the lowest fretted note when the shape is wider than the box', () => {
+      expect(fittingWindowStart([null, null, 12, null, 3, null])).toBe(3);
+    });
+
     it('never starts past the last full window', () => {
       expect(fittingWindowStart([21, 20, null, null, null, null])).toBe(MAX_WINDOW_START);
     });
   });
 
-  describe('windowRange', () => {
-    it('slides freely with no fretted dots', () => {
-      expect(windowRange([0, 0, 0, 0, 0, 0])).toEqual({ min: 1, max: MAX_WINDOW_START });
-    });
-
-    it('keeps every dot inside the window', () => {
-      expect(windowRange([null, null, null, null, 3, null])).toEqual({ min: 1, max: 3 });
-      expect(windowRange([null, null, 7, null, 9, null])).toEqual({ min: 5, max: 7 });
-    });
-
-    it('stops at both ends of the neck', () => {
-      expect(windowRange([21, null, null, null, null, null])).toEqual({
-        min: 17,
-        max: MAX_WINDOW_START,
-      });
-      expect(windowRange([1, null, null, null, 5, null])).toEqual({ min: 1, max: 1 });
+  describe('clampWindowStart', () => {
+    it('keeps the window on the neck', () => {
+      expect(clampWindowStart(0)).toBe(1);
+      expect(clampWindowStart(8)).toBe(8);
+      expect(clampWindowStart(20)).toBe(MAX_WINDOW_START);
     });
   });
 

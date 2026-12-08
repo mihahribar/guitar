@@ -15,13 +15,6 @@ function frettedFrets(shape: ChordShape): number[] {
   return shape.filter((fret): fret is number => fret !== null && fret > 0);
 }
 
-/** True when every fretted note fits in one window */
-export function fretSpanFits(shape: ChordShape): boolean {
-  const frets = frettedFrets(shape);
-  if (frets.length === 0) return true;
-  return Math.max(...frets) - Math.min(...frets) < BOX_FRETS;
-}
-
 /** First fret of the window to open a shape at: the nut when it fits there, else its lowest fret */
 export function fittingWindowStart(shape: ChordShape): number {
   const frets = frettedFrets(shape);
@@ -29,14 +22,9 @@ export function fittingWindowStart(shape: ChordShape): number {
   return Math.min(Math.min(...frets), MAX_WINDOW_START);
 }
 
-/** Window starts that keep every fretted dot visible */
-export function windowRange(shape: ChordShape): { min: number; max: number } {
-  const frets = frettedFrets(shape);
-  if (frets.length === 0) return { min: 1, max: MAX_WINDOW_START };
-  return {
-    min: Math.max(1, Math.max(...frets) - BOX_FRETS + 1),
-    max: Math.min(MAX_WINDOW_START, Math.min(...frets)),
-  };
+/** A window start kept on the neck, from fret 1 to `MAX_WINDOW_START` */
+export function clampWindowStart(start: number): number {
+  return Math.min(MAX_WINDOW_START, Math.max(1, start));
 }
 
 /** The shape with one string set to `fret` */

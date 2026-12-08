@@ -9,7 +9,6 @@
  */
 
 import { withoutDefaults } from '@/shared/utils/urlParams';
-import { fretSpanFits } from '@/shared/utils/chordBox';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import type { ChordShape, FretState } from '@/shared/types/chordBox';
 
@@ -35,7 +34,7 @@ function parseFret(token: string): FretState | undefined {
   return fret <= FRETBOARD_CONSTANTS.MAX_FRET ? fret : undefined;
 }
 
-/** Shape from a link; `undefined` for anything malformed or wider than the box shows */
+/** Shape from a link; `undefined` for anything malformed */
 export function parseFrets(value: string | null): ChordShape | undefined {
   if (!value) return undefined;
   const tokens = value.includes('-') ? value.split('-') : [...value];
@@ -43,8 +42,7 @@ export function parseFrets(value: string | null): ChordShape | undefined {
   const frets = tokens.map(parseFret);
   if (frets.some((fret) => fret === undefined)) return undefined;
   // The link runs low E to high E; the app indexes from high E
-  const shape = (frets as FretState[]).reverse();
-  return fretSpanFits(shape) ? shape : undefined;
+  return (frets as FretState[]).reverse();
 }
 
 /** Shape as written in a link, low E first */

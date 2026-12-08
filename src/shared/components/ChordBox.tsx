@@ -4,7 +4,9 @@
  * Draws a chord as the vertical box chord charts use: strings run top to
  * bottom with the low E on the left, frets run down from the nut, and markers
  * above the nut show open (o) and muted (x) strings. The box shows a 5-fret
- * window; past the first fret a "fr N" label replaces the thick nut.
+ * window; past the first fret a "fr N" label replaces the thick nut. The
+ * window slides freely, and a dot outside it shows as an arrow and its fret
+ * number at the top or bottom edge of its string.
  *
  * With `onShapeChange` the box is also the input: an ARIA grid with one tab
  * stop, a roving focus cell, and tap or keyboard edits. Without it the box is
@@ -15,7 +17,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { Barre, ChordShape, StringLabel } from '../types/chordBox';
-import { BOX_FRETS, setString, tapCell, tapNut, windowRange } from '../utils/chordBox';
+import { BOX_FRETS, MAX_WINDOW_START, setString, tapCell, tapNut } from '../utils/chordBox';
 
 interface ChordBoxProps {
   /** One fret state per string, index 0 = high E */
@@ -24,7 +26,7 @@ interface ChordBoxProps {
   windowStart: number;
   /** Makes the box editable; leave out for a read-only picture */
   onShapeChange?: (shape: ChordShape) => void;
-  /** Called with a new window start, already kept within `windowRange` */
+  /** Called with a new window start, already kept between 1 and `MAX_WINDOW_START` */
   onWindowChange?: (start: number) => void;
   /** Note and interval under each string, index 0 = high E */
   labels?: readonly (StringLabel | null)[];
@@ -45,7 +47,9 @@ const TOP = 36;
 const FRET_GAP = 44;
 const GRID_BOTTOM = TOP + BOX_FRETS * FRET_GAP;
 const WIDTH = LEFT + (STRING_COUNT - 1) * STRING_GAP + 20;
-const HEIGHT = GRID_BOTTOM + 48;
+/** Lane under the grid for dots below the window */
+const BELOW_Y = GRID_BOTTOM + 14;
+const HEIGHT = GRID_BOTTOM + 66;
 const DOT_RADIUS = 13;
 
 /** Column from the left; the low E (index 5) is drawn first */
@@ -82,7 +86,6 @@ function ChordBox({
   const [focus, setFocus] = useState<Focus>({ string: STRING_COUNT - 1, row: 1 });
   const gridRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef(new Map<string, HTMLDivElement>());
-  const range = windowRange(shape);
 
   // Move DOM focus with the roving cell, only while focus is already in the grid
   useEffect(() => {
@@ -99,7 +102,7 @@ function ChordBox({
 
   const slideWindow = (delta: number) => {
     const next = windowStart + delta;
-    if (!onWindowChange || next < range.min || next > range.max) return false;
+    if (!onWindowChange || next < 1 || next > MAX_WINDOW_START) return false;
     onWindowChange(next);
     return true;
   };
@@ -241,7 +244,21 @@ function ChordBox({
           );
         }
         const row = fret - windowStart + 1;
-        if (row < 1 || row > BOX_FRETS) return null;
+        if (row < 1 || row > BOX_FRETS) {
+          return (
+            <text
+              key={`edge-${string}`}
+              x={x}
+              y={row < 1 ? rowY(0) : BELOW_Y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="fill-blue-700 dark:fill-blue-300 text-[12px] font-semibold"
+            >
+              {row < 1 ? '↑' : '↓'}
+              {fret}
+            </text>
+          );
+        }
         const finger = fingers?.[string];
         return (
           <g key={`dot-${string}`}>
@@ -271,14 +288,14 @@ function ChordBox({
           <g key={`label-${string}`} textAnchor="middle">
             <text
               x={stringX(string)}
-              y={GRID_BOTTOM + 18}
+              y={GRID_BOTTOM + 34}
               className="fill-gray-900 dark:fill-gray-100 text-[13px] font-semibold"
             >
               {stringLabel.note}
             </text>
             <text
               x={stringX(string)}
-              y={GRID_BOTTOM + 36}
+              y={GRID_BOTTOM + 52}
               className="fill-blue-700 dark:fill-blue-300 text-[12px]"
             >
               {stringLabel.interval}
@@ -363,7 +380,7 @@ function ChordBox({
           type="button"
           className={buttonClass}
           aria-label="Show lower frets"
-          disabled={windowStart <= range.min}
+          disabled={windowStart <= 1}
           onClick={() => slideWindow(-1)}
         >
           ▲
@@ -372,7 +389,7 @@ function ChordBox({
           type="button"
           className={buttonClass}
           aria-label="Show higher frets"
-          disabled={windowStart >= range.max}
+          disabled={windowStart >= MAX_WINDOW_START}
           onClick={() => slideWindow(1)}
         >
           ▼

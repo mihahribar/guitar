@@ -18,6 +18,10 @@ describe('chords urlState', () => {
       expect(parseFrets('x-10-12-12-11-x')).toEqual([null, 11, 12, 12, 10, null]);
     });
 
+    it('accepts a shape wider than the box shows', () => {
+      expect(parseFrets('x-1-x-x-x-9')).toEqual([9, null, null, null, 1, null]);
+    });
+
     it('accepts an upper-case X', () => {
       expect(parseFrets('X32010')).toEqual([0, 1, 0, 2, 3, null]);
     });
@@ -29,7 +33,6 @@ describe('chords urlState', () => {
       ['letters', 'abc'],
       ['a negative fret', 'x-3-2-0-1--1'],
       ['a fret past the neck', 'x-22-x-x-x-x'],
-      ['a span wider than the box', 'x-1-x-x-x-9'],
       ['an empty value', ''],
     ])('rejects %s', (_, value) => {
       expect(parseFrets(value)).toBeUndefined();
