@@ -44,25 +44,25 @@ function NotesNavigation({
       <div className="flex flex-col gap-6">
         {/* Root and label mode */}
         <div className="flex flex-wrap items-center justify-center gap-6">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onPreviousRoot}
-              className={navButtonClass}
-              aria-label="Move the root down a semitone"
-              title="Move the root down a semitone (←)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
+          <div className="flex flex-col items-center gap-2">
+            <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onPreviousRoot}
+                className={navButtonClass}
+                aria-label="Move the root down a semitone"
+                title="Move the root down a semitone (←)"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+              </button>
 
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
               <div className="relative">
                 <select
                   value={rootPc}
@@ -93,23 +93,23 @@ function NotesNavigation({
                   </svg>
                 </div>
               </div>
-            </div>
 
-            <button
-              onClick={onNextRoot}
-              className={navButtonClass}
-              aria-label="Move the root up a semitone"
-              title="Move the root up a semitone (→)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
+              <button
+                onClick={onNextRoot}
+                className={navButtonClass}
+                aria-label="Move the root up a semitone"
+                title="Move the root up a semitone (→)"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <ToggleSwitch

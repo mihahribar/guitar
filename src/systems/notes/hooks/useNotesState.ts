@@ -21,10 +21,10 @@ type NotesAction =
   | { type: 'TOGGLE_ALL_TONES' }
   | { type: 'TOGGLE_LABELS' };
 
-/** Root C with every note on the neck, labelled by name */
+/** Every C on the neck, labelled by name */
 export const INITIAL_NOTES_STATE: NotesState = {
   rootPc: 0,
-  tones: [...ALL_TONES],
+  tones: [0],
   intervalLabels: false,
 };
 

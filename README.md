@@ -155,8 +155,8 @@ set their own floor in that range; CI runs Node 24).
 
 ### Notes
 
-- Click "Notes" to see every note on the neck, starting from C
-- Pick a root, then tap the tone chips (R, ♭2, 2 … 7) to choose which intervals to show. Shift-click a chip to show only that one, so shift-clicking R shows every C
+- Click "Notes" to see every C on the neck. Press **0** or the All chip to see every note
+- Pick a root, then tap the tone chips (R, ♭2, 2 … 7) to choose which intervals to show. Shift-click a chip to show only that one
 - Turn on "Interval labels" to name each dot by its interval from the root in place of its note name
 - Note names are spelled from the interval, so F's ♭7 reads E♭, not D#
 - **←**/**→** move the root a semitone, **1**-**7** toggle R and 2 through 7 (with **Shift** for that one alone), **0** shows every tone or just the root, **N** switches the labels

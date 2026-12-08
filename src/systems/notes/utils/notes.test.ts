@@ -81,20 +81,22 @@ describe('toneAt', () => {
 
 describe('notesReducer', () => {
   it('toggles tones but never leaves none lit', () => {
-    let state = notesReducer(INITIAL_NOTES_STATE, { type: 'SOLO_TONE', payload: 0 });
-    expect(state.tones).toEqual([0]);
-    state = notesReducer(state, { type: 'TOGGLE_TONE', payload: 0 });
+    let state = notesReducer(INITIAL_NOTES_STATE, { type: 'TOGGLE_TONE', payload: 0 });
     expect(state.tones).toEqual([0]);
     state = notesReducer(state, { type: 'TOGGLE_TONE', payload: 7 });
     state = notesReducer(state, { type: 'TOGGLE_TONE', payload: 4 });
     expect(state.tones).toEqual([0, 4, 7]);
   });
 
+  it('starts on the root alone', () => {
+    expect(INITIAL_NOTES_STATE.tones).toEqual([0]);
+  });
+
   it('lights every tone, then collapses back to the root', () => {
     let state = notesReducer(INITIAL_NOTES_STATE, { type: 'TOGGLE_ALL_TONES' });
-    expect(state.tones).toEqual([0]);
-    state = notesReducer(state, { type: 'TOGGLE_ALL_TONES' });
     expect(state.tones).toEqual(ALL_TONES);
+    state = notesReducer(state, { type: 'TOGGLE_ALL_TONES' });
+    expect(state.tones).toEqual([0]);
   });
 
   it('moves the root a semitone, wrapping at the octave', () => {
@@ -135,6 +137,11 @@ describe('notes links', () => {
   it('lands a sharp key on the picker spelling of its pitch', () => {
     expect(decode('key=C%23').rootPc).toBe(1);
     expect(rootName(rootForPitch(decode('key=C%23').rootPc))).toBe('D♭');
+  });
+
+  it('writes every tone when all are lit', () => {
+    const all = { ...INITIAL_NOTES_STATE, tones: [...ALL_TONES] };
+    expect(encodeNotes(all).get('tones')).toBe('R,b2,2,b3,3,4,b5,5,b6,6,b7,7');
   });
 
   it('reads ♭ and b alike, in any order', () => {
