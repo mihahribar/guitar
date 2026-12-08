@@ -4,7 +4,8 @@
  * Draws a chord as the vertical box chord charts use: strings run top to
  * bottom with the low E on the left, frets run down from the nut, and markers
  * above the nut show open (o) and muted (x) strings. The box shows a 5-fret
- * window; past the first fret a "fr N" label replaces the thick nut. The
+ * window, and every fret row is numbered on the left, inlay frets in bold.
+ * The nut is drawn thick only when the window starts at the first fret. The
  * window slides freely, and a dot outside it shows as an arrow and its fret
  * number at the top or bottom edge of its string.
  *
@@ -16,6 +17,7 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { UI_CONSTANTS } from '../constants/fretboard';
 import type { Barre, ChordShape, StringLabel } from '../types/chordBox';
 import { BOX_FRETS, MAX_WINDOW_START, setString, tapCell, tapNut } from '../utils/chordBox';
 
@@ -171,17 +173,28 @@ function ChordBox({
           strokeWidth={row === 0 && windowStart === 1 ? 6 : 1.5}
         />
       ))}
-      {windowStart > 1 && (
-        <text
-          x={LEFT - 10}
-          y={rowY(1)}
-          textAnchor="end"
-          dominantBaseline="central"
-          className="fill-gray-600 dark:fill-gray-300 text-[13px]"
-        >
-          fr {windowStart}
-        </text>
-      )}
+      {/* Every fret is numbered, so the window always says where on the neck it is.
+          Inlay frets (3, 5, 7, 9, 12…) are bold, as the dots on a real neck stand out. */}
+      {rows.slice(1).map((row) => {
+        const fret = windowStart + row - 1;
+        const inlay = (UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fret);
+        return (
+          <text
+            key={`number-${row}`}
+            x={LEFT - 12}
+            y={rowY(row)}
+            textAnchor="end"
+            dominantBaseline="central"
+            className={
+              inlay
+                ? 'fill-gray-900 dark:fill-gray-100 text-[13px] font-bold'
+                : 'fill-gray-500 dark:fill-gray-400 text-[12px]'
+            }
+          >
+            {fret}
+          </text>
+        );
+      })}
 
       {strings.map((string) => (
         <line
