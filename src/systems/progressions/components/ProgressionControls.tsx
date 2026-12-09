@@ -3,6 +3,7 @@ import {
   segmentButtonClass,
   segmentIdleClass,
 } from '@/shared/components/voicing/styles';
+import RootSelect from '@/shared/components/RootSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import { chordInKey, DEGREES, KEY_NAMES, PRESETS } from '../utils/harmony';
@@ -12,6 +13,9 @@ const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 r
 const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 const smallButtonClass =
   'px-3 py-1.5 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-40 disabled:cursor-default';
+
+/** Every major key, spelled as its key signature spells it (Bb, not A#) */
+const KEY_OPTIONS = KEY_NAMES.map((label, value) => ({ value, label }));
 
 const segment = (active: boolean) =>
   `${segmentButtonClass} ${active ? segmentActiveClass : segmentIdleClass}`;
@@ -30,21 +34,16 @@ export default function ProgressionControls({
   return (
     <div className="flex flex-col gap-6 mb-6">
       <div className="flex flex-wrap items-start justify-center gap-6">
-        <label className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-2">
           <span className={labelClass}>Key</span>
-          <select
+          <RootSelect
             value={key}
-            onChange={(e) => actions.setKey(Number(e.target.value))}
-            className="rounded-lg px-4 py-2 bg-blue-600 text-white font-medium focus:ring-2 focus:ring-blue-300 focus:outline-none cursor-pointer shadow-md"
-            aria-label="Select the major key"
-          >
-            {KEY_NAMES.map((name, pitchClass) => (
-              <option key={name} value={pitchClass} className="bg-gray-800 text-white">
-                {name} major
-              </option>
-            ))}
-          </select>
-        </label>
+            options={KEY_OPTIONS}
+            color={FAMILIES[family].inversions[0].color}
+            onChange={actions.setKey}
+            ariaLabel="Select the major key"
+          />
+        </div>
 
         <div className="flex flex-col items-center gap-2">
           <span className={labelClass}>Chords</span>

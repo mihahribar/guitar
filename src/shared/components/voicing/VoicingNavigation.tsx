@@ -1,4 +1,5 @@
 import Kbd from '../Kbd';
+import RootSelect from '../RootSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
 import { navButtonClass, segmentActiveClass, segmentButtonClass, segmentIdleClass } from './styles';
@@ -54,36 +55,13 @@ export default function VoicingNavigation<
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-            <div className="relative">
-              <select
-                value={root}
-                onChange={(e) => onRootChange(Number(e.target.value))}
-                className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-                style={{ backgroundColor: INVERSIONS[0].color }}
-                aria-label={`Select ${nouns.chord} root`}
-              >
-                {ROOT_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-gray-800 text-white">
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <svg
-                  className="w-4 h-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
-            </div>
+            <RootSelect
+              value={root}
+              options={ROOT_OPTIONS}
+              color={INVERSIONS[0].color}
+              onChange={onRootChange}
+              ariaLabel={`Select ${nouns.chord} root`}
+            />
           </div>
 
           <div className="flex flex-col items-center gap-2">
