@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
+import RootSelect from '@/shared/components/RootSelect';
+import { navButtonClass, segmentClass } from '@/shared/components/voicing/styles';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import type { ChordType } from '@/shared/types/core';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
@@ -22,9 +24,6 @@ interface ArpeggiosNavigationProps {
   onSoloShape: (shape: ChordType) => void;
   onToggleAllShapes: () => void;
 }
-
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
 const shapeButtonClass =
   'relative w-11 h-11 rounded-md text-white text-sm font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
@@ -52,36 +51,12 @@ function ArpeggiosNavigation({
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-            <div className="relative">
-              <select
-                value={root}
-                onChange={(e) => onRootChange(Number(e.target.value))}
-                className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:ring-opacity-50 focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-                style={{ backgroundColor: CAGED_SHAPE_DATA.E.color }}
-                aria-label="Select arpeggio root"
-              >
-                {ROOT_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-gray-800 text-white">
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <svg
-                  className="w-4 h-4 text-white text-opacity-80"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
-            </div>
+            <RootSelect
+              value={root}
+              options={ROOT_OPTIONS}
+              onChange={onRootChange}
+              ariaLabel="Select arpeggio root"
+            />
           </div>
 
           <div className="flex flex-col items-center gap-2">
@@ -98,11 +73,7 @@ function ArpeggiosNavigation({
                     <button
                       key={id}
                       onClick={() => onQualityChange(id)}
-                      className={`px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700 ${
-                        id === quality
-                          ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-500'
-                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
-                      }`}
+                      className={segmentClass(id === quality, 'quality')}
                       aria-pressed={id === quality}
                       aria-label={ARPEGGIO_TYPES[id].name}
                       title={`${ARPEGGIO_TYPES[id].name} (↑↓)`}
