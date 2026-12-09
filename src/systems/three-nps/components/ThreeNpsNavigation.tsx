@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
-import { navButtonClass } from '@/shared/components/voicing/styles';
+import { navButtonClass, segmentClass } from '@/shared/components/voicing/styles';
 import type { StringIndex } from '@/shared/types/core';
 import { CHROMATIC_TO_NOTE_NAME, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
@@ -72,11 +72,7 @@ function ThreeNpsNavigation({
                   <button
                     key={pair.low}
                     onClick={() => onStringPairChange(pair.low)}
-                    className={`px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700 ${
-                      pair.low === lowString
-                        ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-500'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400'
-                    }`}
+                    className={segmentClass(pair.low === lowString, 'strings')}
                     aria-pressed={pair.low === lowString}
                     aria-label={`Strings ${pair.label}`}
                   >
