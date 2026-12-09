@@ -38,20 +38,6 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen, onClose]);
 
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
-
   // Move focus into the dialog, and back to whatever opened it on close
   useEffect(() => {
     if (!isOpen) return;
@@ -75,10 +61,18 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
           max-h-[85vh] overflow-y-auto
           border border-gray-200 dark:border-gray-700
           text-left
+          focus:outline-none
         "
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        // Focusable, so a click on the dialog's text keeps focus, and keys, inside it
+        tabIndex={-1}
+        // Close on Escape, and keep every key away from the page's own shortcuts on window
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onClose();
+          event.stopPropagation();
+        }}
       >
         <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex justify-between items-center gap-4">
           <h2
