@@ -11,29 +11,12 @@ import { CHROMATIC_TO_NOTE_NAME, STANDARD_TUNING, getNoteAtFret } from '@/shared
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
 import {
-  dedupeUnisonsByLowestFret,
   isInRanges,
   pentatonicBoxRanges as boxRangesFor,
   positionKey,
-  scaleWindow,
 } from '../utils/scaleOverlay';
-
-/**
- * Expand a CAGED shape pattern into its absolute fret numbers.
- * Returns only the playable (non-muted) frets, with the same offset semantics
- * used throughout the visualizer (open string when basePosition === 0, otherwise
- * the barre falls on basePosition).
- */
-function expandShapeFrets(pattern: readonly number[], basePosition: number): number[] {
-  return pattern
-    .map((fret) => {
-      if (fret === -1) return -1;
-      if (fret === 0 && basePosition === 0) return 0;
-      if (fret === 0 && basePosition > 0) return basePosition;
-      return fret + basePosition;
-    })
-    .filter((f) => f >= 0);
-}
+import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
+import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 
 /**
  * Main CAGED chord system visualizer component
