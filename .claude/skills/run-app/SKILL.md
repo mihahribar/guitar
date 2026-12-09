@@ -27,9 +27,12 @@ session.
   `src/app/navigation/pages.ts`: `caged`, `3nps`, `triads`, `sevenths`, `arpeggios`,
   `chords`, `fifths`, `progressions`, `rhythm`, `metronome`, `notes`.
 - `browser_snapshot` returns the accessibility tree with element refs. Use it to find and
-  click chips and buttons. It is cheaper than a screenshot.
+  click chips and buttons. It is cheaper than a screenshot. A ref is valid only in the browser
+  session that took the snapshot, so take a fresh snapshot before clicking.
 - `browser_take_screenshot` when you need to see the fretboard itself: note colours, split
-  colours on shared notes, overlay boxes, layout.
+  colours on shared notes, overlay boxes, layout. Run `browser_wait_for` with `time: 2`
+  first, after a navigation or a change of selection. On mobile the fretboard scrolls to the
+  selected shape after it renders, and an earlier screenshot shows the wrong frets.
 - `browser_press_key` for the keyboard walk: `ArrowLeft`, `ArrowRight`, number keys,
   `Shift+1`.
 - `browser_console_messages` after each change. A React warning or error is a bug. Three
