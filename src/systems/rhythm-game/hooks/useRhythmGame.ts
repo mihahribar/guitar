@@ -7,6 +7,7 @@
 
 import { useState, useCallback, useMemo, useRef, useReducer } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
+import { clampBpm } from '@/shared/utils/tempo';
 import type { RhythmPattern, UseRhythmGameReturn, PanelIndex, BeatIndex } from '../types';
 import { ALL_PATTERNS, METRONOME_CONSTANTS } from '../constants';
 import { useClickScheduler, type ClickSound } from '@/shared/hooks/useClickScheduler';
@@ -218,11 +219,7 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
    * Set BPM with validation
    */
   const setBpm = useCallback((newBpm: number) => {
-    const clampedBpm = Math.max(
-      METRONOME_CONSTANTS.MIN_BPM,
-      Math.min(METRONOME_CONSTANTS.MAX_BPM, newBpm)
-    );
-    setBpmState(clampedBpm);
+    setBpmState(clampBpm(newBpm));
   }, []);
 
   // Memoized return value

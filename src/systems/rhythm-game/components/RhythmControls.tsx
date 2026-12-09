@@ -6,7 +6,9 @@
 
 import React, { useState } from 'react';
 import Kbd from '@/shared/components/Kbd';
-import { ALL_PATTERNS, METRONOME_CONSTANTS } from '../constants';
+import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import { clampBpm, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
+import { ALL_PATTERNS } from '../constants';
 
 interface RhythmControlsProps {
   /** Whether the game is currently playing */
@@ -36,46 +38,6 @@ interface RhythmControlsProps {
   /** Set BPM */
   onSetBpm: (bpm: number) => void;
 }
-
-/**
- * Toggle switch component
- */
-const ToggleSwitch: React.FC<{
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  label: string;
-  id: string;
-}> = ({ checked, onChange, label, id }) => (
-  <div className="flex items-center gap-2">
-    <button
-      id={id}
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={`
-        relative inline-flex h-6 w-11 items-center rounded-full
-        transition-colors duration-200 ease-in-out
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-        dark:focus:ring-offset-gray-900
-        ${checked ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}
-      `}
-    >
-      <span
-        className={`
-          inline-block h-4 w-4 transform rounded-full bg-white shadow-sm
-          transition-transform duration-200 ease-in-out
-          ${checked ? 'translate-x-6' : 'translate-x-1'}
-        `}
-      />
-    </button>
-    <label
-      htmlFor={id}
-      className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none"
-    >
-      {label}
-    </label>
-  </div>
-);
 
 /**
  * Control panel for the rhythm game
@@ -112,11 +74,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
     // Apply valid tempos while typing so playback follows the input; partial or
     // out-of-range values wait for blur/Enter, which clamp them
     const value = Number(e.target.value);
-    if (
-      Number.isInteger(value) &&
-      value >= METRONOME_CONSTANTS.MIN_BPM &&
-      value <= METRONOME_CONSTANTS.MAX_BPM
-    ) {
+    if (Number.isInteger(value) && value >= MIN_BPM && value <= MAX_BPM) {
       onSetBpm(value);
     }
   };
@@ -125,10 +83,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
     const value = parseInt(inputValue, 10);
     if (!isNaN(value)) {
       // Clamp and apply
-      const clampedValue = Math.max(
-        METRONOME_CONSTANTS.MIN_BPM,
-        Math.min(METRONOME_CONSTANTS.MAX_BPM, value)
-      );
+      const clampedValue = clampBpm(value);
       onSetBpm(clampedValue);
       setInputValue(String(clampedValue));
     } else {
@@ -156,8 +111,8 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
             onChange={handleBpmChange}
             onBlur={applyBpmValue}
             onKeyDown={handleKeyDown}
-            min={METRONOME_CONSTANTS.MIN_BPM}
-            max={METRONOME_CONSTANTS.MAX_BPM}
+            min={MIN_BPM}
+            max={MAX_BPM}
             className="
               w-16 px-3 py-3
               text-right font-semibold
@@ -275,22 +230,25 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
       {/* Toggle switches */}
       <div className="flex flex-wrap gap-x-6 gap-y-3 justify-center">
         <ToggleSwitch
-          id="random-change-mode"
-          checked={randomChangeMode}
-          onChange={onSetRandomChangeMode}
           label="Random Change"
+          checked={randomChangeMode}
+          onToggle={() => onSetRandomChangeMode(!randomChangeMode)}
+          color="blue"
+          ariaLabel="Swap one panel for a random pattern every bar"
         />
         <ToggleSwitch
-          id="play-audio"
-          checked={playAudio}
-          onChange={onSetPlayAudio}
           label="Play Notes"
+          checked={playAudio}
+          onToggle={() => onSetPlayAudio(!playAudio)}
+          color="blue"
+          ariaLabel="Play the notes of each pattern"
         />
         <ToggleSwitch
-          id="play-metronome"
-          checked={playMetronome}
-          onChange={onSetPlayMetronome}
           label="Play Metronome"
+          checked={playMetronome}
+          onToggle={() => onSetPlayMetronome(!playMetronome)}
+          color="blue"
+          ariaLabel="Play a click on each beat"
         />
       </div>
 

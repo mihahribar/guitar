@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SUBDIVISIONS } from '../constants';
-import {
-  clampBpm,
-  clicksForBeat,
-  formatTimer,
-  recordTap,
-  tapTempo,
-  tempoMarking,
-} from './metronome';
+import { clampBpm } from '@/shared/utils/tempo';
+import { clicksForBeat, formatTimer, recordTap, tapTempo, tempoMarking } from './metronome';
 
 const byId = (id: string) => SUBDIVISIONS.find((subdivision) => subdivision.id === id)!;
 

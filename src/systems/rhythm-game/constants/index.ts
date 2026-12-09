@@ -55,12 +55,6 @@ export const METRONOME_CONSTANTS = {
   /** Default tempo in beats per minute */
   DEFAULT_BPM: 120,
 
-  /** Minimum allowed BPM */
-  MIN_BPM: 40,
-
-  /** Maximum allowed BPM */
-  MAX_BPM: 240,
-
   /** Frequency of subdivision note click sound in Hz */
   NOTE_CLICK_FREQUENCY: 1000,
 

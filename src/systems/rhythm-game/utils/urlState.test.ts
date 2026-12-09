@@ -39,7 +39,9 @@ describe('rhythm URL settings', () => {
   });
 
   it('clamps the tempo', () => {
-    expect(decode('bpm=10').bpm).toBe(40);
+    // The metronome's range: 1 to 240
+    expect(decode('bpm=10').bpm).toBe(10);
+    expect(decode('bpm=0').bpm).toBe(1);
     expect(decode('bpm=500').bpm).toBe(240);
   });
 

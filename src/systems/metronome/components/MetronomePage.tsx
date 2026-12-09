@@ -7,13 +7,14 @@ import Kbd from '@/shared/components/Kbd';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 import { METRONOME_CONSTANTS, METRONOME_HELP, SUBDIVISIONS } from '../constants';
 import { useMetronome } from '../hooks/useMetronome';
 import { useMetronomeKeyboard } from '../hooks/useMetronomeKeyboard';
 import { formatTimer, tempoMarking } from '../utils/metronome';
 
-const { MIN_BPM, MAX_BPM, MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
+const { MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
 const BEAT_OPTIONS = Array.from({ length: MAX_BEATS - MIN_BEATS + 1 }, (_, i) => MIN_BEATS + i);
 
 const stepButton =
