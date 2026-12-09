@@ -1,6 +1,7 @@
+import type { KeyMode } from '@/shared/utils/keys';
 import { useMemo, useReducer } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
-import type { Degree, Family, Mode } from '../types';
+import type { Degree, Family } from '../types';
 import {
   decodeProgression,
   encodeProgression,
@@ -20,7 +21,7 @@ export function useProgressionState() {
   const actions = useMemo(
     () => ({
       setKey: (key: number) => dispatch({ type: 'SET_KEY', payload: key }),
-      setMode: (mode: Mode) => dispatch({ type: 'SET_MODE', payload: mode }),
+      setMode: (mode: KeyMode) => dispatch({ type: 'SET_MODE', payload: mode }),
       setFamily: (family: Family) => dispatch({ type: 'SET_FAMILY', payload: family }),
       setStringSet: (set: string) => dispatch({ type: 'SET_STRING_SET', payload: set }),
       setsUp: () => dispatch({ type: 'SETS_UP' }),

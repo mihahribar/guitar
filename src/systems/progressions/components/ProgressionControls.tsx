@@ -1,7 +1,7 @@
+import type { KeyMode } from '@/shared/utils/keys';
 import { segmentClass } from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
-import type { Mode } from '../types';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import { chordInKey, DEGREES, KEY_NAMES, PRESETS } from '../utils/harmony';
 import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
@@ -17,7 +17,7 @@ const KEY_OPTIONS = {
   minor: KEY_NAMES.minor.map((label, value) => ({ value, label })),
 };
 
-const MODES: readonly { mode: Mode; label: string }[] = [
+const MODES: readonly { mode: KeyMode; label: string }[] = [
   { mode: 'major', label: 'Major' },
   { mode: 'minor', label: 'Minor' },
 ];

@@ -1,7 +1,8 @@
+import type { KeyMode } from '@/shared/utils/keys';
 import { describe, expect, it } from 'vitest';
 import type { Voicing } from '@/shared/types/voicing';
 import { FAMILIES, FAMILY_ORDER } from '../system';
-import type { Degree, Family, Mode } from '../types';
+import type { Degree, Family } from '../types';
 import { chordInKey, PRESETS } from './harmony';
 import { nearestVoicing } from '@/shared/utils/voicings';
 import { moveCost, voiceLeadLoop } from './voiceLeading';
@@ -11,7 +12,7 @@ function sequencesFor(
   degrees: readonly Degree[],
   family: Family,
   set: string,
-  mode: Mode = 'major'
+  mode: KeyMode = 'major'
 ) {
   return degrees.map((degree) =>
     FAMILIES[family].sequence(chordInKey(key, mode, degree, family), set)

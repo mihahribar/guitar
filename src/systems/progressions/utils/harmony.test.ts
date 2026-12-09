@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { decodeKey, noteParam, scaleNotes, type KeyMode } from '@/shared/utils/keys';
 import { parseRoot } from '@/shared/utils/urlParams';
-import type { Degree, Mode } from '../types';
+import type { Degree } from '../types';
 import { chordInKey, DEGREES, KEY_NAMES, PRESETS, SCALES, spellScale } from './harmony';
 
 /** Harmonic minor: natural minor with its 7th raised, the scale minor keys take V from */
@@ -13,10 +14,10 @@ function stackedThirds(scale: readonly number[], degree: number, notes: number):
 }
 
 /** The scale each chord is stacked from: the key's own, except harmonic minor for V in minor */
-const scaleFor = (mode: Mode, degree: Degree) =>
+const scaleFor = (mode: KeyMode, degree: Degree) =>
   mode === 'minor' && degree === 5 ? HARMONIC_MINOR : SCALES[mode];
 
-const MODES: readonly Mode[] = ['major', 'minor'];
+const MODES: readonly KeyMode[] = ['major', 'minor'];
 const EVERY_CHORD = MODES.flatMap((mode) => DEGREES.map((degree) => [mode, degree] as const));
 
 describe('chordInKey', () => {
@@ -125,6 +126,19 @@ describe('spellScale', () => {
     expect(spellScale(2, 'major')).toEqual(['D', 'E', 'F#', 'G', 'A', 'B', 'C#']);
     expect(spellScale(2, 'minor')).toEqual(['D', 'E', 'F', 'G', 'A', 'Bb', 'C']);
     expect(spellScale(8, 'minor')).toEqual(['G#', 'A#', 'B', 'C#', 'D#', 'E', 'F#']);
+  });
+});
+
+describe('spelling matches the shared keys module', () => {
+  it('spells every scale of all 24 keys as keys.ts does', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let key = 0; key < 12; key++) {
+        const shared = decodeKey(new URLSearchParams({ key: KEY_NAMES[mode][key], q: mode }));
+        expect(scaleNotes(shared).map(noteParam), `${KEY_NAMES[mode][key]} ${mode}`).toEqual(
+          spellScale(key, mode)
+        );
+      }
+    }
   });
 });
 

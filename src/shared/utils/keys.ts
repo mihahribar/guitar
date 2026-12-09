@@ -185,8 +185,18 @@ export function encodeKey(key: MusicalKey): URLSearchParams {
  */
 export function decodeKey(params: URLSearchParams): MusicalKey {
   const mode = parseEnum(params.get('q'), KEY_MODES) ?? DEFAULT_KEY.mode;
-  const note = parseNoteName(params.get('key'));
-  const tonicPosition = note ? NATURAL_FIFTHS[note.letter] + 7 * note.shift : tonic(DEFAULT_KEY);
+  // A missing or unknown tonic falls back to C in the requested mode
+  return keyFromName(params.get('key'), mode) ?? keyFromName('C', mode)!;
+}
+
+/**
+ * The key with this tonic, e.g. `Eb` and minor, or nothing for a name that is
+ * not a note. A tonic past 7 accidentals becomes its enharmonic twin.
+ */
+export function keyFromName(name: string | null, mode: KeyMode): MusicalKey | undefined {
+  const note = parseNoteName(name);
+  if (!note) return undefined;
+  const tonicPosition = NATURAL_FIFTHS[note.letter] + 7 * note.shift;
   const fifths = tonicPosition - (mode === 'minor' ? MINOR_OFFSET : 0);
   return { fifths: wrapFifths(fifths), mode };
 }
