@@ -57,7 +57,8 @@ const MINOR_START_DEGREE = 5;
 const FIRST_SHARP = 6;
 const FIRST_FLAT = -2;
 
-function mod(value: number, divisor: number): number {
+/** Remainder that is never negative, e.g. `mod(-1, 12)` is 11 */
+export function mod(value: number, divisor: number): number {
   return ((value % divisor) + divisor) % divisor;
 }
 

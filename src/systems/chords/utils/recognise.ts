@@ -8,7 +8,12 @@
  * never made, because the root must be one of the sounding notes.
  */
 
-import { CHORD_NOTE_NAMES, absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
+import {
+  CHORD_NOTE_NAMES,
+  absoluteOpenPitches,
+  calculateChromaticDistance as interval,
+  getNoteAtFret,
+} from '@/shared/utils/musicTheory';
 import type { ChordShape, StringLabel } from '@/shared/types/chordBox';
 import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
 import type { ChordType } from '../constants/chordTypes';
@@ -41,7 +46,6 @@ export type Recognition =
   | { kind: 'none'; pitchClasses: readonly number[]; labels: Labels };
 
 const OPEN_PITCHES = absoluteOpenPitches();
-const interval = (from: number, to: number) => (to - from + 12) % 12;
 
 interface Sounding {
   string: number;

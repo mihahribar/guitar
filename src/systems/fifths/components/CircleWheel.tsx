@@ -10,6 +10,7 @@ import {
   diatonicChords,
   keyName,
   MAX_ACCIDENTALS,
+  mod,
   spellNote,
   tonic,
   type KeyMode,
@@ -32,7 +33,6 @@ interface Target {
   half: boolean;
 }
 
-const mod = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
 const sameKey = (a: MusicalKey, b: MusicalKey) => a.fifths === b.fifths && a.mode === b.mode;
 const id = (key: MusicalKey) => `${key.mode}${key.fifths}`;
 

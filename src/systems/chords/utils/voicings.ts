@@ -12,7 +12,11 @@
  */
 
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import { absoluteOpenPitches, getNoteAtFret } from '@/shared/utils/musicTheory';
+import {
+  absoluteOpenPitches,
+  calculateChromaticDistance as interval,
+  getNoteAtFret,
+} from '@/shared/utils/musicTheory';
 import type { ChordShape, FretState } from '@/shared/types/chordBox';
 import type { ChordSpec } from './recognise';
 
@@ -25,7 +29,6 @@ const OPEN_POSITION_MAX_FRET = 4;
 const MIN_SOUNDING = 3;
 
 const OPEN_PITCHES = absoluteOpenPitches();
-const interval = (from: number, to: number) => (to - from + 12) % 12;
 
 /** Where the hand sits: 0 for an open-position shape, else its lowest fretted fret */
 export function shapePosition(shape: ChordShape): number {
