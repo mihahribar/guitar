@@ -4,15 +4,8 @@ import type { CAGEDPosition, ScaleType } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
 import { CHROMATIC_VALUES } from '@/shared/constants/cagedShapes';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
-import {
-  getNoteNameAtFret,
-  shouldShowNoteName,
-  isPentatonicNote,
-  getPentatonicPositions,
-  isScaleNote,
-  getScalePositions,
-} from '@/shared/utils/musicTheory';
-import { getPentatonicIntervals } from '@/shared/utils/chordUtils';
+import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
+import { getPentatonicIntervals, getScalePositions, isScaleNote } from '../utils/scaleNotes';
 import { shapeFret } from '@/shared/utils/cagedPositions';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
 
@@ -128,7 +121,7 @@ export function useCAGEDLogic(
     const intervals = getPentatonicIntervals(chordQuality);
 
     return (stringIndex: number, fretNumber: number) => {
-      return isPentatonicNote(stringIndex, fretNumber, root, intervals);
+      return isScaleNote(stringIndex, fretNumber, root, intervals);
     };
   }, [root, chordQuality]);
 
@@ -137,7 +130,7 @@ export function useCAGEDLogic(
     const intervals = [BLUE_NOTE[chordQuality].interval];
 
     return (stringIndex: number, fretNumber: number) => {
-      return isPentatonicNote(stringIndex, fretNumber, root, intervals);
+      return isScaleNote(stringIndex, fretNumber, root, intervals);
     };
   }, [root, chordQuality]);
 
@@ -159,7 +152,7 @@ export function useCAGEDLogic(
   // Use shared pentatonic positions utility
   const allPentatonicPositions = useMemo(() => {
     const intervals = getPentatonicIntervals(chordQuality);
-    return getPentatonicPositions(root, intervals);
+    return getScalePositions(root, intervals);
   }, [root, chordQuality]);
 
   return {
