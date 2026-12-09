@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitches';
+import SelectionLegend from '@/shared/components/SelectionLegend';
 import type { StringIndex } from '@/shared/types/core';
 import { CHROMATIC_TO_NOTE_NAME, STRING_NAMES } from '@/shared/utils/musicTheory';
 import { G_B_LOW_STRING, MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
@@ -47,17 +49,7 @@ function ThreeNpsToggles({
     <div className="mt-6">
       <section className="mb-4" aria-label="View mode controls">
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          <ToggleSwitch
-            label="Whole Neck"
-            checked={wholeNeck}
-            onToggle={onToggleWholeNeck}
-            color="indigo"
-            ariaLabel={
-              wholeNeck
-                ? 'Show the selected modes once, near the current position'
-                : 'Show the selected modes everywhere on the neck'
-            }
-          />
+          <WholeNeckSwitch checked={wholeNeck} onToggle={onToggleWholeNeck} nouns="modes" />
           <ToggleSwitch
             label="All Strings"
             checked={allStrings}
@@ -65,15 +57,7 @@ function ThreeNpsToggles({
             color="orange"
             ariaLabel={allStrings ? 'Show two strings' : 'Show all strings'}
           />
-          <ToggleSwitch
-            label="All Notes"
-            checked={showAllNotes}
-            onToggle={onToggleShowAllNotes}
-            color="blue"
-            ariaLabel={
-              showAllNotes ? 'Hide note names on fretboard' : 'Show note names on fretboard'
-            }
-          />
+          <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </div>
       </section>
 
@@ -120,25 +104,15 @@ function ThreeNpsToggles({
           </p>
         </div>
 
-        {degrees.length > 1 && (
-          <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-            <ul
-              className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs"
-              aria-label="Selected mode colours"
-            >
-              {degrees.map((degree) => (
-                <li key={degree} className="flex items-center gap-1.5">
-                  <span
-                    className="inline-block w-3 h-3 rounded-full"
-                    style={{ backgroundColor: MODES[degree].color }}
-                  />
-                  {modeRootName(degree)} {MODES[degree].name}
-                </li>
-              ))}
-            </ul>
-            <p className="text-xs mt-1">Split colours: notes shared by the selected patterns</p>
-          </div>
-        )}
+        <SelectionLegend
+          items={degrees.map((degree) => ({
+            key: degree,
+            color: MODES[degree].color,
+            label: `${modeRootName(degree)} ${MODES[degree].name}`,
+          }))}
+          ariaLabel="Selected mode colours"
+          nouns="patterns"
+        />
       </div>
     </div>
   );
