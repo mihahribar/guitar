@@ -54,11 +54,11 @@ function anchorNear(state: ArpeggiosState, fret: number): ArpeggiosState {
 }
 
 export function createInitialArpeggiosState(root = 0): ArpeggiosState {
-  // maj7 in the E shape, the box most books start from
+  // C major in the E shape: the simplest arpeggio, in the box most books start from
   return anchorNear(
     {
       root,
-      quality: 'maj7',
+      quality: 'major',
       shapes: ['E'],
       anchorFret: 0,
       wholeNeck: false,

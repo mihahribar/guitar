@@ -159,9 +159,10 @@ describe('arpeggiosReducer', () => {
   const initial = createInitialArpeggiosState();
   const at = (state: ArpeggiosState) => [state.shapes, state.anchorFret];
 
-  it('starts on the E shape of C maj7', () => {
+  it('starts on the E shape of C major', () => {
     expect(at(initial)).toEqual([['E'], 8]);
-    expect(initial.quality).toBe('maj7');
+    expect(initial.root).toBe(0);
+    expect(initial.quality).toBe('major');
   });
 
   it('walks one position up or down the neck', () => {
@@ -204,13 +205,15 @@ describe('arpeggiosReducer', () => {
     const minor = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'min7' });
     expect(minor.quality).toBe('min7');
     expect(at(minor)).toEqual(at(initial));
-    expect(arpeggiosReducer(initial, { type: 'QUALITY_NEXT' }).quality).toBe('dom7');
-    expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' }).quality).toBe('augmented');
+    expect(arpeggiosReducer(initial, { type: 'QUALITY_NEXT' }).quality).toBe('minor');
   });
 
   it('steps through the triads, then the sevenths, and stops at either end', () => {
-    const major = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'major' });
-    expect(arpeggiosReducer(major, { type: 'QUALITY_PREVIOUS' })).toBe(major);
+    expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' })).toBe(initial);
+    const augmented = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'augmented' });
+    const maj7 = arpeggiosReducer(augmented, { type: 'QUALITY_NEXT' });
+    expect(maj7.quality).toBe('maj7');
+    expect(arpeggiosReducer(maj7, { type: 'QUALITY_PREVIOUS' }).quality).toBe('augmented');
     const dim7 = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'dim7' });
     expect(arpeggiosReducer(dim7, { type: 'QUALITY_NEXT' })).toBe(dim7);
   });
@@ -224,6 +227,14 @@ describe('arpeggiosReducer', () => {
 describe('arpeggios URL', () => {
   it('leaves the defaults out of the link', () => {
     expect(encodeArpeggios(createInitialArpeggiosState()).toString()).toBe('');
+  });
+
+  it('writes a seventh type into the link, since the default is major', () => {
+    const maj7 = arpeggiosReducer(createInitialArpeggiosState(), {
+      type: 'SET_QUALITY',
+      payload: 'maj7',
+    });
+    expect(encodeArpeggios(maj7).toString()).toBe('type=maj7');
   });
 
   it('reads a triad type from a link and writes it back', () => {
