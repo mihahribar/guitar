@@ -54,7 +54,6 @@ export function useArpeggiosLogic(state: ArpeggiosState) {
   }, [wholeNeck, fretRange]);
 
   return {
-    positions,
     fretRange,
     shouldShowDot,
     getDotStyle,

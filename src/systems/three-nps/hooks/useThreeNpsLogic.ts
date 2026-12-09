@@ -63,8 +63,6 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
   }, [wholeNeck, fretRange]);
 
   return {
-    sequence,
-    patterns,
     soloDegree,
     fretRange,
     shouldShowDot,
