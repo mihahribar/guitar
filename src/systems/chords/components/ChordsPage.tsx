@@ -10,6 +10,7 @@
 import type { ReactNode } from 'react';
 import ChordBox from '@/shared/components/ChordBox';
 import Kbd from '@/shared/components/Kbd';
+import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { MAX_WINDOW_START } from '@/shared/utils/chordBox';
 import { CHORDS_HELP } from '../constants';
@@ -19,8 +20,6 @@ import ChordResult from './ChordResult';
 
 const controlButton =
   'px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 disabled:opacity-40 disabled:hover:border-gray-200 dark:disabled:hover:border-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
-
-const panel = 'rounded-lg shadow-sm p-6';
 
 function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -54,19 +53,14 @@ export default function ChordsPage() {
   return (
     <div className="py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <header className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
-            Chords
-          </h1>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Pick a chord to see how to play it, or tap the frets you play to see its name.
-          </p>
-        </header>
+        <PageTitle title="Chords">
+          Pick a chord to see how to play it, or tap the frets you play to see its name.
+        </PageTitle>
 
         <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-start">
           <section
             aria-label="Chord box"
-            className={`${panel} bg-amber-50 dark:bg-gray-800 flex justify-center`}
+            className="rounded-lg shadow-sm p-6 bg-amber-50 dark:bg-gray-800 flex justify-center"
           >
             <ChordBox
               shape={shape}
@@ -78,7 +72,7 @@ export default function ChordsPage() {
             />
           </section>
 
-          <div className={`${panel} bg-gray-50 dark:bg-gray-800/60 space-y-6`}>
+          <Panel label="Chord controls">
             <ControlGroup title="Chord">
               <ChordPicker active={active} onPick={pick} />
               <ChordResult recognition={recognition} active={active} onChoose={choose} />
@@ -143,7 +137,7 @@ export default function ChordsPage() {
                 </button>
               </div>
             </ControlGroup>
-          </div>
+          </Panel>
         </div>
 
         <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">

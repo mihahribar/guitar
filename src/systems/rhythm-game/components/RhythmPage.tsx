@@ -7,6 +7,7 @@
 
 import React, { useCallback, useState } from 'react';
 import type { PanelIndex } from '../types';
+import { PageTitle } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { RHYTHM_HELP } from '../constants';
 import { useRhythmGame, useRhythmKeyboard } from '../hooks';
@@ -93,15 +94,9 @@ const RhythmPage: React.FC = () => {
   return (
     <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <header className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
-            Rhythm Practice
-          </h1>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Click panels to change patterns, then start to practice
-          </p>
-        </header>
+        <PageTitle title="Rhythm Practice">
+          Click panels to change patterns, then start to practice
+        </PageTitle>
 
         {/* Main content */}
         <main className="space-y-8">

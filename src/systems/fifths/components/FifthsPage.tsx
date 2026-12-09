@@ -5,6 +5,7 @@
 
 import { useCallback } from 'react';
 import Kbd from '@/shared/components/Kbd';
+import { Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { keyName, relativeKey, stepKey } from '@/shared/utils/keys';
 import { FIFTHS_HELP } from '../constants/help';
@@ -41,10 +42,7 @@ export default function FifthsPage() {
             </p>
           </div>
 
-          <section
-            aria-label="Selected key"
-            className="rounded-lg shadow-sm p-5 bg-gray-50 dark:bg-gray-800/60 space-y-5"
-          >
+          <Panel label="Selected key">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
                 aria-live="polite"
@@ -74,7 +72,7 @@ export default function FifthsPage() {
             </div>
 
             <ChordList musicalKey={musicalKey} />
-          </section>
+          </Panel>
         </div>
 
         <SystemHelp content={FIFTHS_HELP} />
