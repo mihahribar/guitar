@@ -7,12 +7,11 @@
  */
 
 import type {
-  Voicing,
   VoicingSelection,
   VoicingSelectionAction,
   VoicingSelectionConfig,
 } from '../types/voicing';
-import { rotateInversion, sortInversions, visibleVoicings } from './voicings';
+import { nearestVoicing, rotateInversion, sortInversions, visibleVoicings } from './voicings';
 
 /** Selected string sets as a duplicate-free list, in the config's order (lowest set first) */
 export function sortStringSets<S>(stringSets: readonly S[], order: readonly S[]): S[] {
@@ -30,12 +29,10 @@ function leadVoicing<Q extends string, I extends number, S>(
   anchorFret = state.anchorFret
 ) {
   const sequence = config.buildSequence(state.root, state.quality, state.stringSets[0]);
-  let lead: Voicing<I> | undefined;
-  for (const voicing of visibleVoicings(sequence, state.inversions, anchorFret, false)) {
-    if (!lead || Math.abs(voicing.position - anchorFret) < Math.abs(lead.position - anchorFret)) {
-      lead = voicing;
-    }
-  }
+  const lead = nearestVoicing(
+    visibleVoicings(sequence, state.inversions, anchorFret, false),
+    anchorFret
+  );
   return { sequence, lead };
 }
 

@@ -1,11 +1,10 @@
 import { useCallback, useMemo } from 'react';
+import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import type { ArpeggiosState } from '../types';
 import {
-  arpeggioPositionKey,
   buildPositionMap,
   buildSequence,
   createShapeStyle,
-  positionsFretRange,
   visiblePositions,
 } from '../utils/arpeggios';
 
@@ -25,19 +24,18 @@ export function useArpeggiosLogic(state: ArpeggiosState) {
   const dotMap = useMemo(() => buildPositionMap(positions), [positions]);
 
   const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => dotMap.has(arpeggioPositionKey(stringIndex, fret)),
+    (stringIndex: number, fret: number) => dotMap.has(fretKey(stringIndex, fret)),
     [dotMap]
   );
 
   const getDotStyle = useCallback(
     (stringIndex: number, fret: number) =>
-      createShapeStyle(dotMap.get(arpeggioPositionKey(stringIndex, fret))?.shapes ?? []),
+      createShapeStyle(dotMap.get(fretKey(stringIndex, fret))?.shapes ?? []),
     [dotMap]
   );
 
   const getDotLabel = useCallback(
-    (stringIndex: number, fret: number) =>
-      dotMap.get(arpeggioPositionKey(stringIndex, fret))?.toneLabel,
+    (stringIndex: number, fret: number) => dotMap.get(fretKey(stringIndex, fret))?.toneLabel,
     [dotMap]
   );
 
@@ -46,12 +44,12 @@ export function useArpeggiosLogic(state: ArpeggiosState) {
     [getDotLabel]
   );
 
-  const fretRange = useMemo(() => positionsFretRange(positions), [positions]);
+  const fretRange = useMemo(
+    () => fretSpan(positions.flatMap((position) => position.notes.map((note) => note.fretNumber))),
+    [positions]
+  );
 
-  const scrollToFret = useMemo(() => {
-    if (wholeNeck || !fretRange) return undefined;
-    return (fretRange[0] + fretRange[1]) / 2;
-  }, [wholeNeck, fretRange]);
+  const scrollToFret = wholeNeck ? undefined : centerFret(fretRange);
 
   return {
     fretRange,

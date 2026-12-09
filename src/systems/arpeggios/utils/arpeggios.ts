@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
+import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
@@ -116,11 +117,6 @@ export function visiblePositions(
   return positions.length > 0 ? positions : sequence.slice(0, 1);
 }
 
-/** Stable string-fret key for membership lookups */
-export function arpeggioPositionKey(stringIndex: number, fretNumber: number): string {
-  return `${stringIndex}-${fretNumber}`;
-}
-
 /** A drawn note: its chord tone and the shapes covering it, in C A G E D order */
 interface ArpeggioDot {
   toneLabel: string;
@@ -132,7 +128,7 @@ export function buildPositionMap(positions: readonly ArpeggioPosition[]): Map<st
   const map = new Map<string, ArpeggioDot>();
   for (const { shape, notes } of positions) {
     for (const { stringIndex, fretNumber, toneLabel } of notes) {
-      const key = arpeggioPositionKey(stringIndex, fretNumber);
+      const key = fretKey(stringIndex, fretNumber);
       const dot = map.get(key);
       if (!dot) {
         map.set(key, { toneLabel, shapes: [shape] });
@@ -147,12 +143,4 @@ export function buildPositionMap(positions: readonly ArpeggioPosition[]): Map<st
 /** Solid colour for one shape, hard-edged stripes for notes shared by several */
 export function createShapeStyle(shapes: readonly ChordType[]): CSSProperties | undefined {
   return createSplitColorStyle(shapes.map((shape) => CAGED_SHAPE_DATA[shape].color));
-}
-
-/** Lowest and highest fret used by the given positions */
-export function positionsFretRange(
-  positions: readonly ArpeggioPosition[]
-): [number, number] | undefined {
-  const frets = positions.flatMap((position) => position.notes.map((n) => n.fretNumber));
-  return frets.length > 0 ? [Math.min(...frets), Math.max(...frets)] : undefined;
 }

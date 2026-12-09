@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { fretKey } from '@/shared/utils/fretPositions';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -157,17 +158,12 @@ export function visiblePatterns(
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
 }
 
-/** Stable string-fret key for membership lookups */
-export function npsPositionKey(stringIndex: number, fret: number): string {
-  return `${stringIndex}-${fret}`;
-}
-
 /** Map each fretboard position to the modes (degrees) of the patterns covering it */
 export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, ModeDegree[]> {
   const map = new Map<string, ModeDegree[]>();
   for (const pattern of patterns) {
     for (const { stringIndex, fret } of pattern.notes) {
-      const key = npsPositionKey(stringIndex, fret);
+      const key = fretKey(stringIndex, fret);
       const degrees = map.get(key);
       if (!degrees) {
         map.set(key, [pattern.degree]);
@@ -183,10 +179,4 @@ export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, M
 /** Solid colour for one mode, hard-edged stripes for positions shared by several */
 export function createModeStyle(degrees: readonly ModeDegree[]): CSSProperties | undefined {
   return createSplitColorStyle(degrees.map((degree) => MODES[degree].color));
-}
-
-/** Lowest and highest fret used by the given patterns */
-export function patternsFretRange(patterns: readonly NpsPattern[]): [number, number] | undefined {
-  const frets = patterns.flatMap((pattern) => pattern.notes.map((n) => n.fret));
-  return frets.length > 0 ? [Math.min(...frets), Math.max(...frets)] : undefined;
 }

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS } from '../constants';
 import type { ThreeNpsState } from '../types';
@@ -6,8 +7,6 @@ import {
   buildPositionMap,
   buildSequence,
   createModeStyle,
-  npsPositionKey,
-  patternsFretRange,
   visiblePatterns,
 } from '../utils/threeNps';
 import { getScope } from './useThreeNpsState';
@@ -31,13 +30,13 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
   const positionMap = useMemo(() => buildPositionMap(patterns), [patterns]);
 
   const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => positionMap.has(npsPositionKey(stringIndex, fret)),
+    (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),
     [positionMap]
   );
 
   const getDotStyle = useCallback(
     (stringIndex: number, fret: number) =>
-      createModeStyle(positionMap.get(npsPositionKey(stringIndex, fret)) ?? []),
+      createModeStyle(positionMap.get(fretKey(stringIndex, fret)) ?? []),
     [positionMap]
   );
 
@@ -55,12 +54,12 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
 
   const keyNoteIndicator = soloDegree === undefined ? 'R' : 'M';
 
-  const fretRange = useMemo(() => patternsFretRange(patterns), [patterns]);
+  const fretRange = useMemo(
+    () => fretSpan(patterns.flatMap((pattern) => pattern.notes.map((note) => note.fret))),
+    [patterns]
+  );
 
-  const scrollToFret = useMemo(() => {
-    if (wholeNeck || !fretRange) return undefined;
-    return (fretRange[0] + fretRange[1]) / 2;
-  }, [wholeNeck, fretRange]);
+  const scrollToFret = wholeNeck ? undefined : centerFret(fretRange);
 
   return {
     soloDegree,
