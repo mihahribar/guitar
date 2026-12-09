@@ -5,6 +5,7 @@
  * other readings as small buttons, or what the notes are when they name no chord.
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import type { Reading, Recognition } from '../utils/recognise';
 
@@ -23,15 +24,16 @@ function Heading({ recognition, active }: Omit<ChordResultProps, 'onChoose'>) {
       return <p className={NOTE_CLASS}>Tap frets to name a chord</p>;
     case 'note':
     case 'dyad':
-      return <p className={NAME_CLASS}>{recognition.name}</p>;
+      return <p className={NAME_CLASS}>{accidentals(recognition.name)}</p>;
     case 'chord':
-      return <p className={NAME_CLASS}>{active?.name}</p>;
+      return <p className={NAME_CLASS}>{active && accidentals(active.name)}</p>;
     case 'none':
       return (
         <>
           <p className="text-2xl font-semibold text-gray-900 dark:text-gray-100">No chord name</p>
           <p className={NOTE_CLASS}>
-            Notes: {recognition.pitchClasses.map((note) => CHORD_NOTE_NAMES[note]).join(' ')}
+            Notes:{' '}
+            {recognition.pitchClasses.map((note) => accidentals(CHORD_NOTE_NAMES[note])).join(' ')}
           </p>
         </>
       );
@@ -57,7 +59,7 @@ function ChordResult({ recognition, active, onChoose }: ChordResultProps) {
               onClick={() => onChoose(reading.name)}
               className="px-2.5 py-1 rounded-lg text-sm border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 aria-pressed:bg-blue-600 aria-pressed:border-blue-600 aria-pressed:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
-              {reading.name}
+              {accidentals(reading.name)}
             </button>
           ))}
         </div>

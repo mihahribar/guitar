@@ -94,7 +94,7 @@ const RhythmPage: React.FC = () => {
   return (
     <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <PageTitle title="Rhythm Practice">
+        <PageTitle title="Rhythm">
           Click panels to change patterns, then start to practice
         </PageTitle>
 

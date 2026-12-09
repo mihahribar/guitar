@@ -12,7 +12,7 @@ import {
 import type { SeventhQuality } from '@/shared/types/sevenths';
 import { TRIAD_QUALITIES, QUALITY_ORDER as TRIAD_QUALITY_ORDER } from '@/shared/constants/triads';
 import type { TriadQuality } from '@/shared/types/triads';
-import { CHROMATIC_TO_NOTE_NAME } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES } from '@/shared/utils/musicTheory';
 
 export type ArpeggioType = TriadQuality | SeventhQuality;
 
@@ -77,7 +77,7 @@ export function typeInFamily(type: ArpeggioType, family: ArpeggioFamily): Arpegg
 
 /** Chord name for headings and labels: "C minor" for a triad, "Cm7" for a seventh */
 export function arpeggioChordName(root: number, type: ArpeggioType): string {
-  const note = CHROMATIC_TO_NOTE_NAME[root];
+  const note = NOTE_NAMES[root];
   return type in TRIAD_QUALITIES
     ? `${note} ${TRIAD_QUALITIES[type as TriadQuality].name.toLowerCase()}`
     : `${note}${SEVENTH_QUALITIES[type as SeventhQuality].short}`;

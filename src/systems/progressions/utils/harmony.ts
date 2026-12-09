@@ -9,6 +9,7 @@
  * never changes a chord root's spelling.
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
 import { TRIAD_QUALITIES } from '@/shared/constants/triads';
 import type { SeventhQuality } from '@/shared/types/sevenths';
@@ -98,7 +99,7 @@ export interface KeyChord {
   /** Quality id for the family's sequence builder */
   quality: TriadQuality | SeventhQuality;
   info: VoicingQualityInfo;
-  /** Chord symbol spelled in the key, e.g. "Bbmaj7" */
+  /** Chord symbol spelled in the key, as shown, e.g. "B♭maj7" */
   name: string;
   /** Roman numeral, e.g. "ii7" */
   numeral: string;
@@ -116,7 +117,7 @@ export function chordInKey(key: number, mode: KeyMode, degree: Degree, family: F
       root,
       quality: chosen.triad,
       info: TRIAD_QUALITIES[chosen.triad],
-      name: `${rootName}${TRIAD_SUFFIX[chosen.triad]}`,
+      name: accidentals(`${rootName}${TRIAD_SUFFIX[chosen.triad]}`),
       numeral: chosen.triadNumeral,
     };
   }
@@ -125,7 +126,7 @@ export function chordInKey(key: number, mode: KeyMode, degree: Degree, family: F
     root,
     quality: chosen.seventh,
     info: SEVENTH_QUALITIES[chosen.seventh],
-    name: `${rootName}${SEVENTH_QUALITIES[chosen.seventh].short}`,
+    name: accidentals(`${rootName}${SEVENTH_QUALITIES[chosen.seventh].short}`),
     numeral: chosen.seventhNumeral,
   };
 }

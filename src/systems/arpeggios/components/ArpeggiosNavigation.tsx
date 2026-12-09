@@ -70,6 +70,7 @@ function ArpeggiosNavigation({
             <div className={groupClass} role="group" aria-label="Triads or seventh chords">
               {ARPEGGIO_FAMILY_ORDER.map((option) => (
                 <button
+                  type="button"
                   key={option}
                   onClick={() => onFamilyChange(option)}
                   className={segmentClass(option === family, 'chords')}
@@ -86,6 +87,7 @@ function ArpeggiosNavigation({
             <div className={groupClass} role="group" aria-label="Arpeggio quality">
               {ARPEGGIO_FAMILIES[family].types.map((id) => (
                 <button
+                  type="button"
                   key={id}
                   onClick={() => onQualityChange(id)}
                   className={segmentClass(id === quality, 'quality')}

@@ -7,6 +7,7 @@
  * the control panel stacks under the box.
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import type { ReactNode } from 'react';
 import ChordBox from './ChordBox';
 import Kbd from '@/shared/components/Kbd';
@@ -86,7 +87,9 @@ export default function ChordsPage() {
                   disabled={!previousVoicing}
                   onClick={() => previousVoicing && goToVoicing(previousVoicing)}
                   aria-label={
-                    active ? `Previous ${active.name} voicing, lower on the neck` : 'Lower voicing'
+                    active
+                      ? `Previous ${accidentals(active.name)} voicing, lower on the neck`
+                      : 'Lower voicing'
                   }
                 >
                   ◀ Lower
@@ -97,7 +100,9 @@ export default function ChordsPage() {
                   disabled={!nextVoicing}
                   onClick={() => nextVoicing && goToVoicing(nextVoicing)}
                   aria-label={
-                    active ? `Next ${active.name} voicing, higher on the neck` : 'Higher voicing'
+                    active
+                      ? `Next ${accidentals(active.name)} voicing, higher on the neck`
+                      : 'Higher voicing'
                   }
                 >
                   Higher ▶

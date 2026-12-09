@@ -14,6 +14,7 @@
  * a read-only picture.
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { UI_CONSTANTS } from '@/shared/constants/fretboard';
@@ -269,14 +270,14 @@ function ChordBox({
               y={GRID_BOTTOM + 34}
               className="fill-gray-900 dark:fill-gray-100 text-[13px] font-semibold"
             >
-              {stringLabel.note}
+              {accidentals(stringLabel.note)}
             </text>
             <text
               x={stringX(string)}
               y={GRID_BOTTOM + 52}
               className="fill-blue-700 dark:fill-blue-300 text-[12px]"
             >
-              {stringLabel.interval}
+              {accidentals(stringLabel.interval)}
             </text>
           </g>
         ) : null

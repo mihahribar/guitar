@@ -5,7 +5,7 @@ import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 
 interface ViewModeTogglesProps {
-  /** Name of the chord root, e.g. "F#" */
+  /** Name of the chord root as shown, e.g. "F♯" */
   rootName: string;
   chordQuality: ChordQuality;
   /** How many CAGED positions are currently drawn */
@@ -148,7 +148,7 @@ function ViewModeToggles({
             {selectedCount > 1
               ? 'Overlapping notes show blended colors'
               : 'Tap positions above to stack them'}{' '}
-            • Space for every position • S for pentatonic • M for scale • N for notes
+            • Press 0 or Space for every position • S for pentatonic • M for scale • N for notes
           </p>
         </div>
 

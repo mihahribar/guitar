@@ -7,8 +7,6 @@ import type { RhythmPattern } from '@/shared/types/rhythm';
 export * from './help';
 
 export const METRONOME_CONSTANTS = {
-  MIN_BPM: 1,
-  MAX_BPM: 240,
   DEFAULT_BPM: 120,
   MIN_BEATS: 1,
   MAX_BEATS: 12,

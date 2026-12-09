@@ -69,7 +69,7 @@ export default function VoicingToggles<
                 of {chordName} on {stringsLabel}
               </span>
             )}
-            {!wholeNeck && fretRange && `, frets ${fretRange[0]}-${fretRange[1]}`}
+            {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
           </p>
           <p>
             Dots show the chord tone: R is the root, then the {otherTones.slice(0, -1).join(', ')}{' '}

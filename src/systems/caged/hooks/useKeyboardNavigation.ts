@@ -54,7 +54,7 @@ function positionFromKey(event: KeyboardEvent): number | undefined {
  * @keyboardShortcuts
  * - Arrow Left/Right: walk every selected position down/up the neck
  * - 1-9: add or remove a CAGED position; Shift+1-9 shows that position on its own
- * - Space: select every position, or collapse back to the previous selection
+ * - 0 or Space: select every position, or collapse back to the previous selection
  * - S: Toggle pentatonic scale overlay
  * - N: Toggle all notes display
  * - M: Toggle the scale overlay
@@ -119,6 +119,8 @@ export function useKeyboardNavigation({
           event.preventDefault();
           onNextPosition();
           break;
+        // 0 selects all, as on the other pattern pages; Space still does too
+        case '0':
         case ' ':
           event.preventDefault();
           onToggleAllPositions();

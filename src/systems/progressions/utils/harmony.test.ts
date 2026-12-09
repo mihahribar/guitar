@@ -89,22 +89,22 @@ describe('chordInKey', () => {
 
   it('spells ii-V-I in Bb with flats', () => {
     const names = [2, 5, 1].map((d) => chordInKey(10, 'major', d as Degree, 'sevenths').name);
-    expect(names).toEqual(['Cm7', 'F7', 'Bbmaj7']);
+    expect(names).toEqual(['Cm7', 'F7', 'B♭maj7']);
   });
 
   it('spells the IV of F as Bb, not A#', () => {
     const iv = chordInKey(5, 'major', 4, 'triads');
-    expect(iv.name).toBe('Bb');
+    expect(iv.name).toBe('B♭');
     expect(iv.root).toBe(10);
   });
 
   it('gives F# major an E#° on vii', () => {
-    expect(chordInKey(6, 'major', 7, 'triads').name).toBe('E#°');
+    expect(chordInKey(6, 'major', 7, 'triads').name).toBe('E♯°');
   });
 
   it('spells C minor with flats: iv is Fm, VI is Ab, V7 is G7', () => {
     expect(chordInKey(0, 'minor', 4, 'triads').name).toBe('Fm');
-    expect(chordInKey(0, 'minor', 6, 'triads').name).toBe('Ab');
+    expect(chordInKey(0, 'minor', 6, 'triads').name).toBe('A♭');
     expect(chordInKey(0, 'minor', 5, 'sevenths').name).toBe('G7');
   });
 });

@@ -18,7 +18,7 @@ describe('note spellings', () => {
       'E♭',
       'E',
       'F',
-      'F#',
+      'F♯',
       'G',
       'A♭',
       'A',

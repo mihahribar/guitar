@@ -4,11 +4,7 @@ import { useSelectionKeyboard } from '../../hooks/useSelectionKeyboard';
 import { useVoicingLogic } from '../../hooks/useVoicingLogic';
 import { useVoicingState } from '../../hooks/useVoicingState';
 import type { VoicingSystem } from '../../types/voicing';
-import {
-  CHROMATIC_TO_NOTE_NAME,
-  getNoteNameAtFret,
-  shouldShowNoteName,
-} from '../../utils/musicTheory';
+import { NOTE_NAMES, getNoteNameAtFret, shouldShowNoteName } from '../../utils/musicTheory';
 import VoicingNavigation from './VoicingNavigation';
 import VoicingToggles from './VoicingToggles';
 
@@ -42,7 +38,7 @@ export default function VoicingPage<Q extends string, I extends number, S extend
     onToggleShowAllNotes: actions.toggleShowAllNotes,
   });
 
-  const rootName = CHROMATIC_TO_NOTE_NAME[root];
+  const rootName = NOTE_NAMES[root];
   const qualityName = system.qualities[quality].name.toLowerCase();
   const selectionLabel = `${qualityName} ${system.nouns.chord}, ${inversions
     .map((inversion) => system.inversions[inversion].name)

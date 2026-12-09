@@ -4,6 +4,7 @@
  */
 
 import type { RhythmPattern } from '@/shared/types/rhythm';
+import { clampBpm } from '@/shared/utils/tempo';
 import { CLICK_SOUNDS, METRONOME_CONSTANTS, TEMPO_MARKINGS } from '../constants';
 
 type ClickKind = keyof typeof CLICK_SOUNDS;
@@ -13,9 +14,6 @@ interface Click {
   offset: number;
   kind: ClickKind;
 }
-
-export const clampBpm = (bpm: number): number =>
-  Math.min(METRONOME_CONSTANTS.MAX_BPM, Math.max(METRONOME_CONSTANTS.MIN_BPM, Math.round(bpm)));
 
 /**
  * Clicks for one beat. The beat itself always clicks, even when the

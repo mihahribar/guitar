@@ -31,6 +31,7 @@ export default function ProgressionStrip({
     <div className="flex flex-col items-center gap-3 mb-6">
       <div className="flex items-center gap-3">
         <button
+          type="button"
           onClick={actions.previousChord}
           className={navButtonClass}
           aria-label="Previous chord"
@@ -44,6 +45,7 @@ export default function ProgressionStrip({
             return (
               <li key={index}>
                 <button
+                  type="button"
                   onClick={() => actions.goToChord(index)}
                   className={`flex flex-col items-center min-w-14 px-3 py-1.5 rounded-md transition-colors cursor-pointer focus:outline-none focus:ring-2 ${
                     active
@@ -65,6 +67,7 @@ export default function ProgressionStrip({
           })}
         </ol>
         <button
+          type="button"
           onClick={actions.nextChord}
           className={navButtonClass}
           aria-label="Next chord"
@@ -76,6 +79,7 @@ export default function ProgressionStrip({
 
       <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
         <button
+          type="button"
           onClick={actions.firstPrevious}
           className={navButtonClass}
           aria-label="Move the first chord down the neck"
@@ -85,6 +89,7 @@ export default function ProgressionStrip({
         </button>
         <span>Move the starting chord</span>
         <button
+          type="button"
           onClick={actions.firstNext}
           className={navButtonClass}
           aria-label="Move the first chord up the neck"

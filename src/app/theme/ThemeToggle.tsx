@@ -5,12 +5,14 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       className="p-2 sm:px-4 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
       {theme === 'light' ? (
         <svg
+          aria-hidden="true"
           className="w-5 h-5 text-gray-800 dark:text-gray-200"
           fill="none"
           stroke="currentColor"
@@ -26,6 +28,7 @@ export default function ThemeToggle() {
         </svg>
       ) : (
         <svg
+          aria-hidden="true"
           className="w-5 h-5 text-gray-800 dark:text-gray-200"
           fill="none"
           stroke="currentColor"

@@ -3,7 +3,7 @@ import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitche
 import SelectionLegend from '@/shared/components/SelectionLegend';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import type { ChordType } from '@/shared/types/core';
-import { CHROMATIC_TO_NOTE_NAME } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES } from '@/shared/utils/musicTheory';
 import { ARPEGGIO_TYPES, arpeggioChordName, type ArpeggioType } from '../constants/types';
 
 interface ArpeggiosTogglesProps {
@@ -30,7 +30,7 @@ function ArpeggiosToggles({
   const chord = ARPEGGIO_TYPES[quality];
   const chordName = arpeggioChordName(root, quality);
   const tones = chord.intervals.map(
-    (interval, i) => `${chord.toneLabels[i]} ${CHROMATIC_TO_NOTE_NAME[(root + interval) % 12]}`
+    (interval, i) => `${chord.toneLabels[i]} ${NOTE_NAMES[(root + interval) % 12]}`
   );
   const allSelected = shapes.length === FULL_CAGED_SEQUENCE.length;
   const shapesLabel =

@@ -1,5 +1,5 @@
 import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared/types/voicing';
-import { CHROMATIC_TO_NOTE_NAME, STRING_NAMES } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, STRING_NAMES } from '@/shared/utils/musicTheory';
 import { createVoicingSelection } from '@/shared/utils/voicingSelection';
 import {
   INVERSIONS,
@@ -60,8 +60,7 @@ export const SEVENTHS: VoicingSystem<SeventhQuality, Inversion, StringSetId> = {
       (id) =>
         `${STRING_SETS[id].label} skips the ${mutedNames(id).join(', ')} string: mute it with the finger fretting the low ${STRING_NAMES[STRING_SETS[id].strings[0]]}`
     ),
-  chordName: (root, quality) =>
-    `${CHROMATIC_TO_NOTE_NAME[root]}${SEVENTH_QUALITIES[quality].short}`,
+  chordName: (root, quality) => `${NOTE_NAMES[root]}${SEVENTH_QUALITIES[quality].short}`,
   nouns: { chord: 'chord', shape: 'voicing', qualityGroup: 'Seventh chord quality selector' },
   help: SEVENTHS_HELP,
 };

@@ -5,6 +5,7 @@
  * that can be used across different guitar learning systems (CAGED, scales, etc.)
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import { MUSIC_THEORY_CONSTANTS, FRETBOARD_CONSTANTS } from '../constants/fretboard';
 
 // Re-export constants for convenience
@@ -17,7 +18,7 @@ export { FRETBOARD_CONSTANTS };
 export const STANDARD_TUNING = [4, 11, 7, 2, 9, 4] as const;
 
 /**
- * Chromatic scale to note names mapping (including sharps)
+ * Chromatic scale to note names as links write them (`C#`); pages show NOTE_NAMES
  */
 export const CHROMATIC_TO_NOTE_NAME: readonly string[] = [
   'C',
@@ -34,8 +35,11 @@ export const CHROMATIC_TO_NOTE_NAME: readonly string[] = [
   'B',
 ] as const;
 
+/** The twelve roots as pages show them, with ♯ glyphs; links use CHROMATIC_TO_NOTE_NAME */
+export const NOTE_NAMES: readonly string[] = CHROMATIC_TO_NOTE_NAME.map(accidentals);
+
 /** All twelve roots as select options, valued by pitch class */
-export const ROOT_OPTIONS = CHROMATIC_TO_NOTE_NAME.map((name, value) => ({ value, label: name }));
+export const ROOT_OPTIONS = NOTE_NAMES.map((name, value) => ({ value, label: name }));
 
 /**
  * String names for display purposes
@@ -96,7 +100,7 @@ export function getNoteAtFret(stringIndex: number, fretNumber: number): number {
  */
 export function getNoteNameAtFret(stringIndex: number, fretNumber: number): string {
   const chromaticValue = getNoteAtFret(stringIndex, fretNumber);
-  return CHROMATIC_TO_NOTE_NAME[chromaticValue];
+  return NOTE_NAMES[chromaticValue];
 }
 
 /**

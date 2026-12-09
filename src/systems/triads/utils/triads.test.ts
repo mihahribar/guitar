@@ -178,6 +178,20 @@ describe('triadsReducer', () => {
     expect(triadsReducer(two, { type: 'SOLO_STRING_SET', payload: 3 }).stringSets).toEqual([3]);
   });
 
+  it('re-anchors a solo at that inversion’s voicing nearest the anchor, as 3NPS does', () => {
+    const walked = triadsReducer(triadsReducer(initial, { type: 'NEXT' }), { type: 'NEXT' });
+    const all = triadsReducer(walked, { type: 'TOGGLE_ALL_INVERSIONS' });
+    for (const inversion of [0, 1, 2] as const) {
+      const soloed = triadsReducer(all, { type: 'SOLO_INVERSION', payload: inversion });
+      const nearest = buildSequence(all.root, all.quality, all.stringSets[0])
+        .filter((triad) => triad.inversion === inversion)
+        .reduce((a, b) =>
+          Math.abs(b.position - all.anchorFret) < Math.abs(a.position - all.anchorFret) ? b : a
+        );
+      expect(soloed).toMatchObject({ inversions: [inversion], anchorFret: nearest.position });
+    }
+  });
+
   it('shifts the string sets across and stops at the edge', () => {
     const low = triadsReducer(triadsReducer(initial, { type: 'SOLO_STRING_SET', payload: 5 }), {
       type: 'TOGGLE_STRING_SET',

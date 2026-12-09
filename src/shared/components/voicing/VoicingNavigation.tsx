@@ -69,6 +69,7 @@ export default function VoicingNavigation<
             >
               {system.url.qualities.map((q) => (
                 <button
+                  type="button"
                   key={q}
                   onClick={() => onQualityChange(q)}
                   className={segmentClass(q === quality, 'quality')}
@@ -93,6 +94,7 @@ export default function VoicingNavigation<
                 const isActive = stringSets.includes(set.id);
                 return (
                   <button
+                    type="button"
                     key={set.id}
                     onClick={(event) =>
                       event.shiftKey ? onSoloStringSet(set.id) : onToggleStringSet(set.id)

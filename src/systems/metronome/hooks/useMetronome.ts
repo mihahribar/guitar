@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { METRONOME_CONSTANTS } from '../constants';
-import { clampBpm, recordTap, tapTempo } from '../utils/metronome';
+import { clampBpm } from '@/shared/utils/tempo';
+import { recordTap, tapTempo } from '../utils/metronome';
 import { decodeMetronome, encodeMetronome, type MetronomeSettings } from '../utils/urlState';
 import { useMetronomeAudio } from './useMetronomeAudio';
 

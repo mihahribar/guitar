@@ -32,6 +32,7 @@ function ToggleSwitch({ label, checked, onToggle, color, ariaLabel, children }: 
     <div className="flex items-center gap-3">
       <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
       <button
+        type="button"
         onClick={onToggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 ${classes.ring} focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
           checked ? classes.on : 'bg-gray-200 dark:bg-gray-600'

@@ -1,10 +1,6 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
-import {
-  CHROMATIC_TO_NOTE_NAME,
-  getNoteNameAtFret,
-  shouldShowNoteName,
-} from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { useThreeNpsLogic } from '../hooks/useThreeNpsLogic';
 import { useThreeNpsState } from '../hooks/useThreeNpsState';
@@ -48,7 +44,7 @@ export default function ThreeNpsPage() {
     letters: { a: actions.toggleAllStrings },
   });
 
-  const rootName = CHROMATIC_TO_NOTE_NAME[root];
+  const rootName = NOTE_NAMES[root];
   const selectionLabel =
     soloDegree !== undefined
       ? `${MODES[soloDegree].name} pattern`

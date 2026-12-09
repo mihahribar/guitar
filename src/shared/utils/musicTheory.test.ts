@@ -63,7 +63,7 @@ describe('musicTheory utilities', () => {
     it('should return correct note names with sharps', () => {
       expect(getNoteNameAtFret(0, 1)).toBe('F'); // Low E, 1st fret
       expect(getNoteNameAtFret(0, 3)).toBe('G'); // Low E, 3rd fret
-      expect(getNoteNameAtFret(0, 6)).toBe('A#'); // Low E, 6th fret
+      expect(getNoteNameAtFret(0, 6)).toBe('A♯'); // Low E, 6th fret
     });
   });
 

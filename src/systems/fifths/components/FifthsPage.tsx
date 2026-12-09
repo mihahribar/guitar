@@ -51,6 +51,7 @@ export default function FifthsPage() {
                 {name}
               </h2>
               <button
+                type="button"
                 onClick={() => setMusicalKey(relative)}
                 className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline focus:outline-none focus:underline cursor-pointer"
               >

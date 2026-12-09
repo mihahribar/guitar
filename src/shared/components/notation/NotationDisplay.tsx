@@ -232,6 +232,7 @@ export const NotationDisplay: React.FC<NotationDisplayProps> = ({ pattern, class
 
   return (
     <svg
+      role="img"
       ref={svgRef}
       viewBox={`0 ${VIEW_Y} ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       // The top of a triplet bracket reaches just past the window

@@ -7,6 +7,7 @@
  */
 
 import { parseFlag, parseInteger, parseList, withoutDefaults } from '@/shared/utils/urlParams';
+import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { ALL_PATTERNS, DEFAULT_PANELS, METRONOME_CONSTANTS } from '../constants';
 import type { RhythmPattern } from '../types';
 
@@ -80,9 +81,7 @@ export function decodeRhythm(params: URLSearchParams): RhythmSettings {
       ? []
       : (parseList(pool, (item) => findPattern(item)?.id) ?? defaults.randomPool);
   return {
-    bpm:
-      parseInteger(params.get('bpm'), METRONOME_CONSTANTS.MIN_BPM, METRONOME_CONSTANTS.MAX_BPM) ??
-      defaults.bpm,
+    bpm: parseInteger(params.get('bpm'), MIN_BPM, MAX_BPM) ?? defaults.bpm,
     panels,
     randomChangeMode: parseFlag(params.get('random')) ?? defaults.randomChangeMode,
     playAudio: parseFlag(params.get('audio')) ?? defaults.playAudio,
