@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
+import { navButtonClass } from '@/shared/components/voicing/styles';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import type { ChordQuality, CAGEDPosition } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
@@ -19,9 +20,6 @@ interface ConsolidatedNavigationProps {
   onTogglePosition: (position: number) => void;
   onSoloPosition: (position: number) => void;
 }
-
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
 function CAGEDNavigation({
   root,

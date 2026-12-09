@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
+import { navButtonClass } from '@/shared/components/voicing/styles';
 import type { StringIndex } from '@/shared/types/core';
 import { CHROMATIC_TO_NOTE_NAME, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
@@ -19,9 +20,6 @@ interface ThreeNpsNavigationProps {
   onSoloMode: (degree: ModeDegree) => void;
   onToggleAllModes: () => void;
 }
-
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
 const modeButtonClass =
   'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
