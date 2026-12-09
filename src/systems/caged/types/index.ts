@@ -5,28 +5,12 @@
  * and extend the shared core types for CAGED-specific functionality.
  */
 
-import type { ChordType, ChordQuality, MusicShape, ShapesByQuality } from '@/shared/types/core';
+import type { ChordQuality, ShapesByQuality } from '@/shared/types/core';
+import type { CAGEDPosition, CAGEDShapeData } from '@/shared/types/caged';
 import type { ScaleType } from '../constants/scales';
 
 // Re-export shared types for CAGED system use
-export type { ChordQuality, ScaleType };
-
-/**
- * Individual CAGED chord shape definition
- */
-interface CAGEDShape extends MusicShape {
-  /** Finger positions for playing the shape (0 = open, 1-4 = fingers) */
-  fingers: readonly number[];
-  /** String indices that contain the root note of the chord */
-  rootNotes: readonly number[];
-}
-
-/**
- * Collection of CAGED shapes indexed by shape letter
- */
-export interface CAGEDShapeData {
-  [key: string]: CAGEDShape;
-}
+export type { ChordQuality, ScaleType, CAGEDPosition, CAGEDShapeData };
 
 /**
  * CAGED shapes organized by chord quality (major/minor)
@@ -36,18 +20,6 @@ export interface CAGEDShapesByQuality extends ShapesByQuality {
   major: CAGEDShapeData;
   /** Minor chord shape patterns */
   minor: CAGEDShapeData;
-}
-
-/**
- * A single playable position in the CAGED sequence: a chord shape together with the
- * fret it's anchored at. The same shape can appear at multiple positions on a 21-fret
- * neck (e.g. G shape at fret 0 and again at fret 12).
- */
-export interface CAGEDPosition {
-  /** Which CAGED shape (C/A/G/E/D) */
-  shape: ChordType;
-  /** Base fret the shape is anchored at (0 = open form) */
-  basePosition: number;
 }
 
 /**

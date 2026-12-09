@@ -1,7 +1,7 @@
 # Fretboard Lab
 
 React + TypeScript app for learning guitar: CAGED chord shapes (major and minor), three-notes-per-string
-scales, triads, seventh chords, a chord dictionary and finder, a note explorer, a circle of fifths, chord progressions in a key, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
+scales, triads, seventh chords, triad and seventh arpeggios, a chord dictionary and finder, a note explorer, a circle of fifths, chord progressions in a key, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
 deploys to GitHub Pages.
 
 System-specific notes live in `src/systems/<system>/CLAUDE.md`.
@@ -19,20 +19,20 @@ relative `paths` entries instead.
 Each learning system in `src/systems/` is self-contained. Systems may import from `@/shared`
 but never from each other; anything two systems need goes in `src/shared/`.
 
-## Pattern Selection (shared by CAGED, 3NPS, Triads and 7ths)
+## Pattern Selection (shared by CAGED, 3NPS, Triads, 7ths and Arpeggios)
 
-All four visualizers use the same interaction, and it is the thing to preserve when
+All five visualizers use the same interaction, and it is the thing to preserve when
 changing any of them:
 
 - **Multi-select chips**: tapping a chip toggles that pattern on the fretboard; at least one always stays selected. Shift-click (or `⇧` + the number key) reduces the selection to just that one.
 - **Group walk**: `←`/`→` move _every_ selected entry one step along the sequence, so a stacked selection keeps its spacing as it travels up the neck. With one selected this is plain next/previous.
-- **Selection is state, "show all" is derived**: CAGED stores `selectedPositions: number[]` (indices into the walk) and derives `showAllShapes` from "every position selected". 3NPS stores `degrees: ModeDegree[]` plus an `anchorFret`, with `wholeNeck` as a separate toggle; Triads and 7ths follow 3NPS with `inversions` and `stringSets`, through one shared reducer (`src/shared/utils/voicingSelection.ts`). They share their whole UI too: `src/shared/components/voicing/VoicingPage.tsx` and the `useVoicing*` hooks, driven by each system's `VoicingSystem` definition in `system.ts`.
-- **Overlapping notes split their colour**: `createGradientStyle` (CAGED) and the shared `createSplitColorStyle` (3NPS, Triads, 7ths) render hard-edged segments, one per pattern covering that position.
+- **Selection is state, "show all" is derived**: CAGED stores `selectedPositions: number[]` (indices into the walk) and derives `showAllShapes` from "every position selected". 3NPS stores `degrees: ModeDegree[]` plus an `anchorFret`, with `wholeNeck` as a separate toggle; Triads and 7ths follow 3NPS with `inversions` and `stringSets`, through one shared reducer (`src/shared/utils/voicingSelection.ts`). They share their whole UI too: `src/shared/components/voicing/VoicingPage.tsx` and the `useVoicing*` hooks, driven by each system's `VoicingSystem` definition in `system.ts`. Arpeggios follows 3NPS with `shapes: ChordType[]` (CAGED letters) plus an `anchorFret`.
+- **Overlapping notes split their colour**: `createGradientStyle` (CAGED) and the shared `createSplitColorStyle` (3NPS, Triads, 7ths, Arpeggios) render hard-edged segments, one per pattern covering that position.
 - **Overlays follow the selection**: CAGED's pentatonic and scale overlays box themselves around the union of the selected shapes, falling back to full-neck maps when everything is selected.
 
 ## Shareable URLs
 
-Every page has its own path (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`) and keeps
+Every page has its own path (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`) and keeps
 its settings in the query string, so a teacher can send a link to an exact setup.
 
 - **Paths**: GitHub Pages has no SPA fallback, so a Vite plugin in `vite.config.ts` emits an

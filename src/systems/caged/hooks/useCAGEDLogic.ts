@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import type { ChordQuality } from '@/shared/types/core';
 import type { CAGEDPosition, ScaleType } from '../types';
-import { CHROMATIC_VALUES, CAGED_SHAPES_BY_QUALITY } from '../constants';
+import { CAGED_SHAPES_BY_QUALITY } from '../constants';
+import { CHROMATIC_VALUES } from '@/shared/constants/cagedShapes';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import {
   getNoteNameAtFret,
