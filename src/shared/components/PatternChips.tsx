@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { navButtonClass } from './voicing/styles';
 
-export interface PatternChip {
+interface PatternChip {
   id: string;
   label: string;
   /** Small text in the corner, such as a fret or a starting note */
