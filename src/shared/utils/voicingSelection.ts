@@ -84,7 +84,7 @@ export function voicingSelectionReducer<Q extends string, I extends number, S>(
     case 'TOGGLE_INVERSION':
       return selection.toggle(state, action.payload);
     case 'SOLO_INVERSION':
-      return { ...state, inversions: [action.payload] };
+      return selection.solo(state, action.payload);
     case 'TOGGLE_ALL_INVERSIONS':
       return selection.toggleAll(state);
     case 'TOGGLE_STRING_SET': {
