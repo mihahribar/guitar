@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import PillSelect from '@/shared/components/PillSelect';
-import { CHORD_NOTE_NAMES } from '@/shared/utils/musicTheory';
+import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import { CHORD_TYPES } from '../constants/chordTypes';
 import { chordName } from '../utils/recognise';
 import type { ChordSpec, Reading } from '../utils/recognise';

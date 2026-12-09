@@ -14,10 +14,11 @@ import { TRIAD_QUALITIES } from '@/shared/constants/triads';
 import type { SeventhQuality } from '@/shared/types/sevenths';
 import type { TriadQuality } from '@/shared/types/triads';
 import type { VoicingQualityInfo } from '@/shared/types/voicing';
-import type { Degree, Family, Mode } from '../types';
+import { keyFromName, noteParam, scaleNotes, type KeyMode } from '@/shared/utils/keys';
+import type { Degree, Family } from '../types';
 
 /** Semitones above the key note for each degree of the key's scale */
-export const SCALES: Record<Mode, readonly number[]> = {
+export const SCALES: Record<KeyMode, readonly number[]> = {
   major: [0, 2, 4, 5, 7, 9, 11],
   minor: [0, 2, 3, 5, 7, 8, 10],
 };
@@ -39,7 +40,7 @@ const chord = (
 ): DegreeChord => ({ triad, seventh, triadNumeral, seventhNumeral });
 
 /** The triad and seventh chord built on each degree, I to vii */
-const DEGREE_CHORDS: Record<Mode, readonly DegreeChord[]> = {
+const DEGREE_CHORDS: Record<KeyMode, readonly DegreeChord[]> = {
   major: [
     chord('major', 'maj7', 'I', 'Imaj7'),
     chord('minor', 'min7', 'ii', 'ii7'),
@@ -75,28 +76,18 @@ const TRIAD_SUFFIX: Record<TriadQuality, string> = {
  * minor keys differ from the major ones: C#m (4 sharps), not Dbm, and G#m (5
  * sharps), not Abm (7 flats).
  */
-export const KEY_NAMES: Record<Mode, readonly string[]> = {
+export const KEY_NAMES: Record<KeyMode, readonly string[]> = {
   major: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
   minor: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'],
 };
-
-const LETTERS = 'CDEFGAB';
-const NATURAL_PITCH = [0, 2, 4, 5, 7, 9, 11];
-const ACCIDENTALS: Record<number, string> = { [-2]: 'bb', [-1]: 'b', 0: '', 1: '#', 2: '##' };
 
 /**
  * The seven notes of a key, one per letter starting from the key's own
  * letter, e.g. F G A Bb C D E for F major and D E F G A Bb C for D minor.
  */
-export function spellScale(key: number, mode: Mode): string[] {
-  const first = LETTERS.indexOf(KEY_NAMES[mode][key][0]);
-  return SCALES[mode].map((step, i) => {
-    const letter = (first + i) % LETTERS.length;
-    const pitch = (key + step) % 12;
-    // Signed distance from the natural letter, in -6..5
-    const shift = ((pitch - NATURAL_PITCH[letter] + 18) % 12) - 6;
-    return `${LETTERS[letter]}${ACCIDENTALS[shift]}`;
-  });
+export function spellScale(key: number, mode: KeyMode): string[] {
+  // Every name in KEY_NAMES is a note, so the key always exists
+  return scaleNotes(keyFromName(KEY_NAMES[mode][key], mode)!).map(noteParam);
 }
 
 /** One chord of a key, ready to be drawn and named */
@@ -114,7 +105,7 @@ export interface KeyChord {
 }
 
 /** The chord on `degree` of the key, as a triad or a seventh chord */
-export function chordInKey(key: number, mode: Mode, degree: Degree, family: Family): KeyChord {
+export function chordInKey(key: number, mode: KeyMode, degree: Degree, family: Family): KeyChord {
   const chosen = DEGREE_CHORDS[mode][degree - 1];
   const root = (key + SCALES[mode][degree - 1]) % 12;
   const rootName = spellScale(key, mode)[degree - 1];
@@ -140,7 +131,7 @@ export function chordInKey(key: number, mode: Mode, degree: Degree, family: Fami
 }
 
 /** Common progressions of each mode; a link stores only their degrees, so labels can change freely */
-export const PRESETS: Record<Mode, readonly { label: string; degrees: readonly Degree[] }[]> = {
+export const PRESETS: Record<KeyMode, readonly { label: string; degrees: readonly Degree[] }[]> = {
   major: [
     { label: 'ii-V-I', degrees: [2, 5, 1] },
     { label: 'I-vi-IV-V', degrees: [1, 6, 4, 5] },

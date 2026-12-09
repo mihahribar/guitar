@@ -6,8 +6,8 @@ import {
   FRETBOARD_CONSTANTS,
   STANDARD_TUNING,
   absoluteOpenPitches,
-  isPentatonicNote,
 } from '@/shared/utils/musicTheory';
+import { isScaleNote } from './scaleNotes';
 
 // String indices: 0 = high E, 1 = B, 2 = G, 3 = D, 4 = A, 5 = low E
 describe('absoluteOpenPitches', () => {
@@ -100,7 +100,7 @@ describe('blue note inside every pentatonic box', () => {
               fret <= Math.min(end, FRETBOARD_CONSTANTS.MAX_FRET) && !found;
               fret++
             ) {
-              found = isPentatonicNote(stringIndex, fret, root, blue);
+              found = isScaleNote(stringIndex, fret, root, blue);
             }
           }
           expect(found, `root ${root} ${quality} ${entry.shape}@${entry.basePosition}`).toBe(true);

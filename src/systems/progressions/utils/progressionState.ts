@@ -1,3 +1,4 @@
+import type { KeyMode } from '@/shared/utils/keys';
 /**
  * What the progressions page shows, how it changes, and how it reads and
  * writes its link: `key=Bb&q=minor&chords=7&prog=2-5-1&set=dgbe&at=5`. Settings that
@@ -7,7 +8,7 @@
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { parseEnum, parseInteger, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
 import { FAMILIES, FAMILY_ORDER } from '../system';
-import type { Degree, Family, Mode } from '../types';
+import type { Degree, Family } from '../types';
 import { chordInKey, KEY_NAMES } from './harmony';
 import { nearestVoicing } from '@/shared/utils/voicings';
 
@@ -22,7 +23,7 @@ const DEFAULT_DEGREES: readonly Degree[] = [2, 5, 1];
 export interface ProgressionState {
   /** Pitch class of the key note (0 = C) */
   key: number;
-  mode: Mode;
+  mode: KeyMode;
   family: Family;
   /** Scale degrees in order; repeats allowed, 0 to MAX_CHORDS while editing */
   degrees: Degree[];
@@ -36,7 +37,7 @@ export interface ProgressionState {
 
 export type ProgressionAction =
   | { type: 'SET_KEY'; payload: number }
-  | { type: 'SET_MODE'; payload: Mode }
+  | { type: 'SET_MODE'; payload: KeyMode }
   | { type: 'SET_FAMILY'; payload: Family }
   | { type: 'SET_STRING_SET'; payload: string }
   | { type: 'SETS_UP' }
@@ -71,7 +72,7 @@ function snapStart(state: ProgressionState, nearFret = state.startFret): Progres
 export function initialProgression(
   key = 0,
   family: Family = 'triads',
-  mode: Mode = 'major'
+  mode: KeyMode = 'major'
 ): ProgressionState {
   return snapStart(
     {

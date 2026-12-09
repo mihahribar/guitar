@@ -17,12 +17,6 @@ export const FRETBOARD_CONSTANTS = {
  * Music theory intervals and scales
  */
 export const MUSIC_THEORY_CONSTANTS = {
-  /** Major pentatonic scale intervals (semitones from root) */
-  MAJOR_PENTATONIC_INTERVALS: [0, 2, 4, 7, 9] as const,
-
-  /** Minor pentatonic scale intervals (semitones from root) */
-  MINOR_PENTATONIC_INTERVALS: [0, 3, 5, 7, 10] as const,
-
   /** Major triad intervals (Root, Major Third, Perfect Fifth) */
   MAJOR_TRIAD_INTERVALS: [0, 4, 7] as const,
 

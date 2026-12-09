@@ -34,22 +34,6 @@ export const CHROMATIC_TO_NOTE_NAME: readonly string[] = [
   'B',
 ] as const;
 
-/** Note names as chord charts spell chord roots and bass notes: flats for Eb, Ab and Bb */
-export const CHORD_NOTE_NAMES: readonly string[] = [
-  'C',
-  'C#',
-  'D',
-  'Eb',
-  'E',
-  'F',
-  'F#',
-  'G',
-  'Ab',
-  'A',
-  'Bb',
-  'B',
-];
-
 /** All twelve roots as select options, valued by pitch class */
 export const ROOT_OPTIONS = CHROMATIC_TO_NOTE_NAME.map((name, value) => ({ value, label: name }));
 
@@ -126,94 +110,6 @@ export function shouldShowNoteName(stringIndex: number, fretNumber: number): boo
   return MUSIC_THEORY_CONSTANTS.NATURAL_NOTE_POSITIONS.includes(
     chromaticValue as (typeof MUSIC_THEORY_CONSTANTS.NATURAL_NOTE_POSITIONS)[number]
   );
-}
-
-/**
- * Calculate if a note at a specific position is part of a pentatonic scale
- * @param stringIndex - Guitar string index
- * @param fretNumber - Fret number
- * @param rootNote - Root note chromatic value (0-11)
- * @param intervals - Pentatonic intervals array
- * @returns True if the note is part of the pentatonic scale
- */
-export function isPentatonicNote(
-  stringIndex: number,
-  fretNumber: number,
-  rootNote: number,
-  intervals: readonly number[]
-): boolean {
-  const noteAtFret = getNoteAtFret(stringIndex, fretNumber);
-  const pentatonicNotes = intervals.map(
-    (interval) => (rootNote + interval) % FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE
-  );
-  return pentatonicNotes.includes(noteAtFret);
-}
-
-/**
- * Get all pentatonic note positions across the fretboard
- * @param rootNote - Root note chromatic value (0-11)
- * @param intervals - Pentatonic intervals array
- * @returns Array of positions containing pentatonic notes
- */
-export function getPentatonicPositions(
-  rootNote: number,
-  intervals: readonly number[]
-): Array<{ stringIndex: number; fretNumber: number }> {
-  const positions: Array<{ stringIndex: number; fretNumber: number }> = [];
-
-  for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
-    for (let fretNumber = 0; fretNumber <= FRETBOARD_CONSTANTS.MAX_FRET; fretNumber++) {
-      if (isPentatonicNote(stringIndex, fretNumber, rootNote, intervals)) {
-        positions.push({ stringIndex, fretNumber });
-      }
-    }
-  }
-
-  return positions;
-}
-
-/**
- * Calculate if a note at a specific position is part of a scale
- * @param stringIndex - Guitar string index
- * @param fretNumber - Fret number
- * @param rootNote - Root note chromatic value (0-11)
- * @param intervals - Scale intervals array (e.g., [0, 2, 4, 5, 7, 9, 11] for major)
- * @returns True if the note is part of the scale
- */
-export function isScaleNote(
-  stringIndex: number,
-  fretNumber: number,
-  rootNote: number,
-  intervals: readonly number[]
-): boolean {
-  const noteAtFret = getNoteAtFret(stringIndex, fretNumber);
-  const scaleNotes = intervals.map(
-    (interval) => (rootNote + interval) % FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE
-  );
-  return scaleNotes.includes(noteAtFret);
-}
-
-/**
- * Get all scale note positions across the fretboard
- * @param rootNote - Root note chromatic value (0-11)
- * @param intervals - Scale intervals array
- * @returns Array of positions containing scale notes
- */
-export function getScalePositions(
-  rootNote: number,
-  intervals: readonly number[]
-): Array<{ stringIndex: number; fretNumber: number }> {
-  const positions: Array<{ stringIndex: number; fretNumber: number }> = [];
-
-  for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
-    for (let fretNumber = 0; fretNumber <= FRETBOARD_CONSTANTS.MAX_FRET; fretNumber++) {
-      if (isScaleNote(stringIndex, fretNumber, rootNote, intervals)) {
-        positions.push({ stringIndex, fretNumber });
-      }
-    }
-  }
-
-  return positions;
 }
 
 /**

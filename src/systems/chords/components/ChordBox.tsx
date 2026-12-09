@@ -16,7 +16,7 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { UI_CONSTANTS } from '../constants/fretboard';
+import { UI_CONSTANTS } from '@/shared/constants/fretboard';
 import type { ChordShape, StringLabel } from '../types/chordBox';
 import { BOX_FRETS, MAX_WINDOW_START, setString, tapCell, tapNut } from '../utils/chordBox';
 

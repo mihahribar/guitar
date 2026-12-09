@@ -5,7 +5,7 @@
  * other readings as small buttons, or what the notes are when they name no chord.
  */
 
-import { CHORD_NOTE_NAMES } from '@/shared/utils/musicTheory';
+import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import type { Reading, Recognition } from '../utils/recognise';
 
 interface ChordResultProps {

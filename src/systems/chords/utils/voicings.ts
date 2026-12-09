@@ -18,7 +18,7 @@ import {
   calculateChromaticDistance as interval,
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
-import type { ChordShape, FretState } from '@/shared/types/chordBox';
+import type { ChordShape, FretState } from '../types/chordBox';
 import type { ChordSpec } from './recognise';
 
 const STRING_COUNT = 6;
