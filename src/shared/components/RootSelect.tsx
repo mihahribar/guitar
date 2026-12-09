@@ -1,18 +1,18 @@
+import { ROOT_COLOR } from './voicing/styles';
+
 /**
- * The coloured root dropdown at the top of the fretboard pages: a native
- * select with its own chevron, filled with the page's root colour.
+ * The red root dropdown at the top of the fretboard pages: a native select
+ * with its own chevron.
  */
 export default function RootSelect({
   value,
   options,
-  color,
   onChange,
   ariaLabel,
 }: {
   /** Pitch class of the selected root (0 = C … 11 = B) */
   value: number;
   options: readonly { value: number; label: string }[];
-  color: string;
   onChange: (pitchClass: number) => void;
   ariaLabel: string;
 }) {
@@ -22,7 +22,7 @@ export default function RootSelect({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-        style={{ backgroundColor: color }}
+        style={{ backgroundColor: ROOT_COLOR }}
         aria-label={ariaLabel}
       >
         {options.map((option) => (

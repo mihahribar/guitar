@@ -1,5 +1,5 @@
 import Kbd from '@/shared/components/Kbd';
-import { navButtonClass } from '@/shared/components/voicing/styles';
+import { navButtonClass, progressionActiveClass } from '@/shared/components/voicing/styles';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import type { KeyChord } from '../utils/harmony';
 
@@ -45,17 +45,17 @@ export default function ProgressionStrip({
               <li key={index}>
                 <button
                   onClick={() => actions.goToChord(index)}
-                  className={`flex flex-col items-center min-w-14 px-3 py-1.5 rounded-md transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 ${
+                  className={`flex flex-col items-center min-w-14 px-3 py-1.5 rounded-md transition-colors cursor-pointer focus:outline-none focus:ring-2 ${
                     active
-                      ? 'bg-blue-600 text-white shadow-md'
-                      : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
+                      ? progressionActiveClass
+                      : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 focus:ring-gray-400'
                   }`}
                   aria-current={active ? 'step' : undefined}
                   aria-label={`Chord ${index + 1}: ${chord.name}, ${chord.numeral}`}
                 >
                   <span className="font-medium">{chord.name}</span>
                   <span
-                    className={`text-xs ${active ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}`}
+                    className={`text-xs ${active ? 'text-pink-100' : 'text-gray-500 dark:text-gray-400'}`}
                   >
                     {chord.numeral}
                   </span>

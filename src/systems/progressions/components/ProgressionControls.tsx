@@ -1,8 +1,4 @@
-import {
-  segmentActiveClass,
-  segmentButtonClass,
-  segmentIdleClass,
-} from '@/shared/components/voicing/styles';
+import { segmentClass } from '@/shared/components/voicing/styles';
 import RootSelect from '@/shared/components/RootSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Mode } from '../types';
@@ -26,9 +22,6 @@ const MODES: readonly { mode: Mode; label: string }[] = [
   { mode: 'minor', label: 'Minor' },
 ];
 
-const segment = (active: boolean) =>
-  `${segmentButtonClass} ${active ? segmentActiveClass : segmentIdleClass}`;
-
 /** Key and its quality, triads or 7ths, string set, presets and the progression builder */
 export default function ProgressionControls({
   state,
@@ -48,7 +41,6 @@ export default function ProgressionControls({
           <RootSelect
             value={key}
             options={KEY_OPTIONS[mode]}
-            color={FAMILIES[family].inversions[0].color}
             onChange={actions.setKey}
             ariaLabel={`Select the ${mode} key`}
           />
@@ -61,7 +53,10 @@ export default function ProgressionControls({
               <button
                 key={option.mode}
                 onClick={() => actions.setMode(option.mode)}
-                className={segment(option.mode === mode)}
+                className={segmentClass(
+                  option.mode === mode,
+                  option.mode === 'minor' ? 'minor' : 'quality'
+                )}
                 aria-pressed={option.mode === mode}
               >
                 {option.label}
@@ -77,7 +72,7 @@ export default function ProgressionControls({
               <button
                 key={option}
                 onClick={() => actions.setFamily(option)}
-                className={segment(option === family)}
+                className={segmentClass(option === family, 'chords')}
                 aria-pressed={option === family}
               >
                 {FAMILIES[option].label}
@@ -93,7 +88,7 @@ export default function ProgressionControls({
               <button
                 key={set.id}
                 onClick={() => actions.setStringSet(set.id)}
-                className={segment(set.id === stringSet)}
+                className={segmentClass(set.id === stringSet, 'strings')}
                 aria-pressed={set.id === stringSet}
                 aria-label={set.ariaLabel}
                 title={`${set.ariaLabel} (↑↓)`}
@@ -114,7 +109,7 @@ export default function ProgressionControls({
               <button
                 key={preset.label}
                 onClick={() => actions.setProgression(preset.degrees)}
-                className={segment(active)}
+                className={segmentClass(active, 'progression')}
                 aria-pressed={active}
               >
                 {preset.label}

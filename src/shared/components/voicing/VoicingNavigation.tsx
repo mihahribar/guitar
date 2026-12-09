@@ -2,7 +2,7 @@ import Kbd from '../Kbd';
 import RootSelect from '../RootSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
-import { navButtonClass, segmentActiveClass, segmentButtonClass, segmentIdleClass } from './styles';
+import { navButtonClass, segmentClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -58,7 +58,6 @@ export default function VoicingNavigation<
             <RootSelect
               value={root}
               options={ROOT_OPTIONS}
-              color={INVERSIONS[0].color}
               onChange={onRootChange}
               ariaLabel={`Select ${nouns.chord} root`}
             />
@@ -75,7 +74,7 @@ export default function VoicingNavigation<
                 <button
                   key={q}
                   onClick={() => onQualityChange(q)}
-                  className={`${segmentButtonClass} ${q === quality ? segmentActiveClass : segmentIdleClass}`}
+                  className={segmentClass(q === quality, 'quality')}
                   aria-pressed={q === quality}
                   aria-label={qualities[q].name}
                   title={qualities[q].name}
@@ -101,7 +100,7 @@ export default function VoicingNavigation<
                     onClick={(event) =>
                       event.shiftKey ? onSoloStringSet(set.id) : onToggleStringSet(set.id)
                     }
-                    className={`${segmentButtonClass} ${isActive ? segmentActiveClass : segmentIdleClass}`}
+                    className={segmentClass(isActive, 'strings')}
                     aria-pressed={isActive}
                     aria-label={set.ariaLabel}
                     title={`${set.title} (⇧ for this set only)`}
