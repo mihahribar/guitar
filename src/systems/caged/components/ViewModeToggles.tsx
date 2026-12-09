@@ -148,7 +148,7 @@ function ViewModeToggles({
             {selectedCount > 1
               ? 'Overlapping notes show blended colors'
               : 'Tap positions above to stack them'}{' '}
-            • Space for every position • S for pentatonic • M for scale • N for notes
+            • Press 0 or Space for every position • S for pentatonic • M for scale • N for notes
           </p>
         </div>
 
