@@ -70,11 +70,11 @@ function ThreeNpsToggles({
                   style={{ backgroundColor: MODES[soloDegree].color }}
                   aria-hidden="true"
                 />
-                {modeRootName(soloDegree)} {MODES[soloDegree].name} — {stringsLabel}
+                {modeRootName(soloDegree)} {MODES[soloDegree].name}, {stringsLabel}
               </span>
             ) : (
               <span className="text-indigo-600 dark:text-indigo-400">
-                {allSelected ? 'All modes' : `${degrees.length} modes`} of {rootName} major —{' '}
+                {allSelected ? 'All modes' : `${degrees.length} modes`} of {rootName} major,{' '}
                 {stringsLabel}
               </span>
             )}
@@ -93,7 +93,7 @@ function ThreeNpsToggles({
           <p className="text-xs">
             {wholeNeck
               ? `Every ${shapeNoun} of the selected modes, all the way up the neck`
-              : `One ${shapeNoun} per selected mode — ←→ walks them along the neck together`}
+              : `One ${shapeNoun} per selected mode. ←→ walks them along the neck together`}
           </p>
           <p className="text-xs">
             {soloDegree !== undefined
