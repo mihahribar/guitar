@@ -36,3 +36,15 @@ export function tapCell(shape: ChordShape, string: number, fret: number): ChordS
 export function tapNut(shape: ChordShape, string: number): ChordShape {
   return setString(shape, string, shape[string] === 0 ? null : 0);
 }
+
+/** Strings in the box, index 0 = high E */
+export const STRING_COUNT = 6;
+
+/**
+ * Screen column of a string, counted from the left. The low E (index 5) is drawn
+ * first, or last when the box is mirrored for a left-handed player. The mapping is
+ * its own inverse, so it also turns a column back into a string.
+ */
+export function columnOf(string: number, leftHanded: boolean): number {
+  return leftHanded ? string : STRING_COUNT - 1 - string;
+}

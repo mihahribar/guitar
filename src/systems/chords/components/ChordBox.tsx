@@ -5,6 +5,8 @@
  * bottom with the low E on the left, frets run down from the nut, and markers
  * above the nut show open (o) and muted (x) strings. The box shows a 5-fret
  * window, and every fret row is numbered on the left, inlay frets in bold.
+ * For a left-handed player the box is mirrored: low E and the fret numbers
+ * move to the right, and the arrow keys still move focus the way they point.
  * The nut is drawn thick only when the window starts at the first fret. The
  * caller owns the window and slides it freely; a dot outside it shows as an
  * arrow and its fret number at the top or bottom edge of its string.
@@ -18,8 +20,17 @@ import { accidentals } from '@/shared/utils/accidentals';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { UI_CONSTANTS } from '@/shared/constants/fretboard';
+import { useHandedness } from '@/shared/hooks/handedness';
 import type { ChordShape, StringLabel } from '../types/chordBox';
-import { BOX_FRETS, MAX_WINDOW_START, setString, tapCell, tapNut } from '../utils/chordBox';
+import {
+  BOX_FRETS,
+  columnOf,
+  MAX_WINDOW_START,
+  setString,
+  STRING_COUNT,
+  tapCell,
+  tapNut,
+} from '../utils/chordBox';
 
 interface ChordBoxProps {
   /** One fret state per string, index 0 = high E */
@@ -39,24 +50,24 @@ interface ChordBoxProps {
   label: string;
 }
 
-const STRING_COUNT = 6;
 const STRING_NAMES = ['High E', 'B', 'G', 'D', 'A', 'Low E'];
 
 // Geometry in SVG user units
-const LEFT = 40;
+/** Margin on the fret-number side of the grid */
+const NUMBER_MARGIN = 40;
+/** Margin on the other side */
+const PLAIN_MARGIN = 20;
 const STRING_GAP = 36;
+const GRID_WIDTH = (STRING_COUNT - 1) * STRING_GAP;
 const TOP = 36;
 const FRET_GAP = 44;
 const GRID_BOTTOM = TOP + BOX_FRETS * FRET_GAP;
-const WIDTH = LEFT + (STRING_COUNT - 1) * STRING_GAP + 20;
+const WIDTH = NUMBER_MARGIN + GRID_WIDTH + PLAIN_MARGIN;
 /** Lane under the grid for dots below the window */
 const BELOW_Y = GRID_BOTTOM + 14;
 const HEIGHT = GRID_BOTTOM + 66;
 const DOT_RADIUS = 13;
 
-/** Column from the left; the low E (index 5) is drawn first */
-const columnOf = (string: number) => STRING_COUNT - 1 - string;
-const stringX = (string: number) => LEFT + columnOf(string) * STRING_GAP;
 /** Vertical centre of window row 1-5; row 0 is above the nut */
 const rowY = (row: number) => (row === 0 ? TOP / 2 : TOP + (row - 0.5) * FRET_GAP);
 
@@ -83,6 +94,11 @@ function ChordBox({
   label,
 }: ChordBoxProps) {
   const editable = onShapeChange !== undefined;
+  // Mirrored for a left-handed player: fret numbers on the right, low E last
+  const { leftHanded } = useHandedness();
+  const gridLeft = leftHanded ? PLAIN_MARGIN : NUMBER_MARGIN;
+  const gridRight = gridLeft + GRID_WIDTH;
+  const stringX = (string: number) => gridLeft + columnOf(string, leftHanded) * STRING_GAP;
   const [focus, setFocus] = useState<Focus>({ string: STRING_COUNT - 1, row: 1 });
   const gridRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef(new Map<string, HTMLDivElement>());
@@ -112,11 +128,14 @@ function ChordBox({
     const { string, row } = focus;
     switch (event.key) {
       case 'ArrowLeft':
-        setFocus({ string: Math.min(STRING_COUNT - 1, string + 1), row });
+      case 'ArrowRight': {
+        // Step a column on screen, so the arrow points where focus goes either way round
+        const step = event.key === 'ArrowLeft' ? -1 : 1;
+        const column = columnOf(string, leftHanded) + step;
+        if (column < 0 || column >= STRING_COUNT) break;
+        setFocus({ string: columnOf(column, leftHanded), row });
         break;
-      case 'ArrowRight':
-        setFocus({ string: Math.max(0, string - 1), row });
-        break;
+      }
       case 'ArrowUp':
         if (row === 1 && slideWindow(-1)) break;
         setFocus({ string, row: Math.max(0, row - 1) });
@@ -163,8 +182,8 @@ function ChordBox({
       {rows.map((row) => (
         <line
           key={`fret-${row}`}
-          x1={LEFT}
-          x2={stringX(0)}
+          x1={gridLeft}
+          x2={gridRight}
           y1={TOP + row * FRET_GAP}
           y2={TOP + row * FRET_GAP}
           className="stroke-gray-400 dark:stroke-gray-500"
@@ -179,9 +198,9 @@ function ChordBox({
         return (
           <text
             key={`number-${row}`}
-            x={LEFT - 12}
+            x={leftHanded ? gridRight + 12 : gridLeft - 12}
             y={rowY(row)}
-            textAnchor="end"
+            textAnchor={leftHanded ? 'start' : 'end'}
             dominantBaseline="central"
             className={
               inlay

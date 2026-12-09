@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { isNotAShortcut } from '../utils/shortcuts';
+import { neckArrows } from '../utils/handedness';
+import { useHandedness } from './handedness';
 
 interface SelectionKeyboard {
   /** Number of patterns; the digits 1 to this select them */
@@ -34,7 +36,8 @@ export function patternFromKey(
  * Keyboard shortcuts shared by the pattern pages (3NPS, Arpeggios, Triads, 7ths)
  *
  * @keyboardShortcuts
- * - Arrow Left/Right: walk the whole selection down/up the neck
+ * - Arrow Left/Right: walk the whole selection down/up the neck, swapped when
+ *   left-handed so the arrow matches the mirrored screen
  * - Arrow Up/Down: the page's own step, when it has one
  * - 1-N: add or remove a pattern; Shift+1-N shows that pattern on its own
  * - 0: select every pattern, or collapse back to the leading one
@@ -43,9 +46,10 @@ export function patternFromKey(
  */
 export function useSelectionKeyboard(keys: SelectionKeyboard) {
   // The listener reads the latest props, so it is added once
-  const latest = useRef(keys);
+  const { leftHanded } = useHandedness();
+  const latest = useRef({ ...keys, leftHanded });
   useEffect(() => {
-    latest.current = keys;
+    latest.current = { ...keys, leftHanded };
   });
 
   useEffect(() => {
@@ -62,8 +66,8 @@ export function useSelectionKeyboard(keys: SelectionKeyboard) {
       }
 
       const actions: Record<string, (() => void) | undefined> = {
-        ArrowLeft: k.onPrevious,
-        ArrowRight: k.onNext,
+        [neckArrows(k.leftHanded).down]: k.onPrevious,
+        [neckArrows(k.leftHanded).up]: k.onNext,
         ArrowUp: k.onUp,
         ArrowDown: k.onDown,
         ' ': k.onToggleWholeNeck,

@@ -7,6 +7,7 @@ import { useNavigation } from './app/navigation/navigationContext';
 import type { AppPage } from './app/navigation/pages';
 import { NavigationProvider } from './app/navigation/NavigationProvider';
 import { ThemeProvider } from './app/theme/ThemeProvider';
+import { HandednessProvider } from './app/handedness/HandednessProvider';
 
 // Lazy load every page but CAGED for a smaller initial bundle
 const PAGES: Record<AppPage, { Component: ComponentType; name: string; loading: string }> = {
@@ -86,9 +87,11 @@ function AppContent() {
 function App() {
   return (
     <ThemeProvider>
-      <NavigationProvider>
-        <AppContent />
-      </NavigationProvider>
+      <HandednessProvider>
+        <NavigationProvider>
+          <AppContent />
+        </NavigationProvider>
+      </HandednessProvider>
     </ThemeProvider>
   );
 }

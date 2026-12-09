@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { fittingWindowStart, MAX_WINDOW_START, setString, tapCell, tapNut } from './chordBox';
+import {
+  columnOf,
+  fittingWindowStart,
+  MAX_WINDOW_START,
+  setString,
+  tapCell,
+  tapNut,
+} from './chordBox';
 import type { ChordShape } from '../types/chordBox';
 
 // Index 0 = high E. C major, x32010 written low to high
@@ -7,6 +14,26 @@ const C: ChordShape = [0, 1, 0, 2, 3, null];
 const ALL_MUTED: ChordShape = [null, null, null, null, null, null];
 
 describe('chordBox', () => {
+  describe('columnOf', () => {
+    it('draws the low E on the left for a right-handed player', () => {
+      expect(columnOf(5, false)).toBe(0);
+      expect(columnOf(0, false)).toBe(5);
+    });
+
+    it('draws the low E on the right for a left-handed player', () => {
+      expect(columnOf(5, true)).toBe(5);
+      expect(columnOf(0, true)).toBe(0);
+    });
+
+    it('turns a column back into its string', () => {
+      for (const leftHanded of [false, true]) {
+        for (let string = 0; string < 6; string++) {
+          expect(columnOf(columnOf(string, leftHanded), leftHanded)).toBe(string);
+        }
+      }
+    });
+  });
+
   describe('fittingWindowStart', () => {
     it('opens at the nut when every dot is within fret 5', () => {
       expect(fittingWindowStart(C)).toBe(1);

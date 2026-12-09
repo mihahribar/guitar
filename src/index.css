@@ -28,13 +28,13 @@ body {
   position: relative;
 }
 
-.fretboard-grid th:first-child,
-.fretboard-grid td:first-child {
+/* The string-label column sits left of the neck, or right of it when left-handed */
+.fretboard-grid .fret-label {
   width: 2rem;
 }
 
-.fretboard-grid th:not(:first-child),
-.fretboard-grid td:not(:first-child) {
+.fretboard-grid th:not(.fret-label),
+.fretboard-grid td:not(.fret-label) {
   width: calc((100% - 2rem) / 21);
 }
 

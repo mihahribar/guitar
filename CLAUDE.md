@@ -45,6 +45,20 @@ its settings in the query string, so a teacher can send a link to an exact setup
 - **The params are a public format**: renaming a param, a pattern id or a string set label
   breaks links already sent to students. Keep the old name working when one has to change.
 
+## Left-handed mode
+
+A toggle beside the theme toggle mirrors the neck for a left-handed player: nut and open
+strings on the right, frets 21 to 1, high E still on top.
+
+- **Per player, not per link**: `useHandedness` (`src/shared/hooks/handedness.ts`) reads a
+  provider that keeps it in localStorage. It stays out of the URL, so a teacher's link never
+  flips a student's neck.
+- **Two drawings mirror**: `FretboardDisplay` (every neck page) and the Chords page's
+  `ChordBox`. Pattern builders and string or fret numbers are unchanged.
+- **Arrows follow the screen**: on a mirrored neck ← moves up the neck. Hooks map keys through
+  `neckArrows` (`src/shared/utils/handedness.ts`), and the buttons beside the chips swap
+  actions. Chip order does not change.
+
 ## Constraints
 
 - **Music theory accuracy**: calculations must be mathematically correct; verify against a real guitar.

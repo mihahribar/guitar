@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { isNotAShortcut } from '@/shared/utils/shortcuts';
+import { neckArrows } from '@/shared/utils/handedness';
+import { useHandedness } from '@/shared/hooks/handedness';
 
 interface UseKeyboardNavigationProps {
   cagedSequenceLength: number;
@@ -52,7 +54,8 @@ function positionFromKey(event: KeyboardEvent): number | undefined {
  *   - onToggleShowScale: Callback to toggle the scale overlay
  *
  * @keyboardShortcuts
- * - Arrow Left/Right: walk every selected position down/up the neck
+ * - Arrow Left/Right: walk every selected position down/up the neck, swapped
+ *   when left-handed so the arrow matches the mirrored screen
  * - 1-9: add or remove a CAGED position; Shift+1-9 shows that position on its own
  * - 0 or Space: select every position, or collapse back to the previous selection
  * - S: Toggle pentatonic scale overlay
@@ -91,7 +94,10 @@ export function useKeyboardNavigation({
   onToggleShowAllNotes,
   onToggleShowScale,
 }: UseKeyboardNavigationProps) {
+  const { leftHanded } = useHandedness();
   useEffect(() => {
+    // ← and → follow the screen, so they swap on a left-handed (mirrored) neck
+    const arrows = neckArrows(leftHanded);
     const handleKeyPress = (event: KeyboardEvent) => {
       // Leaves form fields, the root menu included, and Ctrl, Cmd and Alt
       // combinations such as Alt+← (browser back) alone
@@ -110,15 +116,14 @@ export function useKeyboardNavigation({
         return;
       }
 
+      if (event.key === arrows.down || event.key === arrows.up) {
+        event.preventDefault();
+        if (event.key === arrows.up) onNextPosition();
+        else onPreviousPosition();
+        return;
+      }
+
       switch (event.key) {
-        case 'ArrowLeft':
-          event.preventDefault();
-          onPreviousPosition();
-          break;
-        case 'ArrowRight':
-          event.preventDefault();
-          onNextPosition();
-          break;
         // 0 selects all, as on the other pattern pages; Space still does too
         case '0':
         case ' ':
@@ -146,6 +151,7 @@ export function useKeyboardNavigation({
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [
+    leftHanded,
     cagedSequenceLength,
     onPreviousPosition,
     onNextPosition,

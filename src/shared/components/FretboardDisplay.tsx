@@ -1,10 +1,9 @@
 import { memo, useEffect, useRef } from 'react';
 import type { StringIndex, FretNumber } from '../types/core';
 import { STRING_NAMES } from '../utils/musicTheory';
-import { FRETBOARD_CONSTANTS, UI_CONSTANTS } from '../constants/fretboard';
-
-/** Pixel width of the string-label column (Tailwind w-8 / 2rem). */
-const LABEL_COLUMN_WIDTH = 32;
+import { UI_CONSTANTS } from '../constants/fretboard';
+import { useHandedness } from '../hooks/handedness';
+import { fretCenterX, fretOrder } from '../utils/handedness';
 
 /**
  * Props interface for shared FretboardDisplay component
@@ -67,6 +66,14 @@ interface FretboardDisplayProps {
   onFretSelect?: (stringIndex: StringIndex, fretNumber: FretNumber) => void;
 }
 
+/**
+ * The wire between fret 1 and the string labels on a left-handed neck. Drawn as an
+ * inset shadow: a collapsed border beside the table's last column widens it by 1px
+ * and puts a scrollbar under the neck.
+ */
+const NUT_SIDE_WIRE =
+  'shadow-[inset_-1px_0_0_var(--color-gray-300)] dark:shadow-[inset_-1px_0_0_var(--color-gray-600)]';
+
 /** Blue body for an accent note, shared by the fret dots and the open-string labels */
 const ACCENT_CLASSES =
   'border-2 border-blue-600 dark:border-blue-400 bg-blue-600/30 dark:bg-blue-400/30 text-blue-900 dark:text-blue-100';
@@ -125,6 +132,9 @@ function FretboardDisplay({
   };
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // Left-handed, the frets run 21 to 1 and the string labels sit right of the neck
+  const { leftHanded } = useHandedness();
+  const frets = fretOrder(leftHanded);
 
   // Smooth-scroll the active fret into the horizontal center of the viewport when
   // `scrollToFret` changes. No-op if the table already fits inside the container, so
@@ -138,14 +148,11 @@ function FretboardDisplay({
     const overflow = scrollWidth - clientWidth;
     if (overflow <= 0) return; // already fully visible
 
-    const fretAreaWidth = scrollWidth - LABEL_COLUMN_WIDTH;
-    const fretWidth = fretAreaWidth / FRETBOARD_CONSTANTS.MAX_FRET;
-    // Center of fret N (1-based) sits at LABEL_COLUMN_WIDTH + (N - 0.5) * fretWidth.
-    const fretCenterX = LABEL_COLUMN_WIDTH + (scrollToFret - 0.5) * fretWidth;
-    const target = Math.max(0, Math.min(overflow, fretCenterX - clientWidth / 2));
+    const centerX = fretCenterX(scrollToFret, scrollWidth, leftHanded);
+    const target = Math.max(0, Math.min(overflow, centerX - clientWidth / 2));
 
     container.scrollTo({ left: target, behavior: 'smooth' });
-  }, [scrollToFret]);
+  }, [scrollToFret, leftHanded]);
 
   // Build stacked rings via box-shadow (each ring +2px wider than previous).
   // Order: innermost = key note, then pentatonic, then scale.
@@ -347,45 +354,49 @@ function FretboardDisplay({
         <table className="fretboard-grid w-full border-collapse" role="grid" aria-label={ariaLabel}>
           <thead>
             <tr>
-              <th className="w-8"></th>
-              {Array.from({ length: FRETBOARD_CONSTANTS.MAX_FRET }, (_, i) => (
-                <th key={i} className="text-center pb-2 relative">
-                  {(UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(i + 1) && (
-                    <div className="text-xs text-gray-400 dark:text-gray-500 font-mono">
-                      {i + 1}
-                    </div>
+              {!leftHanded && <th className="fret-label w-8"></th>}
+              {frets.map((fret) => (
+                <th key={fret} className="text-center pb-2 relative">
+                  {(UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fret) && (
+                    <div className="text-xs text-gray-400 dark:text-gray-500 font-mono">{fret}</div>
                   )}
                 </th>
               ))}
+              {leftHanded && <th className="fret-label w-8"></th>}
             </tr>
           </thead>
           <tbody>
             {STRING_NAMES.map((stringName, stringIndex) => {
               const si = stringIndex as StringIndex;
+              const label = (
+                <th
+                  className={`fret-label w-8 ${leftHanded ? 'pl-2' : 'pr-2'} text-center text-sm font-mono text-gray-600 dark:text-gray-300 font-medium`}
+                  scope="row"
+                  aria-label={`${stringName} string`}
+                >
+                  <div className="relative">
+                    {renderStringLabel(si, stringName)}
+                    {renderSelectButton(si, 0, stringName)}
+                  </div>
+                </th>
+              );
               return (
                 <tr key={stringIndex} className="string-row">
-                  <th
-                    className="w-8 pr-2 text-center text-sm font-mono text-gray-600 dark:text-gray-300 font-medium"
-                    scope="row"
-                    aria-label={`${stringName} string`}
-                  >
-                    <div className="relative">
-                      {renderStringLabel(si, stringName)}
-                      {renderSelectButton(si, 0, stringName)}
-                    </div>
-                  </th>
+                  {!leftHanded && label}
 
-                  {Array.from({ length: FRETBOARD_CONSTANTS.MAX_FRET }, (_, fretIndex) => (
+                  {frets.map((fret) => (
                     <td
-                      key={fretIndex}
-                      className="fret-cell relative h-8 border-l border-gray-300 dark:border-gray-600 first:border-l-0"
+                      key={fret}
+                      className={`fret-cell relative h-8 border-l first:border-l-0 border-gray-300 dark:border-gray-600 ${leftHanded && fret === 1 ? NUT_SIDE_WIRE : ''}`}
                       role="gridcell"
-                      aria-label={`${stringName} string, fret ${fretIndex + 1}`}
+                      aria-label={`${stringName} string, fret ${fret}`}
                     >
-                      {renderCellInner(si, (fretIndex + 1) as FretNumber, stringName)}
-                      {renderSelectButton(si, (fretIndex + 1) as FretNumber, stringName)}
+                      {renderCellInner(si, fret, stringName)}
+                      {renderSelectButton(si, fret, stringName)}
                     </td>
                   ))}
+
+                  {leftHanded && label}
                 </tr>
               );
             })}
