@@ -54,6 +54,23 @@ interface Run {
   frame: number;
 }
 
+/**
+ * The audio-clock time the speakers are playing now. `currentTime` is the
+ * time the browser is computing, which runs ahead of the speakers by the
+ * output latency: a few ms on built-in speakers, 100 ms or more over
+ * Bluetooth. Drawing a beat at `currentTime` shows it before it sounds.
+ */
+function heardTime(context: AudioContext): number {
+  const stamp = context.getOutputTimestamp?.();
+  // Both are 0 until the first block reaches the speakers
+  if (stamp?.contextTime && stamp.performanceTime) {
+    // The stamp is from the last block played, so add the time since it
+    const heard = stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000;
+    return Math.min(heard, context.currentTime);
+  }
+  return context.currentTime - (context.baseLatency ?? 0) - (context.outputLatency ?? 0);
+}
+
 function playClick(run: Run, time: number, sound: ClickSound) {
   const oscillator = run.context.createOscillator();
   const gain = run.context.createGain();
@@ -137,8 +154,9 @@ export function useClickScheduler(
     };
 
     const draw = () => {
+      const now = heardTime(context);
       let heard: number | undefined;
-      while (run.queue.length > 0 && run.queue[0].time <= context.currentTime) {
+      while (run.queue.length > 0 && run.queue[0].time <= now) {
         heard = run.queue.shift()!.beat;
         onBeatRef.current?.(heard);
       }
