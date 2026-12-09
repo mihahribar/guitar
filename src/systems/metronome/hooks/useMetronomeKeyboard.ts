@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNotAShortcut } from '@/shared/utils/shortcuts';
 
 interface UseMetronomeKeyboardProps {
   onTogglePlay: () => void;
@@ -25,14 +26,7 @@ export function useMetronomeKeyboard({
 }: UseMetronomeKeyboardProps) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isNotAShortcut(event)) return;
       // A held key repeats; tapping and start/stop want one press each
       if (event.repeat && (event.key === ' ' || event.key.toLowerCase() === 't')) return;
 
