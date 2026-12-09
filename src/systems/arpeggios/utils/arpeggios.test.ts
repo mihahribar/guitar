@@ -16,7 +16,6 @@ import {
   buildPositionMap,
   buildSequence,
   createShapeStyle,
-  rotateShape,
   shapeWindow,
   sortShapes,
   visiblePositions,
@@ -118,12 +117,6 @@ describe('buildSequence', () => {
 });
 
 describe('shape helpers', () => {
-  it('rotates along C A G E D and wraps', () => {
-    expect(rotateShape('E', 1)).toBe('D');
-    expect(rotateShape('D', 1)).toBe('C');
-    expect(rotateShape('C', -1)).toBe('D');
-  });
-
   it('sorts shapes in C A G E D order without duplicates', () => {
     expect(sortShapes(['D', 'C', 'E', 'C'])).toEqual(['C', 'E', 'D']);
     expect(sortShapes([...FULL_CAGED_SEQUENCE].reverse())).toEqual([...FULL_CAGED_SEQUENCE]);

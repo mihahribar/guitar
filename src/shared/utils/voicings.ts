@@ -106,11 +106,6 @@ export function visibleVoicings<V extends Voicing>(
     .sort((a, b) => a.position - b.position);
 }
 
-/** Move an inversion `steps` along, wrapping the last back to root position */
-export function rotateInversion<I extends number>(inversion: I, steps: number, count: number): I {
-  return ((((inversion + steps) % count) + count) % count) as I;
-}
-
 /** Selected inversions as a sorted, duplicate-free list */
 export function sortInversions<I extends number>(inversions: readonly I[]): I[] {
   return [...new Set(inversions)].sort((a, b) => a - b);

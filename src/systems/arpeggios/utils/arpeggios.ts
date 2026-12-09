@@ -10,8 +10,6 @@ import { chordToneLabel } from '@/shared/utils/voicings';
 import { ARPEGGIO_TYPES, type ArpeggioType } from '../constants/types';
 import type { ArpeggioNote, ArpeggioPosition } from '../types';
 
-const SHAPE_COUNT = FULL_CAGED_SEQUENCE.length;
-
 /** Index of a shape in C A G E D order */
 const shapeIndex = (shape: ChordType) => FULL_CAGED_SEQUENCE.indexOf(shape);
 
@@ -57,12 +55,6 @@ export function buildSequence(root: number, quality: ArpeggioType): ArpeggioPosi
   return buildCagedPositions(root).map(({ shape, basePosition }) =>
     buildArpeggio(root, quality, shape, basePosition)
   );
-}
-
-/** Move a shape `steps` along C A G E D, wrapping D back to C */
-export function rotateShape(shape: ChordType, steps: number): ChordType {
-  const index = (((shapeIndex(shape) + steps) % SHAPE_COUNT) + SHAPE_COUNT) % SHAPE_COUNT;
-  return FULL_CAGED_SEQUENCE[index];
 }
 
 /** Selected shapes as a duplicate-free list in C A G E D order */

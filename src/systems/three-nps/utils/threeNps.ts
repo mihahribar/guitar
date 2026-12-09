@@ -14,7 +14,6 @@ const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);
 /** Every mode degree, in scale order */
 export const ALL_DEGREES: readonly ModeDegree[] = [0, 1, 2, 3, 4, 5, 6];
-const DEGREE_COUNT = ALL_DEGREES.length;
 
 /** Semitones from degree `degree` of the major scale to the next scale note */
 function stepAfter(degree: number): number {
@@ -110,16 +109,6 @@ export function findNearest(
     }
   }
   return best;
-}
-
-/** Move a mode degree `steps` scale degrees along, wrapping Locrian back to Ionian */
-export function rotateDegree(degree: ModeDegree, steps: number): ModeDegree {
-  return ((((degree + steps) % DEGREE_COUNT) + DEGREE_COUNT) % DEGREE_COUNT) as ModeDegree;
-}
-
-/** Selected degrees as a sorted, duplicate-free list */
-export function sortDegrees(degrees: readonly ModeDegree[]): ModeDegree[] {
-  return [...new Set(degrees)].sort((a, b) => a - b);
 }
 
 /** One pattern per selected mode — the occurrence nearest `anchorFret` — ordered up the neck */
