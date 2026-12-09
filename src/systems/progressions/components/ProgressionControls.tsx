@@ -1,5 +1,5 @@
 import { segmentClass } from '@/shared/components/voicing/styles';
-import RootSelect from '@/shared/components/RootSelect';
+import PillSelect from '@/shared/components/PillSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Mode } from '../types';
 import type { ProgressionActions } from '../hooks/useProgressionState';
@@ -38,7 +38,7 @@ export default function ProgressionControls({
       <div className="flex flex-wrap items-start justify-center gap-6">
         <div className="flex flex-col items-center gap-2">
           <span className={labelClass}>Key</span>
-          <RootSelect
+          <PillSelect
             value={key}
             options={KEY_OPTIONS[mode]}
             onChange={actions.setKey}

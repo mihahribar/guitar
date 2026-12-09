@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
-import RootSelect from '@/shared/components/RootSelect';
+import PillSelect from '@/shared/components/PillSelect';
 import { navButtonClass, segmentClass } from '@/shared/components/voicing/styles';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import type { ChordType } from '@/shared/types/core';
@@ -60,7 +60,7 @@ function ArpeggiosNavigation({
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
             <span className={labelClass}>Root</span>
-            <RootSelect
+            <PillSelect
               value={root}
               options={ROOT_OPTIONS}
               onChange={onRootChange}

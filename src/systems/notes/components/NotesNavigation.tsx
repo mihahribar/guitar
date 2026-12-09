@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
-import { ROOT_COLOR, ROOTS } from '../constants';
+import PillSelect from '@/shared/components/PillSelect';
+import { ROOTS } from '../constants';
 import { rootName } from '../utils/notes';
 
 interface NotesNavigationProps {
@@ -12,6 +13,8 @@ interface NotesNavigationProps {
 
 const navButtonClass =
   'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
+
+const NOTE_OPTIONS = ROOTS.map((root) => ({ value: root.pc, label: rootName(root) }));
 
 function ArrowIcon({ path }: { path: string }) {
   return (
@@ -43,24 +46,12 @@ function NotesNavigation({
                 <ArrowIcon path="M15 19l-7-7 7-7" />
               </button>
 
-              <div className="relative">
-                <select
-                  value={rootPc}
-                  onChange={(e) => onRootChange(Number(e.target.value))}
-                  className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-                  style={{ backgroundColor: ROOT_COLOR }}
-                  aria-label="Select note"
-                >
-                  {ROOTS.map((option) => (
-                    <option key={option.pc} value={option.pc} className="bg-gray-800 text-white">
-                      {rootName(option)}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-white">
-                  <ArrowIcon path="M19 9l-7 7-7-7" />
-                </div>
-              </div>
+              <PillSelect
+                value={rootPc}
+                options={NOTE_OPTIONS}
+                onChange={onRootChange}
+                ariaLabel="Select note"
+              />
 
               <button
                 onClick={onNextRoot}
