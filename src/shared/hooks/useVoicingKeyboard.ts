@@ -15,6 +15,21 @@ interface UseVoicingKeyboardProps<I extends number> {
 }
 
 /**
+ * True when a key press belongs to a form field or carries Ctrl, Cmd or Alt, so
+ * a page's shortcuts leave it alone. Shift is allowed: pages use it.
+ */
+export function isNotAShortcut(event: KeyboardEvent): boolean {
+  return (
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement ||
+    event.target instanceof HTMLSelectElement ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey
+  );
+}
+
+/**
  * The inversion a number key selects, if any. Reads the physical key first, so
  * the shortcut survives Shift turning "1" into "!".
  */
@@ -51,14 +66,7 @@ export function useVoicingKeyboard<I extends number>({
 }: UseVoicingKeyboardProps<I>) {
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isNotAShortcut(event)) return;
 
       const inversion = inversionFromKey<I>(event, inversionCount);
       if (inversion !== undefined) {

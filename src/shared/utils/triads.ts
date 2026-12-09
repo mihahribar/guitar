@@ -1,8 +1,8 @@
-import type { StringIndex } from '@/shared/types/core';
-import type { VoicingLayout } from '@/shared/types/voicing';
-import { buildVoicingSequence } from '@/shared/utils/voicings';
-import { STRINGS_PER_TRIAD, TRIAD_QUALITIES } from '../constants';
-import type { Inversion, Triad, TriadQuality } from '../types';
+import type { StringIndex } from '../types/core';
+import type { VoicingLayout } from '../types/voicing';
+import { buildVoicingSequence } from './voicings';
+import { STRINGS_PER_TRIAD, TRIAD_QUALITIES } from '../constants/triads';
+import type { Inversion, Triad, TriadQuality } from '../types/triads';
 
 /** Every inversion, in order */
 export const ALL_INVERSIONS: readonly Inversion[] = [0, 1, 2];

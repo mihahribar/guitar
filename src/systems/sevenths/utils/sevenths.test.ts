@@ -11,10 +11,11 @@ import {
   SEVENTH_QUALITIES,
   STRING_SETS,
   STRING_SET_ORDER,
-} from '../constants';
+} from '@/shared/constants/sevenths';
 import { SEVENTHS } from '../system';
-import type { SeventhsState, Inversion, SeventhChord, SeventhQuality, StringSetId } from '../types';
-import { ALL_INVERSIONS, buildSequence, mutedStrings } from './sevenths';
+import type { Inversion, SeventhChord, SeventhQuality, StringSetId } from '@/shared/types/sevenths';
+import type { SeventhsState } from '../types';
+import { ALL_INVERSIONS, buildSequence, mutedStrings } from '@/shared/utils/sevenths';
 
 const createInitialSeventhsState = (root = 0) => SEVENTHS.url.initial(root);
 const seventhsReducer = (

@@ -1,5 +1,10 @@
-import type { InversionInfo } from '@/shared/types/voicing';
-import type { SeventhQuality, SeventhQualityInfo, SeventhStringSet, StringSetId } from '../types';
+import type { InversionInfo } from '../types/voicing';
+import type {
+  SeventhQuality,
+  SeventhQualityInfo,
+  SeventhStringSet,
+  StringSetId,
+} from '../types/sevenths';
 
 export const SEVENTH_QUALITIES: Record<SeventhQuality, SeventhQualityInfo> = {
   maj7: {
@@ -81,5 +86,3 @@ export const STRING_SETS: Record<StringSetId, SeventhStringSet> = {
 
 /** String sets from the lowest upward; ↑ moves one step along this list */
 export const STRING_SET_ORDER: readonly StringSetId[] = ['e-dgb', 'adgb', 'dgbe'];
-
-export * from './help';

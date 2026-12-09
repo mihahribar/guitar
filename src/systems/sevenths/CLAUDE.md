@@ -9,4 +9,6 @@
 - **Shared with Triads**: the builder (`src/shared/utils/voicings.ts`), the selection reducer (`src/shared/utils/voicingSelection.ts`) and the whole page (`src/shared/components/voicing/`, `src/shared/hooks/useVoicing*.ts`). This system only supplies its data and `system.ts`, so a UI change must be checked on both pages
 - **String index 0 is the high E** (matches `STANDARD_TUNING`/`STRING_NAMES`)
 
-When changing `utils/sevenths.ts` or the shared voicing code, update the tests of both systems and check every root, quality and string set against a real guitar.
+- **Data lives in shared**: qualities, inversion colours, string sets and `buildSequence` are in `src/shared/{types,constants,utils}/sevenths.ts`, because the Progressions page uses them too
+
+When changing `src/shared/utils/sevenths.ts` or the shared voicing code, update the tests of both systems and check every root, quality and string set against a real guitar.

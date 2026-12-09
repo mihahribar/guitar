@@ -5,12 +5,12 @@ import {
   INVERSIONS,
   QUALITY_ORDER,
   SEVENTH_QUALITIES,
-  SEVENTHS_HELP,
   STRING_SETS,
   STRING_SET_ORDER,
-} from './constants';
-import type { Inversion, SeventhQuality, StringSetId } from './types';
-import { ALL_INVERSIONS, buildSequence, mutedStrings } from './utils/sevenths';
+} from '@/shared/constants/sevenths';
+import { SEVENTHS_HELP } from './constants/help';
+import type { Inversion, SeventhQuality, StringSetId } from '@/shared/types/sevenths';
+import { ALL_INVERSIONS, buildSequence, mutedStrings } from '@/shared/utils/sevenths';
 
 /** The muted strings of a set by name, e.g. ["A"] */
 const mutedNames = (id: StringSetId) => mutedStrings(STRING_SETS[id]).map((s) => STRING_NAMES[s]);

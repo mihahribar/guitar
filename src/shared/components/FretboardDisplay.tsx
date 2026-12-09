@@ -49,6 +49,11 @@ interface FretboardDisplayProps {
    */
   getDotLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
   /**
+   * Optional words appended to a main dot's screen reader label, e.g. "next
+   * chord", for pages where dots play different roles.
+   */
+  getDotDescription?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  /**
    * Fret number (1-based, may be fractional for "between two frets") to smooth-scroll
    * into the horizontal center of the viewport whenever this value changes.
    * No-op when undefined or when the table already fits the container.
@@ -117,6 +122,7 @@ function FretboardDisplay({
   ariaLabel,
   keyNoteIndicator = 'R',
   getDotLabel,
+  getDotDescription,
   scrollToFret,
   getAccentLabel,
   onFretSelect,
@@ -124,6 +130,12 @@ function FretboardDisplay({
   const defaultAriaLabel =
     ariaLabel ||
     `Guitar fretboard showing ${selectedRoot} ${currentPattern || 'pattern'}${showAllPatterns ? ' in all positions' : ''}`;
+
+  /** The dot's description as a suffix for its aria-label, or nothing */
+  const describe = (si: StringIndex, fi: FretNumber) => {
+    const description = getDotDescription?.(si, fi);
+    return description ? `, ${description}` : '';
+  };
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -199,7 +211,7 @@ function FretboardDisplay({
         <span
           className={`${badgeBase} text-white`}
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${openLabel}${dotLabel ? ` ${dotLabel}` : ''}${isKey ? ' (root note)' : ''}`}
+          aria-label={`${openLabel}${dotLabel ? ` ${dotLabel}` : ''}${isKey ? ' (root note)' : ''}${describe(si, 0)}`}
         >
           {dotLabel ?? stringName}
         </span>
@@ -264,7 +276,7 @@ function FretboardDisplay({
         <div
           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
-          aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
+          aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}${describe(si, fi)}`}
         >
           {dotLabel ?? (isKey ? keyNoteIndicator : '')}
         </div>

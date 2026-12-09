@@ -1,6 +1,8 @@
 import Kbd from '../Kbd';
+import RootSelect from '../RootSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
+import { navButtonClass, segmentClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -19,18 +21,8 @@ interface VoicingNavigationProps<Q extends string, I extends number, S extends s
   onToggleAllInversions: () => void;
 }
 
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
-
 const inversionButtonClass =
   'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
-
-const segmentButtonClass =
-  'px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700';
-
-const segmentActiveClass = 'bg-blue-600 text-white shadow-sm focus:ring-blue-500';
-const segmentIdleClass =
-  'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400';
 
 export default function VoicingNavigation<
   Q extends string,
@@ -63,36 +55,12 @@ export default function VoicingNavigation<
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-            <div className="relative">
-              <select
-                value={root}
-                onChange={(e) => onRootChange(Number(e.target.value))}
-                className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-                style={{ backgroundColor: INVERSIONS[0].color }}
-                aria-label={`Select ${nouns.chord} root`}
-              >
-                {ROOT_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-gray-800 text-white">
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <svg
-                  className="w-4 h-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
-            </div>
+            <RootSelect
+              value={root}
+              options={ROOT_OPTIONS}
+              onChange={onRootChange}
+              ariaLabel={`Select ${nouns.chord} root`}
+            />
           </div>
 
           <div className="flex flex-col items-center gap-2">
@@ -106,7 +74,7 @@ export default function VoicingNavigation<
                 <button
                   key={q}
                   onClick={() => onQualityChange(q)}
-                  className={`${segmentButtonClass} ${q === quality ? segmentActiveClass : segmentIdleClass}`}
+                  className={segmentClass(q === quality, 'quality')}
                   aria-pressed={q === quality}
                   aria-label={qualities[q].name}
                   title={qualities[q].name}
@@ -132,7 +100,7 @@ export default function VoicingNavigation<
                     onClick={(event) =>
                       event.shiftKey ? onSoloStringSet(set.id) : onToggleStringSet(set.id)
                     }
-                    className={`${segmentButtonClass} ${isActive ? segmentActiveClass : segmentIdleClass}`}
+                    className={segmentClass(isActive, 'strings')}
                     aria-pressed={isActive}
                     aria-label={set.ariaLabel}
                     title={`${set.title} (⇧ for this set only)`}
