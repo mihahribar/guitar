@@ -137,7 +137,7 @@ function ArpeggiosNavigation({
                     }
                     className={`${shapeButtonClass} ${
                       isActive
-                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
+                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white'
                         : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
                     } ${isLastSelected(shape) ? 'cursor-default' : ''}`}
                     style={{ backgroundColor: CAGED_SHAPE_DATA[shape].color }}
@@ -154,7 +154,7 @@ function ArpeggiosNavigation({
                 onClick={onToggleAllShapes}
                 className={`${shapeButtonClass} ${
                   allSelected
-                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
+                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white'
                     : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
                 }`}
                 aria-pressed={allSelected}

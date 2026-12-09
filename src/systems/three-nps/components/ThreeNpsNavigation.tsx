@@ -52,7 +52,7 @@ function ThreeNpsNavigation({
               <select
                 value={root}
                 onChange={(e) => onRootChange(Number(e.target.value))}
-                className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:ring-opacity-50 focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
+                className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
                 style={{ backgroundColor: MODES[0].color }}
                 aria-label="Select major scale root"
               >
@@ -64,7 +64,7 @@ function ThreeNpsNavigation({
               </select>
               <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                 <svg
-                  className="w-4 h-4 text-white text-opacity-80"
+                  className="w-4 h-4 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -148,7 +148,7 @@ function ThreeNpsNavigation({
                     }
                     className={`${modeButtonClass} ${
                       isActive
-                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
+                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white'
                         : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
                     } ${isLastSelected(modeDegree) ? 'cursor-default' : ''}`}
                     style={{ backgroundColor: mode.color }}
@@ -168,7 +168,7 @@ function ThreeNpsNavigation({
                 onClick={onToggleAllModes}
                 className={`${modeButtonClass} ${
                   allSelected
-                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white ring-opacity-30'
+                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white'
                     : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
                 }`}
                 aria-pressed={allSelected}
