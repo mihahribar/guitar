@@ -2,7 +2,7 @@
  * Button classes and colours shared by the voicing pages (Triads, 7ths) and
  * Progressions. One colour per kind of control, the same on every page:
  * red for the root, orange for the quality (purple for minor, as on CAGED),
- * blue for string sets, emerald for triads or 7ths, pink for the progression.
+ * blue for string sets, emerald for triads or 7ths, cyan for the progression.
  */
 
 export const navButtonClass =
@@ -23,7 +23,7 @@ const SEGMENT_ACTIVE = {
   minor: 'bg-purple-500 text-white shadow-sm focus:ring-purple-400',
   strings: 'bg-blue-600 text-white shadow-sm focus:ring-blue-500',
   chords: 'bg-emerald-600 text-white shadow-sm focus:ring-emerald-500',
-  progression: 'bg-pink-600 text-white shadow-sm focus:ring-pink-500',
+  progression: 'bg-cyan-700 text-white shadow-sm focus:ring-cyan-600',
 } as const;
 
 export type SegmentAccent = keyof typeof SEGMENT_ACTIVE;
@@ -33,5 +33,5 @@ export function segmentClass(active: boolean, accent: SegmentAccent): string {
   return `${segmentButtonClass} ${active ? SEGMENT_ACTIVE[accent] : segmentIdleClass}`;
 }
 
-/** The current chord in the progression strip, in the progression's pink */
+/** The current chord in the progression strip, in the progression's cyan */
 export const progressionActiveClass = SEGMENT_ACTIVE.progression;
