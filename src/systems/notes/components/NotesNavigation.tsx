@@ -47,7 +47,7 @@ function NotesNavigation({
                 <select
                   value={rootPc}
                   onChange={(e) => onRootChange(Number(e.target.value))}
-                  className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:ring-opacity-50 focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
+                  className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
                   style={{ backgroundColor: ROOT_COLOR }}
                   aria-label="Select note"
                 >
@@ -57,7 +57,7 @@ function NotesNavigation({
                     </option>
                   ))}
                 </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-white text-opacity-80">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-white">
                   <ArrowIcon path="M19 9l-7 7-7-7" />
                 </div>
               </div>

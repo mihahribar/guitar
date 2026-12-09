@@ -38,6 +38,8 @@ export function useRhythmKeyboard({
         return;
       }
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // A held key repeats; start/stop and randomize want one press each
+      if (event.repeat && (event.key === ' ' || event.key.toLowerCase() === 'r')) return;
 
       const step = event.shiftKey ? BPM_SHIFT_STEP : BPM_STEP;
 
