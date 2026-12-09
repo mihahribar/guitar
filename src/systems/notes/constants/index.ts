@@ -30,7 +30,4 @@ export const ROOTS: readonly Root[] = [
   { pc: 11, letter: 'B', accidental: 0 },
 ];
 
-/** Colour of the selected note's dots and the note picker */
-export const ROOT_COLOR = '#FF6B6B';
-
 export * from './help';

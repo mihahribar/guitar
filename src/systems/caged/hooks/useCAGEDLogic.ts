@@ -13,6 +13,8 @@ import {
   getScalePositions,
 } from '@/shared/utils/musicTheory';
 import { getPentatonicIntervals } from '@/shared/utils/chordUtils';
+import { shapeFret } from '@/shared/utils/cagedPositions';
+import { createSplitColorStyle } from '@/shared/utils/splitColor';
 
 /**
  * Custom hook for managing CAGED chord system logic and calculations
@@ -89,18 +91,8 @@ export function useCAGEDLogic(
    * @returns Fret number to play, or -1 if string not played
    */
   const getShapeFret = useMemo(
-    () => (shapeKey: string, stringIndex: number, basePosition: number) => {
-      const shape = shapeData[shapeKey];
-      const patternFret = shape.pattern[stringIndex]; // Relative fret from shape pattern
-
-      // Handle special cases in CAGED patterns:
-      if (patternFret === -1) return -1; // String not played in this shape
-      if (patternFret === 0 && basePosition === 0) return 0; // Open string (absolute position 0)
-      if (patternFret === 0 && basePosition > 0) return basePosition; // Barre at base position
-
-      // Standard case: add pattern offset to base position
-      return patternFret + basePosition;
-    },
+    () => (shapeKey: string, stringIndex: number, basePosition: number) =>
+      shapeFret(shapeData[shapeKey].pattern[stringIndex], basePosition),
     [shapeData]
   );
 
@@ -126,34 +118,8 @@ export function useCAGEDLogic(
    * @returns CSS style object with appropriate background
    */
   const createGradientStyle = useMemo(
-    () => (shapes: string[]) => {
-      // Single shape: solid color background
-      if (shapes.length === 1) {
-        return { backgroundColor: shapeData[shapes[0]].color };
-      }
-      // Two shapes: split 50/50 with hard edge
-      else if (shapes.length === 2) {
-        const color1 = shapeData[shapes[0]].color;
-        const color2 = shapeData[shapes[1]].color;
-        return {
-          background: `linear-gradient(90deg, ${color1} 50%, ${color2} 50%)`,
-        };
-      }
-      // Multiple shapes: equal segments across width
-      else if (shapes.length > 2) {
-        const colors = shapes.map((shape) => shapeData[shape].color);
-        // Create equal-width segments with hard transitions between colors
-        const gradientStops = colors
-          .map(
-            (color, i) =>
-              `${color} ${(i * 100) / colors.length}%, ${color} ${((i + 1) * 100) / colors.length}%`
-          )
-          .join(', ');
-        return {
-          background: `linear-gradient(90deg, ${gradientStops})`,
-        };
-      }
-    },
+    () => (shapes: string[]) =>
+      createSplitColorStyle(shapes.map((shape) => shapeData[shape].color)),
     [shapeData]
   );
 

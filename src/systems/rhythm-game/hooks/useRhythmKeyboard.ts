@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNotAShortcut } from '@/shared/utils/shortcuts';
 
 interface UseRhythmKeyboardProps {
   /** Shortcuts are ignored while false (e.g. a modal is open) */
@@ -30,14 +31,7 @@ export function useRhythmKeyboard({
     if (!enabled) return;
 
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isNotAShortcut(event)) return;
       // A held key repeats; start/stop and randomize want one press each
       if (event.repeat && (event.key === ' ' || event.key.toLowerCase() === 'r')) return;
 

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNotAShortcut } from '@/shared/utils/shortcuts';
 import type { ModeDegree } from '../types';
 
 interface UseThreeNpsKeyboardProps {
@@ -52,14 +53,7 @@ export function useThreeNpsKeyboard({
 }: UseThreeNpsKeyboardProps) {
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isNotAShortcut(event)) return;
 
       const mode = modeFromKey(event);
       if (mode !== undefined) {

@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
+import PillSelect from '@/shared/components/PillSelect';
+import { navButtonClass } from '@/shared/components/voicing/styles';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import type { ChordQuality, CAGEDPosition } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
@@ -18,9 +20,6 @@ interface ConsolidatedNavigationProps {
   onTogglePosition: (position: number) => void;
   onSoloPosition: (position: number) => void;
 }
-
-const navButtonClass =
-  'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
 function CAGEDNavigation({
   root,
@@ -44,39 +43,13 @@ function CAGEDNavigation({
             {/* Root Chord Selector, coloured after the walk's first shape (the open form for C, A, G, E and D) */}
             <div className="flex flex-col items-center gap-2">
               <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-              <div className="relative">
-                <select
-                  value={root}
-                  onChange={(e) => onRootChange(Number(e.target.value))}
-                  className="appearance-none rounded-lg px-4 py-2 pr-8 text-white font-medium focus:ring-2 focus:ring-white focus:outline-none cursor-pointer border-none shadow-md transition-all duration-200"
-                  style={{
-                    backgroundColor:
-                      CAGED_SHAPES_BY_QUALITY[chordQuality][cagedSequence[0].shape].color,
-                  }}
-                  aria-label="Select root chord"
-                >
-                  {ROOT_OPTIONS.map(({ value, label }) => (
-                    <option key={value} value={value} className="bg-gray-800 text-white">
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                  <svg
-                    className="w-4 h-4 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </div>
-              </div>
+              <PillSelect
+                value={root}
+                options={ROOT_OPTIONS}
+                onChange={onRootChange}
+                color={CAGED_SHAPES_BY_QUALITY[chordQuality][cagedSequence[0].shape].color}
+                ariaLabel="Select root chord"
+              />
             </div>
 
             {/* Chord Quality Toggle */}

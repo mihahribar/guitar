@@ -53,12 +53,16 @@ export function buildCagedPositions(root: number): CAGEDPosition[] {
  * the barre falls on basePosition).
  */
 export function expandShapeFrets(pattern: readonly number[], basePosition: number): number[] {
-  return pattern
-    .map((fret) => {
-      if (fret === -1) return -1;
-      if (fret === 0 && basePosition === 0) return 0;
-      if (fret === 0 && basePosition > 0) return basePosition;
-      return fret + basePosition;
-    })
-    .filter((f) => f >= 0);
+  return pattern.map((fret) => shapeFret(fret, basePosition)).filter((f) => f >= 0);
+}
+
+/**
+ * The absolute fret of one string of a shape at `basePosition`, or -1 when the
+ * string is muted. A 0 in the pattern is the open string at the nut and the
+ * barre anywhere else.
+ */
+export function shapeFret(patternFret: number, basePosition: number): number {
+  if (patternFret === -1) return -1;
+  if (patternFret === 0) return basePosition;
+  return patternFret + basePosition;
 }

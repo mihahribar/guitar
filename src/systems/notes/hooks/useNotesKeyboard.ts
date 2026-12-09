@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNotAShortcut } from '@/shared/utils/shortcuts';
 
 interface UseNotesKeyboardProps {
   onNextRoot: () => void;
@@ -20,14 +21,7 @@ export function useNotesKeyboard({
 }: UseNotesKeyboardProps) {
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isNotAShortcut(event)) return;
 
       switch (event.key) {
         case 'ArrowLeft':

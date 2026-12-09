@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { isNotAShortcut } from '@/shared/hooks/useVoicingKeyboard';
+import { isNotAShortcut } from '@/shared/utils/shortcuts';
 
 interface UseKeyboardNavigationProps {
   cagedSequenceLength: number;

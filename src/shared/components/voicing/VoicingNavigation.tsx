@@ -1,5 +1,5 @@
 import Kbd from '../Kbd';
-import RootSelect from '../RootSelect';
+import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
 import { navButtonClass, segmentClass } from './styles';
@@ -55,7 +55,7 @@ export default function VoicingNavigation<
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-            <RootSelect
+            <PillSelect
               value={root}
               options={ROOT_OPTIONS}
               onChange={onRootChange}
