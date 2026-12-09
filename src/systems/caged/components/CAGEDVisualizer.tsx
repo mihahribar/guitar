@@ -244,9 +244,6 @@ export default function CAGEDVisualizer() {
       />
 
       <FretboardDisplay
-        selectedRoot={rootName}
-        currentPattern={selectionLabel}
-        showAllPatterns={showAllShapes}
         showOverlay={showPentatonic}
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}

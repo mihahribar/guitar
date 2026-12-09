@@ -48,17 +48,12 @@ export default function ProgressionsPage() {
       )}
 
       <FretboardDisplay
-        selectedRoot={KEY_NAMES[state.mode][state.key]}
-        currentPattern={showing}
-        showAllPatterns={false}
-        showOverlay={false}
         showNoteNames={false}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
         getDotLabel={getDotLabel}
         getDotDescription={getDotDescription}
         isKeyNote={never}
-        shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         ariaLabel={`Guitar fretboard in ${keyName} showing ${showing}`}

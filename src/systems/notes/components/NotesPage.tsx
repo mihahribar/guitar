@@ -10,7 +10,6 @@ import { useNotesState } from '../hooks/useNotesState';
 import { rootForPitch, rootName } from '../utils/notes';
 import NotesNavigation from './NotesNavigation';
 
-const never = () => false;
 const rootStyle = { backgroundColor: ROOT_COLOR };
 
 /**
@@ -52,14 +51,10 @@ export default function NotesPage() {
       />
 
       <FretboardDisplay
-        selectedRoot={name}
-        showAllPatterns
-        showOverlay={false}
         showNoteNames={showAllNotes}
         shouldShowDot={isSelectedNote}
         getDotStyle={getDotStyle}
         isKeyNote={isSelectedNote}
-        shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         getDotLabel={getDotLabel}

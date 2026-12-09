@@ -12,8 +12,6 @@ import { MODES, THREE_NPS_HELP } from '../constants';
 import ThreeNpsNavigation from './ThreeNpsNavigation';
 import ThreeNpsToggles from './ThreeNpsToggles';
 
-const never = () => false;
-
 /**
  * 3NPS (three notes per string) major scale visualizer
  *
@@ -71,15 +69,10 @@ export default function ThreeNpsPage() {
       />
 
       <FretboardDisplay
-        selectedRoot={rootName}
-        currentPattern={selectionLabel}
-        showAllPatterns={wholeNeck}
-        showOverlay={false}
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
         isKeyNote={isKeyNote}
-        shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         ariaLabel={`Guitar fretboard showing ${rootName} major 3 notes per string ${selectionLabel}${
