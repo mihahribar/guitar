@@ -1,12 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  clampWindowStart,
-  fittingWindowStart,
-  MAX_WINDOW_START,
-  setString,
-  tapCell,
-  tapNut,
-} from './chordBox';
+import { fittingWindowStart, MAX_WINDOW_START, setString, tapCell, tapNut } from './chordBox';
 import type { ChordShape } from '../types/chordBox';
 
 // Index 0 = high E. C major, x32010 written low to high
@@ -30,14 +23,6 @@ describe('chordBox', () => {
 
     it('never starts past the last full window', () => {
       expect(fittingWindowStart([21, 20, null, null, null, null])).toBe(MAX_WINDOW_START);
-    });
-  });
-
-  describe('clampWindowStart', () => {
-    it('keeps the window on the neck', () => {
-      expect(clampWindowStart(0)).toBe(1);
-      expect(clampWindowStart(8)).toBe(8);
-      expect(clampWindowStart(20)).toBe(MAX_WINDOW_START);
     });
   });
 

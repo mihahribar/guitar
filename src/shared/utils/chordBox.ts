@@ -22,11 +22,6 @@ export function fittingWindowStart(shape: ChordShape): number {
   return Math.min(Math.min(...frets), MAX_WINDOW_START);
 }
 
-/** A window start kept on the neck, from fret 1 to `MAX_WINDOW_START` */
-export function clampWindowStart(start: number): number {
-  return Math.min(MAX_WINDOW_START, Math.max(1, start));
-}
-
 /** The shape with one string set to `fret` */
 export function setString(shape: ChordShape, string: number, fret: FretState): ChordShape {
   return shape.map((current, index) => (index === string ? fret : current));

@@ -228,15 +228,3 @@ export function calculateChromaticDistance(fromNote: number, toNote: number): nu
     FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE
   );
 }
-
-/**
- * Transpose a chord or scale pattern to a new root
- * @param pattern - Array of chromatic intervals
- * @param fromRoot - Original root note (0-11)
- * @param toRoot - Target root note (0-11)
- * @returns Transposed pattern
- */
-export function transposePattern(pattern: number[], fromRoot: number, toRoot: number): number[] {
-  const distance = calculateChromaticDistance(fromRoot, toRoot);
-  return pattern.map((note) => (note + distance) % FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE);
-}

@@ -7,7 +7,6 @@ import {
   isScaleNote,
   getScalePositions,
   calculateChromaticDistance,
-  transposePattern,
   CHROMATIC_TO_NOTE_NAME,
   CHORD_NOTE_NAMES,
   STANDARD_TUNING,
@@ -122,32 +121,6 @@ describe('musicTheory utilities', () => {
     it('should return 0 for same note', () => {
       expect(calculateChromaticDistance(0, 0)).toBe(0);
       expect(calculateChromaticDistance(7, 7)).toBe(0);
-    });
-  });
-
-  describe('transposePattern', () => {
-    it('should transpose pattern correctly', () => {
-      const pattern = [0, 4, 7]; // C major chord (C, E, G)
-      const fromRoot = 0; // C
-      const toRoot = 2; // D
-
-      const transposed = transposePattern(pattern, fromRoot, toRoot);
-      expect(transposed).toEqual([2, 6, 9]); // D major chord (D, F#, A)
-    });
-
-    it('should handle wraparound correctly', () => {
-      const pattern = [10, 2, 5]; // Pattern with notes near octave boundary
-      const fromRoot = 0;
-      const toRoot = 3;
-
-      const transposed = transposePattern(pattern, fromRoot, toRoot);
-      expect(transposed).toEqual([1, 5, 8]); // All notes wrapped correctly
-    });
-
-    it('should return same pattern when transposing to same root', () => {
-      const pattern = [0, 4, 7];
-      const transposed = transposePattern(pattern, 0, 0);
-      expect(transposed).toEqual(pattern);
     });
   });
 
