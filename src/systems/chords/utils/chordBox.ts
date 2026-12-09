@@ -2,7 +2,7 @@
  * Pure logic behind the chord box: its 5-fret window and the edits a tap makes
  */
 
-import { FRETBOARD_CONSTANTS } from '../constants/fretboard';
+import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import type { ChordShape, FretState } from '../types/chordBox';
 
 /** Frets the box shows at once */

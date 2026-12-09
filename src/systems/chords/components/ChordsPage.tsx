@@ -8,11 +8,11 @@
  */
 
 import type { ReactNode } from 'react';
-import ChordBox from '@/shared/components/ChordBox';
+import ChordBox from './ChordBox';
 import Kbd from '@/shared/components/Kbd';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
-import { MAX_WINDOW_START } from '@/shared/utils/chordBox';
+import { MAX_WINDOW_START } from '../utils/chordBox';
 import { CHORDS_HELP } from '../constants';
 import { useChords } from '../hooks/useChords';
 import ChordPicker from './ChordPicker';

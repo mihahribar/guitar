@@ -3,7 +3,7 @@ import { chordName, recognise } from './recognise';
 import type { Reading } from './recognise';
 import { findVoicings, nearestVoicing, shapePosition } from './voicings';
 import { CHORD_TYPES } from '../constants/chordTypes';
-import { CHORD_NOTE_NAMES } from '@/shared/utils/musicTheory';
+import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import { encodeFrets, parseFrets } from './urlState';
 
 function primaryReading(written: string): Reading {

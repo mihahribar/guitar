@@ -5,7 +5,6 @@ import {
   shouldShowNoteName,
   calculateChromaticDistance,
   CHROMATIC_TO_NOTE_NAME,
-  CHORD_NOTE_NAMES,
   STANDARD_TUNING,
 } from './musicTheory';
 
@@ -98,25 +97,6 @@ describe('musicTheory utilities', () => {
     it('should return 0 for same note', () => {
       expect(calculateChromaticDistance(0, 0)).toBe(0);
       expect(calculateChromaticDistance(7, 7)).toBe(0);
-    });
-  });
-
-  describe('CHORD_NOTE_NAMES', () => {
-    it('spells black-key roots the way chord charts do', () => {
-      expect(CHORD_NOTE_NAMES).toEqual([
-        'C',
-        'C#',
-        'D',
-        'Eb',
-        'E',
-        'F',
-        'F#',
-        'G',
-        'Ab',
-        'A',
-        'Bb',
-        'B',
-      ]);
     });
   });
 

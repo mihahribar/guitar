@@ -8,13 +8,13 @@
  * never made, because the root must be one of the sounding notes.
  */
 
+import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import {
-  CHORD_NOTE_NAMES,
   absoluteOpenPitches,
   calculateChromaticDistance as interval,
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
-import type { ChordShape, StringLabel } from '@/shared/types/chordBox';
+import type { ChordShape, StringLabel } from '../types/chordBox';
 import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
 import type { ChordType } from '../constants/chordTypes';
 

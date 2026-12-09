@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { recognise } from './recognise';
 import type { Recognition } from './recognise';
-import type { ChordShape } from '@/shared/types/chordBox';
+import type { ChordShape } from '../types/chordBox';
 
 /** Shape written low E to high E, one character per string, as chord charts write it */
 function shape(written: string): ChordShape {

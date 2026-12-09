@@ -34,22 +34,6 @@ export const CHROMATIC_TO_NOTE_NAME: readonly string[] = [
   'B',
 ] as const;
 
-/** Note names as chord charts spell chord roots and bass notes: flats for Eb, Ab and Bb */
-export const CHORD_NOTE_NAMES: readonly string[] = [
-  'C',
-  'C#',
-  'D',
-  'Eb',
-  'E',
-  'F',
-  'F#',
-  'G',
-  'Ab',
-  'A',
-  'Bb',
-  'B',
-];
-
 /** All twelve roots as select options, valued by pitch class */
 export const ROOT_OPTIONS = CHROMATIC_TO_NOTE_NAME.map((name, value) => ({ value, label: name }));
 
