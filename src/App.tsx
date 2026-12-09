@@ -35,72 +35,70 @@ function AppContent() {
         )}
         {currentPage === '3nps' && (
           <ErrorBoundary componentName="ThreeNpsPage">
-            <Suspense fallback={<LoadingFallback message="Loading 3NPS..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading 3NPS..." />}>
               <ThreeNpsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'triads' && (
           <ErrorBoundary componentName="TriadsPage">
-            <Suspense fallback={<LoadingFallback message="Loading triads..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading triads..." />}>
               <TriadsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'sevenths' && (
           <ErrorBoundary componentName="SeventhsPage">
-            <Suspense fallback={<LoadingFallback message="Loading 7ths..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading 7ths..." />}>
               <SeventhsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'arpeggios' && (
           <ErrorBoundary componentName="ArpeggiosPage">
-            <Suspense fallback={<LoadingFallback message="Loading arpeggios..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading arpeggios..." />}>
               <ArpeggiosPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'chords' && (
           <ErrorBoundary componentName="ChordsPage">
-            <Suspense fallback={<LoadingFallback message="Loading chords..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading chords..." />}>
               <ChordsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'fifths' && (
           <ErrorBoundary componentName="FifthsPage">
-            <Suspense
-              fallback={<LoadingFallback message="Loading circle of fifths..." size="large" />}
-            >
+            <Suspense fallback={<LoadingFallback message="Loading circle of fifths..." />}>
               <FifthsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'progressions' && (
           <ErrorBoundary componentName="ProgressionsPage">
-            <Suspense fallback={<LoadingFallback message="Loading progressions..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading progressions..." />}>
               <ProgressionsPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'rhythm' && (
           <ErrorBoundary componentName="RhythmPage">
-            <Suspense fallback={<LoadingFallback message="Loading rhythm game..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading rhythm game..." />}>
               <RhythmPage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'metronome' && (
           <ErrorBoundary componentName="MetronomePage">
-            <Suspense fallback={<LoadingFallback message="Loading metronome..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading metronome..." />}>
               <MetronomePage />
             </Suspense>
           </ErrorBoundary>
         )}
         {currentPage === 'notes' && (
           <ErrorBoundary componentName="NotesPage">
-            <Suspense fallback={<LoadingFallback message="Loading notes..." size="large" />}>
+            <Suspense fallback={<LoadingFallback message="Loading notes..." />}>
               <NotesPage />
             </Suspense>
           </ErrorBoundary>
