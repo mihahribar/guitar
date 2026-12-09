@@ -24,8 +24,6 @@ interface UseRhythmCyclerReturn {
   start: () => void;
   /** Stop cycling */
   stop: () => void;
-  /** Reset to beat 0 */
-  reset: () => void;
 }
 
 /**
@@ -85,14 +83,6 @@ export const useRhythmCycler = ({ bpm, onBeat }: UseRhythmCyclerProps): UseRhyth
   }, [clearTimer]);
 
   /**
-   * Reset to beat 0 without stopping
-   */
-  const reset = useCallback(() => {
-    beatRef.current = 0;
-    setCurrentBeat(0);
-  }, []);
-
-  /**
    * Effect: Manage the interval timer when playing state or BPM changes
    */
   useEffect(() => {
@@ -122,6 +112,5 @@ export const useRhythmCycler = ({ bpm, onBeat }: UseRhythmCyclerProps): UseRhyth
     isPlaying,
     start,
     stop,
-    reset,
   };
 };

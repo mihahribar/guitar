@@ -1,10 +1,6 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
-import {
-  CHROMATIC_TO_NOTE_NAME,
-  getNoteNameAtFret,
-  shouldShowNoteName,
-} from '@/shared/utils/musicTheory';
+import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { ARPEGGIOS_HELP } from '../constants/help';
 import { useArpeggiosKeyboard } from '../hooks/useArpeggiosKeyboard';
 import { useArpeggiosLogic } from '../hooks/useArpeggiosLogic';
@@ -13,10 +9,8 @@ import { arpeggioChordName } from '../constants/types';
 import ArpeggiosNavigation from './ArpeggiosNavigation';
 import ArpeggiosToggles from './ArpeggiosToggles';
 
-const never = () => false;
-
 /**
- * Seventh arpeggios in the five CAGED positions
+ * Triad and seventh arpeggios in the five CAGED positions
  *
  * Each position shows every chord tone inside one CAGED shape's fret window,
  * labelled by chord tone and coloured by shape. Any number of shapes can be
@@ -40,7 +34,6 @@ export default function ArpeggiosPage() {
     onToggleShowAllNotes: actions.toggleShowAllNotes,
   });
 
-  const rootName = CHROMATIC_TO_NOTE_NAME[root];
   const chordName = arpeggioChordName(root, quality);
   const selectionLabel = `${chordName} ${shapes.join(', ')} ${shapes.length === 1 ? 'shape' : 'shapes'}`;
 
@@ -61,15 +54,10 @@ export default function ArpeggiosPage() {
       />
 
       <FretboardDisplay
-        selectedRoot={rootName}
-        currentPattern={selectionLabel}
-        showAllPatterns={wholeNeck}
-        showOverlay={false}
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
         isKeyNote={isKeyNote}
-        shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         getDotLabel={getDotLabel}

@@ -12,8 +12,6 @@ import {
 import VoicingNavigation from './VoicingNavigation';
 import VoicingToggles from './VoicingToggles';
 
-const never = () => false;
-
 /**
  * Voicing visualizer shared by Triads and 7ths
  *
@@ -70,16 +68,11 @@ export default function VoicingPage<Q extends string, I extends number, S extend
       />
 
       <FretboardDisplay
-        selectedRoot={rootName}
-        currentPattern={selectionLabel}
-        showAllPatterns={wholeNeck}
-        showOverlay={false}
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
         getDotLabel={getDotLabel}
         isKeyNote={isKeyNote}
-        shouldShowOverlayDot={never}
         shouldShowNoteName={shouldShowNoteName}
         getNoteNameAtFret={getNoteNameAtFret}
         ariaLabel={`Guitar fretboard showing ${rootName} ${selectionLabel}${

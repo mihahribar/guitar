@@ -10,14 +10,8 @@ const LABEL_COLUMN_WIDTH = 32;
  * Props interface for shared FretboardDisplay component
  */
 interface FretboardDisplayProps {
-  /** Currently selected root note identifier */
-  selectedRoot: string;
-  /** Current pattern being displayed (when not showing all) */
-  currentPattern?: string;
-  /** Whether to show all patterns simultaneously */
-  showAllPatterns: boolean;
   /** Whether to overlay additional scale/pattern information */
-  showOverlay: boolean;
+  showOverlay?: boolean;
   /** Whether to display note names on natural notes */
   showNoteNames: boolean;
   /** Function to determine if a main dot should be shown at position */
@@ -30,7 +24,7 @@ interface FretboardDisplayProps {
   /** Function to check if position contains key notes (roots, etc.) */
   isKeyNote: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to determine if overlay dot should be shown at position */
-  shouldShowOverlayDot: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
+  shouldShowOverlayDot?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to determine if note name should be displayed at position */
   shouldShowNoteName: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to get note name string for specific position */
@@ -39,8 +33,8 @@ interface FretboardDisplayProps {
   showScaleOverlay?: boolean;
   /** Function to determine if scale dot should be shown at position */
   shouldShowScaleDot?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
-  /** Optional custom aria label for the fretboard */
-  ariaLabel?: string;
+  /** Accessible name of the fretboard, e.g. "Guitar fretboard showing C major" */
+  ariaLabel: string;
   /** Optional key note indicator text */
   keyNoteIndicator?: string;
   /**
@@ -106,10 +100,7 @@ const ACCENT_CLASSES =
  * - Efficient iteration over fixed fretboard dimensions (6 strings × 21 frets)
  */
 function FretboardDisplay({
-  selectedRoot,
-  currentPattern,
-  showAllPatterns,
-  showOverlay,
+  showOverlay = false,
   showNoteNames,
   shouldShowDot,
   getDotStyle,
@@ -127,10 +118,6 @@ function FretboardDisplay({
   getAccentLabel,
   onFretSelect,
 }: FretboardDisplayProps) {
-  const defaultAriaLabel =
-    ariaLabel ||
-    `Guitar fretboard showing ${selectedRoot} ${currentPattern || 'pattern'}${showAllPatterns ? ' in all positions' : ''}`;
-
   /** The dot's description as a suffix for its aria-label, or nothing */
   const describe = (si: StringIndex, fi: FretNumber) => {
     const description = getDotDescription?.(si, fi);
@@ -186,7 +173,7 @@ function FretboardDisplay({
   const renderStringLabel = (si: StringIndex, stringName: string) => {
     const hasMain = shouldShowDot(si, 0);
     const isKey = isKeyNote(si, 0);
-    const isPent = showOverlay && shouldShowOverlayDot(si, 0);
+    const isPent = showOverlay && !!shouldShowOverlayDot?.(si, 0);
     const isScale = showScaleOverlay && !!shouldShowScaleDot?.(si, 0);
     const accentLabel = getAccentLabel?.(si, 0);
 
@@ -263,7 +250,7 @@ function FretboardDisplay({
     const fretLabel = `fret ${fi}`;
     const hasMain = shouldShowDot(si, fi);
     const isKey = isKeyNote(si, fi);
-    const isPent = showOverlay && shouldShowOverlayDot(si, fi);
+    const isPent = showOverlay && !!shouldShowOverlayDot?.(si, fi);
     const isScale = showScaleOverlay && !!shouldShowScaleDot?.(si, fi);
     const accentLabel = getAccentLabel?.(si, fi);
 
@@ -357,11 +344,7 @@ function FretboardDisplay({
       aria-label="Guitar fretboard"
     >
       <div ref={scrollContainerRef} className="overflow-x-auto">
-        <table
-          className="fretboard-grid w-full border-collapse"
-          role="grid"
-          aria-label={defaultAriaLabel}
-        >
+        <table className="fretboard-grid w-full border-collapse" role="grid" aria-label={ariaLabel}>
           <thead>
             <tr>
               <th className="w-8"></th>

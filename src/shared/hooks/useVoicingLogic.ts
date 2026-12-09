@@ -70,7 +70,6 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
   }, [wholeNeck, fretRange]);
 
   return {
-    voicings,
     fretRange,
     shouldShowDot,
     getDotStyle,
