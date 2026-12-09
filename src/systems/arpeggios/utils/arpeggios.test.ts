@@ -208,14 +208,30 @@ describe('arpeggiosReducer', () => {
     expect(arpeggiosReducer(initial, { type: 'QUALITY_NEXT' }).quality).toBe('minor');
   });
 
-  it('steps through the triads, then the sevenths, and stops at either end', () => {
+  it('steps only through the current family, and stops at either end', () => {
     expect(arpeggiosReducer(initial, { type: 'QUALITY_PREVIOUS' })).toBe(initial);
     const augmented = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'augmented' });
-    const maj7 = arpeggiosReducer(augmented, { type: 'QUALITY_NEXT' });
-    expect(maj7.quality).toBe('maj7');
-    expect(arpeggiosReducer(maj7, { type: 'QUALITY_PREVIOUS' }).quality).toBe('augmented');
+    expect(arpeggiosReducer(augmented, { type: 'QUALITY_NEXT' })).toBe(augmented);
+    const maj7 = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'maj7' });
+    expect(arpeggiosReducer(maj7, { type: 'QUALITY_PREVIOUS' })).toBe(maj7);
+    expect(arpeggiosReducer(maj7, { type: 'QUALITY_NEXT' }).quality).toBe('dom7');
     const dim7 = arpeggiosReducer(initial, { type: 'SET_QUALITY', payload: 'dim7' });
     expect(arpeggiosReducer(dim7, { type: 'QUALITY_NEXT' })).toBe(dim7);
+  });
+
+  it('switches family to the matching chord, keeping the box', () => {
+    const family = (quality: ArpeggiosState['quality'], payload: 'triads' | 'sevenths') =>
+      arpeggiosReducer({ ...initial, quality }, { type: 'SET_FAMILY', payload }).quality;
+    expect(family('major', 'sevenths')).toBe('maj7');
+    expect(family('minor', 'sevenths')).toBe('min7');
+    expect(family('diminished', 'sevenths')).toBe('min7b5');
+    expect(family('augmented', 'sevenths')).toBe('maj7');
+    expect(family('dom7', 'triads')).toBe('major');
+    expect(family('min7', 'triads')).toBe('minor');
+    expect(family('dim7', 'triads')).toBe('diminished');
+    expect(family('min7', 'sevenths')).toBe('min7');
+    const sevenths = arpeggiosReducer(initial, { type: 'SET_FAMILY', payload: 'sevenths' });
+    expect(at(sevenths)).toEqual(at(initial));
   });
 
   it('keeps the shapes on a new root, at their lowest position', () => {

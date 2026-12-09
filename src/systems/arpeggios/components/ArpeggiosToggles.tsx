@@ -83,7 +83,7 @@ function ArpeggiosToggles({
               : 'One position per selected shape. ←→ walks them along the neck together'}
           </p>
           <p className="text-xs">
-            Press 0 for all shapes • ↑↓ for the type • Space for whole neck • N for notes
+            Press 0 for all shapes • ↑↓ for the quality • Space for whole neck • N for notes
           </p>
         </div>
 

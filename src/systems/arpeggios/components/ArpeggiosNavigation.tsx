@@ -7,8 +7,11 @@ import type { ChordType } from '@/shared/types/core';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import {
   ARPEGGIO_TYPES,
-  ARPEGGIO_TYPE_GROUPS,
+  ARPEGGIO_FAMILIES,
+  ARPEGGIO_FAMILY_ORDER,
+  familyOf,
   arpeggioChordName,
+  type ArpeggioFamily,
   type ArpeggioType,
 } from '../constants/types';
 
@@ -17,6 +20,7 @@ interface ArpeggiosNavigationProps {
   quality: ArpeggioType;
   shapes: ChordType[];
   onRootChange: (root: number) => void;
+  onFamilyChange: (family: ArpeggioFamily) => void;
   onQualityChange: (quality: ArpeggioType) => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -24,6 +28,9 @@ interface ArpeggiosNavigationProps {
   onSoloShape: (shape: ChordType) => void;
   onToggleAllShapes: () => void;
 }
+
+const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1';
+const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 
 const shapeButtonClass =
   'relative w-11 h-11 rounded-md text-white text-sm font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
@@ -33,6 +40,7 @@ function ArpeggiosNavigation({
   quality,
   shapes,
   onRootChange,
+  onFamilyChange,
   onQualityChange,
   onPrevious,
   onNext,
@@ -43,6 +51,7 @@ function ArpeggiosNavigation({
   const allSelected = shapes.length === FULL_CAGED_SEQUENCE.length;
   const isLastSelected = (shape: ChordType) => shapes.length === 1 && shapes[0] === shape;
   const chordName = arpeggioChordName(root, quality);
+  const family = familyOf(quality);
 
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
@@ -50,7 +59,7 @@ function ArpeggiosNavigation({
         {/* Root and type selection */}
         <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
+            <span className={labelClass}>Root</span>
             <RootSelect
               value={root}
               options={ROOT_OPTIONS}
@@ -60,28 +69,35 @@ function ArpeggiosNavigation({
           </div>
 
           <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Type</span>
-            <div className="flex flex-wrap justify-center gap-2">
-              {ARPEGGIO_TYPE_GROUPS.map(({ label, types }) => (
-                <div
-                  key={label}
-                  className="flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
-                  role="group"
-                  aria-label={`${label} arpeggio types`}
+            <span className={labelClass}>Chords</span>
+            <div className={groupClass} role="group" aria-label="Triads or seventh chords">
+              {ARPEGGIO_FAMILY_ORDER.map((option) => (
+                <button
+                  key={option}
+                  onClick={() => onFamilyChange(option)}
+                  className={segmentClass(option === family, 'chords')}
+                  aria-pressed={option === family}
                 >
-                  {types.map((id) => (
-                    <button
-                      key={id}
-                      onClick={() => onQualityChange(id)}
-                      className={segmentClass(id === quality, 'quality')}
-                      aria-pressed={id === quality}
-                      aria-label={ARPEGGIO_TYPES[id].name}
-                      title={`${ARPEGGIO_TYPES[id].name} (↑↓)`}
-                    >
-                      {ARPEGGIO_TYPES[id].short}
-                    </button>
-                  ))}
-                </div>
+                  {ARPEGGIO_FAMILIES[option].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            <span className={labelClass}>Quality</span>
+            <div className={groupClass} role="group" aria-label="Arpeggio quality">
+              {ARPEGGIO_FAMILIES[family].types.map((id) => (
+                <button
+                  key={id}
+                  onClick={() => onQualityChange(id)}
+                  className={segmentClass(id === quality, 'quality')}
+                  aria-pressed={id === quality}
+                  aria-label={ARPEGGIO_TYPES[id].name}
+                  title={`${ARPEGGIO_TYPES[id].name} (↑↓)`}
+                >
+                  {ARPEGGIO_TYPES[id].short}
+                </button>
               ))}
             </div>
           </div>
@@ -173,7 +189,7 @@ function ArpeggiosNavigation({
             <span>for one •</span>
             <span>walk the neck with</span>
             <Kbd>←→</Kbd>
-            <span>• change type with</span>
+            <span>• change quality with</span>
             <Kbd>↑↓</Kbd>
           </div>
         </div>

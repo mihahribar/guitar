@@ -12,13 +12,21 @@ import {
   parseRoot,
   withoutDefaults,
 } from '@/shared/utils/urlParams';
-import { ARPEGGIO_TYPE_ORDER, type ArpeggioType } from '../constants/types';
+import {
+  ARPEGGIO_FAMILIES,
+  ARPEGGIO_TYPE_ORDER,
+  familyOf,
+  typeInFamily,
+  type ArpeggioFamily,
+  type ArpeggioType,
+} from '../constants/types';
 import type { ArpeggioPosition, ArpeggiosState } from '../types';
 import { anchoredPositions, buildSequence, rotateShape, sortShapes } from '../utils/arpeggios';
 
 type ArpeggiosAction =
   | { type: 'SET_ROOT'; payload: number }
   | { type: 'SET_QUALITY'; payload: ArpeggioType }
+  | { type: 'SET_FAMILY'; payload: ArpeggioFamily }
   | { type: 'QUALITY_NEXT' }
   | { type: 'QUALITY_PREVIOUS' }
   | { type: 'NEXT' }
@@ -129,10 +137,10 @@ function step(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
   };
 }
 
-/** The type `delta` places along major … augmented, maj7 … °7, staying put at either end */
+/** The type `delta` places along the current family's row, staying put at either end */
 function stepQuality(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
-  const index = ARPEGGIO_TYPE_ORDER.indexOf(state.quality) + delta;
-  const quality = ARPEGGIO_TYPE_ORDER[index];
+  const { types } = ARPEGGIO_FAMILIES[familyOf(state.quality)];
+  const quality = types[types.indexOf(state.quality) + delta];
   return quality ? { ...state, quality } : state;
 }
 
@@ -152,6 +160,9 @@ export function arpeggiosReducer(state: ArpeggiosState, action: ArpeggiosAction)
     case 'SET_QUALITY':
       // The box is the same for every type, so the anchor stays
       return { ...state, quality: action.payload };
+    case 'SET_FAMILY':
+      // The box stays put here too; only the type changes
+      return { ...state, quality: typeInFamily(state.quality, action.payload) };
     case 'QUALITY_NEXT':
       return stepQuality(state, 1);
     case 'QUALITY_PREVIOUS':
@@ -203,6 +214,7 @@ export function useArpeggiosState() {
     () => ({
       setRoot: (root: number) => dispatch({ type: 'SET_ROOT', payload: root }),
       setQuality: (quality: ArpeggioType) => dispatch({ type: 'SET_QUALITY', payload: quality }),
+      setFamily: (family: ArpeggioFamily) => dispatch({ type: 'SET_FAMILY', payload: family }),
       qualityNext: () => dispatch({ type: 'QUALITY_NEXT' }),
       qualityPrevious: () => dispatch({ type: 'QUALITY_PREVIOUS' }),
       next: () => dispatch({ type: 'NEXT' }),

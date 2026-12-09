@@ -126,7 +126,8 @@ set their own floor in that range; CI runs Node 24).
 ### Arpeggios
 
 - Click "Arpeggios" to explore triad and seventh arpeggios, one note at a time across the neck
-- **Pick any of the 12 roots** and a type: a triad (major, minor, diminished or augmented) or a seventh (maj7, 7, m7, m7♭5 or °7)
+- **Pick any of the 12 roots**, then Triads or 7ths under Chords, then a quality: major, minor, diminished or augmented for triads, maj7, 7, m7, m7♭5 or °7 for sevenths
+- Switching between Triads and 7ths lands on the matching chord: minor becomes m7 and back, diminished becomes m7♭5, and 7 becomes major
 - Each chip is one CAGED shape (C, A, G, E, D) in its CAGED colour. A position is every chord tone inside that shape's frets, one fret either side
 - The box stays put when the type changes, so you can compare types in one position
 - Every dot shows its chord tone (R, 3, 5, 7, with ♭ or ♯ as the type needs)
@@ -136,7 +137,7 @@ set their own floor in that range; CI runs Node 24).
 #### Keyboard Shortcuts
 
 - **Arrow Keys (←/→)**: Walk the selection down/up the neck
-- **Arrow Keys (↑/↓)**: Previous/next type, through the triads and then the sevenths
+- **Arrow Keys (↑/↓)**: Previous/next quality in the chosen family
 - **Numbers (1-5)**: Add or remove that shape (C A G E D); **⇧1-5** shows it on its own
 - **0**: Select every shape, or collapse back to one
 - **Space**: Toggle whole neck

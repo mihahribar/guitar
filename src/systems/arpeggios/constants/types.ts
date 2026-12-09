@@ -31,16 +31,49 @@ export const ARPEGGIO_TYPES: Record<ArpeggioType, ArpeggioTypeInfo> = {
   ...SEVENTH_QUALITIES,
 };
 
-/** The type rows on the page, triads first */
-export const ARPEGGIO_TYPE_GROUPS: readonly { label: string; types: readonly ArpeggioType[] }[] = [
-  { label: 'Triads', types: TRIAD_QUALITY_ORDER },
-  { label: 'Sevenths', types: SEVENTH_QUALITY_ORDER },
-];
+export type ArpeggioFamily = 'triads' | 'sevenths';
 
-/** Every type in the order ↑ and ↓ step through them */
-export const ARPEGGIO_TYPE_ORDER: readonly ArpeggioType[] = ARPEGGIO_TYPE_GROUPS.flatMap(
-  (group) => group.types
+/** The Chords switch: label and types of each family, as on the Progressions page */
+export const ARPEGGIO_FAMILIES: Record<
+  ArpeggioFamily,
+  { label: string; types: readonly ArpeggioType[] }
+> = {
+  triads: { label: 'Triads', types: TRIAD_QUALITY_ORDER },
+  sevenths: { label: '7ths', types: SEVENTH_QUALITY_ORDER },
+};
+
+export const ARPEGGIO_FAMILY_ORDER: readonly ArpeggioFamily[] = ['triads', 'sevenths'];
+
+/** Every type, triads first */
+export const ARPEGGIO_TYPE_ORDER: readonly ArpeggioType[] = ARPEGGIO_FAMILY_ORDER.flatMap(
+  (family) => ARPEGGIO_FAMILIES[family].types
 );
+
+export function familyOf(type: ArpeggioType): ArpeggioFamily {
+  return type in TRIAD_QUALITIES ? 'triads' : 'sevenths';
+}
+
+/**
+ * The type the other family lands on: a triad goes to the seventh built on it
+ * and a seventh to the triad under it. Augmented has no seventh here, so it
+ * goes to maj7, which keeps its root and major third.
+ */
+const COUNTERPART: Record<ArpeggioType, ArpeggioType> = {
+  major: 'maj7',
+  minor: 'min7',
+  diminished: 'min7b5',
+  augmented: 'maj7',
+  maj7: 'major',
+  dom7: 'major',
+  min7: 'minor',
+  min7b5: 'diminished',
+  dim7: 'diminished',
+};
+
+/** `type` itself when it is in `family`, otherwise its counterpart there */
+export function typeInFamily(type: ArpeggioType, family: ArpeggioFamily): ArpeggioType {
+  return familyOf(type) === family ? type : COUNTERPART[type];
+}
 
 /** Chord name for headings and labels: "C minor" for a triad, "Cm7" for a seventh */
 export function arpeggioChordName(root: number, type: ArpeggioType): string {

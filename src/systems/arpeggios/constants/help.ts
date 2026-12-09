@@ -15,7 +15,7 @@ export const ARPEGGIOS_HELP: HelpContent = {
   tips: [
     'Play each position slowly from the lowest note to the highest and back, one note per beat.',
     'Stack two neighbouring shapes to see the notes they share, then walk them up the neck with the arrow keys.',
-    'Use ↑ and ↓ to change the type without leaving the position.',
+    'Use ↑ and ↓ to change the quality without leaving the position, and the Chords switch to go between a triad and its seventh.',
   ],
   reading: [],
   videos: [],

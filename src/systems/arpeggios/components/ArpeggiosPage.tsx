@@ -51,6 +51,7 @@ export default function ArpeggiosPage() {
         quality={quality}
         shapes={shapes}
         onRootChange={actions.setRoot}
+        onFamilyChange={actions.setFamily}
         onQualityChange={actions.setQuality}
         onPrevious={actions.previous}
         onNext={actions.next}
