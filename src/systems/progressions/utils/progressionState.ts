@@ -9,7 +9,7 @@ import { parseEnum, parseInteger, parseRoot, withoutDefaults } from '@/shared/ut
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Degree, Family, Mode } from '../types';
 import { chordInKey, KEY_NAMES } from './harmony';
-import { nearestVoicing } from './voiceLeading';
+import { nearestVoicing } from '@/shared/utils/voicings';
 
 /** The most chords a progression holds */
 export const MAX_CHORDS = 8;

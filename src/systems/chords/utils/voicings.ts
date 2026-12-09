@@ -12,6 +12,7 @@
  */
 
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { nearest } from '@/shared/utils/fretPositions';
 import {
   absoluteOpenPitches,
   calculateChromaticDistance as interval,
@@ -161,9 +162,5 @@ export function nearestVoicing(
   voicings: readonly ChordShape[],
   windowStart: number
 ): ChordShape | undefined {
-  const distance = (shape: ChordShape) => Math.abs(Math.max(shapePosition(shape), 1) - windowStart);
-  return voicings.reduce<ChordShape | undefined>(
-    (best, shape) => (best === undefined || distance(shape) < distance(best) ? shape : best),
-    undefined
-  );
+  return nearest(voicings, (shape) => Math.max(shapePosition(shape), 1), windowStart);
 }

@@ -6,6 +6,7 @@
  */
 
 import type { Voicing, VoicingLayout, VoicingNote } from '../types/voicing';
+import { fretKey, nearest } from './fretPositions';
 import { FRETBOARD_CONSTANTS, STANDARD_TUNING, absoluteOpenPitches } from './musicTheory';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
@@ -74,20 +75,13 @@ export function buildVoicingSequence<I extends number>(
   return voicings.sort((a, b) => a.position - b.position || a.inversion - b.inversion);
 }
 
-/** The voicing of `inversion` whose position is closest to `anchorFret` */
-function findNearestVoicing<V extends Voicing>(
+/** The voicing whose position is nearest `fret`; the lower one wins a tie */
+export function nearestVoicing<V extends Voicing>(
   sequence: readonly V[],
-  inversion: V['inversion'],
-  anchorFret: number
+  fret: number
 ): V | undefined {
-  let best: V | undefined;
-  for (const voicing of sequence) {
-    if (voicing.inversion !== inversion) continue;
-    if (!best || Math.abs(voicing.position - anchorFret) < Math.abs(best.position - anchorFret)) {
-      best = voicing;
-    }
-  }
-  return best;
+  // Sequences run up the neck, so the first of equals is the lower one
+  return nearest(sequence, (voicing) => voicing.position, fret);
 }
 
 /**
@@ -102,24 +96,19 @@ export function visibleVoicings<V extends Voicing>(
 ): V[] {
   if (wholeNeck) return sequence.filter((voicing) => inversions.includes(voicing.inversion));
   return inversions
-    .map((inversion) => findNearestVoicing(sequence, inversion, anchorFret))
+    .map((inversion) =>
+      nearestVoicing(
+        sequence.filter((voicing) => voicing.inversion === inversion),
+        anchorFret
+      )
+    )
     .filter((voicing): voicing is V => voicing !== undefined)
     .sort((a, b) => a.position - b.position);
-}
-
-/** Move an inversion `steps` along, wrapping the last back to root position */
-export function rotateInversion<I extends number>(inversion: I, steps: number, count: number): I {
-  return ((((inversion + steps) % count) + count) % count) as I;
 }
 
 /** Selected inversions as a sorted, duplicate-free list */
 export function sortInversions<I extends number>(inversions: readonly I[]): I[] {
   return [...new Set(inversions)].sort((a, b) => a - b);
-}
-
-/** Stable string-fret key for membership lookups */
-export function voicingPositionKey(stringIndex: number, fret: number): string {
-  return `${stringIndex}-${fret}`;
 }
 
 /** Map each fretboard position to the inversions of the voicings covering it */
@@ -129,7 +118,7 @@ export function buildVoicingPositionMap<I extends number>(
   const map = new Map<string, I[]>();
   for (const voicing of voicings) {
     for (const { stringIndex, fret } of voicing.notes) {
-      const key = voicingPositionKey(stringIndex, fret);
+      const key = fretKey(stringIndex, fret);
       const inversions = map.get(key);
       if (!inversions) {
         map.set(key, [voicing.inversion]);
@@ -140,12 +129,6 @@ export function buildVoicingPositionMap<I extends number>(
   }
   for (const inversions of map.values()) inversions.sort((a, b) => a - b);
   return map;
-}
-
-/** Lowest and highest fret used by the given voicings */
-export function voicingsFretRange(voicings: readonly Voicing[]): [number, number] | undefined {
-  const frets = voicings.flatMap((voicing) => voicing.notes.map((n) => n.fret));
-  return frets.length > 0 ? [Math.min(...frets), Math.max(...frets)] : undefined;
 }
 
 /** Chord-tone label (R, 3, ♭3, 5, ♭7, ...) for a pitch class, or undefined if it isn't in the chord */

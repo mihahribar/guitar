@@ -10,11 +10,8 @@ import SystemHelp from '@/shared/components/SystemHelp';
 import { CHROMATIC_TO_NOTE_NAME, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
-import {
-  isInRanges,
-  pentatonicBoxRanges as boxRangesFor,
-  positionKey,
-} from '../utils/scaleOverlay';
+import { isInRanges, pentatonicBoxRanges as boxRangesFor } from '../utils/scaleOverlay';
+import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 
@@ -174,7 +171,7 @@ export default function CAGEDVisualizer() {
       }
 
       for (const { stringIndex, fretNumber } of dedupeUnisonsByLowestFret(candidates)) {
-        keys.add(positionKey(stringIndex, fretNumber));
+        keys.add(fretKey(stringIndex, fretNumber));
       }
     }
 
@@ -193,7 +190,7 @@ export default function CAGEDVisualizer() {
         return true;
       }
 
-      return scaleDotKeys.has(positionKey(stringIndex, fretNumber));
+      return scaleDotKeys.has(fretKey(stringIndex, fretNumber));
     },
     [isScaleNote, scaleDotKeys]
   );

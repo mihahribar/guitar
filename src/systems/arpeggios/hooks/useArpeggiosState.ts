@@ -2,6 +2,7 @@ import { useMemo, useReducer } from 'react';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
+import { anchoredSelection } from '@/shared/utils/anchoredSelection';
 import type { ChordType } from '@/shared/types/core';
 import {
   encodeRoot,
@@ -21,7 +22,7 @@ import {
   type ArpeggioType,
 } from '../constants/types';
 import type { ArpeggioPosition, ArpeggiosState } from '../types';
-import { anchoredPositions, buildSequence, rotateShape, sortShapes } from '../utils/arpeggios';
+import { anchoredPositions, buildSequence } from '../utils/arpeggios';
 
 type ArpeggiosAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -37,29 +38,16 @@ type ArpeggiosAction =
   | { type: 'TOGGLE_WHOLE_NECK' }
   | { type: 'TOGGLE_SHOW_ALL_NOTES' };
 
-/**
- * The selected position sitting closest to the anchor. It leads the group:
- * arrows walk it along the sequence and collapsing a multi-shape selection
- * keeps it.
- */
-function leadPosition(state: ArpeggiosState, anchorFret = state.anchorFret) {
-  const sequence = buildSequence(state.root, state.quality);
-  let lead: ArpeggioPosition | undefined;
-  for (const position of anchoredPositions(sequence, state.shapes, anchorFret)) {
-    if (
-      !lead ||
-      Math.abs(position.basePosition - anchorFret) < Math.abs(lead.basePosition - anchorFret)
-    ) {
-      lead = position;
-    }
-  }
-  return { sequence, lead };
-}
-
-/** Anchored at the lead position nearest `fret` */
-function anchorNear(state: ArpeggiosState, fret: number): ArpeggiosState {
-  return { ...state, anchorFret: leadPosition(state, fret).lead?.basePosition ?? 0 };
-}
+const selection = anchoredSelection<ArpeggiosState, ChordType, ArpeggioPosition>({
+  allIds: FULL_CAGED_SEQUENCE,
+  getIds: (state) => state.shapes,
+  withIds: (state, shapes) => ({ ...state, shapes }),
+  sequence: (state) => buildSequence(state.root, state.quality),
+  visible: (sequence, state, anchorFret) => anchoredPositions(sequence, state.shapes, anchorFret),
+  idOf: (position) => position.shape,
+  positionOf: (position) => position.basePosition,
+});
+const { anchorNear } = selection;
 
 export function createInitialArpeggiosState(root = 0): ArpeggiosState {
   // C major in the E shape: the simplest arpeggio, in the box most books start from
@@ -109,7 +97,7 @@ export function decodeArpeggios(params: URLSearchParams): ArpeggiosState {
     {
       root,
       quality: parseEnum(params.get('type'), ARPEGGIO_TYPE_ORDER) ?? defaults.quality,
-      shapes: shapes ? sortShapes(shapes) : defaults.shapes,
+      shapes: shapes ? selection.sortIds(shapes) : defaults.shapes,
       anchorFret: 0,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
@@ -119,24 +107,6 @@ export function decodeArpeggios(params: URLSearchParams): ArpeggiosState {
   );
 }
 
-/**
- * Walk the whole selection one position up or down the neck: the lead moves
- * to its neighbour in the sequence and every other selected shape shifts by
- * the same number of letters, so the group keeps its spacing.
- */
-function step(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
-  const { sequence, lead } = leadPosition(state);
-  if (!lead) return state;
-  const index = sequence.indexOf(lead);
-  const target = sequence[(index + delta + sequence.length) % sequence.length];
-  const shift = FULL_CAGED_SEQUENCE.indexOf(target.shape) - FULL_CAGED_SEQUENCE.indexOf(lead.shape);
-  return {
-    ...state,
-    shapes: sortShapes(state.shapes.map((shape) => rotateShape(shape, shift))),
-    anchorFret: target.basePosition,
-  };
-}
-
 /** The type `delta` places along the current family's row, staying put at either end */
 function stepQuality(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
   const { types } = ARPEGGIO_FAMILIES[familyOf(state.quality)];
@@ -144,19 +114,10 @@ function stepQuality(state: ArpeggiosState, delta: 1 | -1): ArpeggiosState {
   return quality ? { ...state, quality } : state;
 }
 
-/** Re-anchor to the lead position after the selection changed */
-function reanchor(state: ArpeggiosState): ArpeggiosState {
-  const { lead } = leadPosition(state);
-  return lead ? { ...state, anchorFret: lead.basePosition } : state;
-}
-
 export function arpeggiosReducer(state: ArpeggiosState, action: ArpeggiosAction): ArpeggiosState {
   switch (action.type) {
-    case 'SET_ROOT': {
-      // Keep the selected shapes, re-anchoring to their lowest position in the new key
-      const next = { ...state, root: action.payload };
-      return { ...next, anchorFret: leadPosition(next, 0).lead?.basePosition ?? 0 };
-    }
+    case 'SET_ROOT':
+      return selection.setRoot(state, action.payload);
     case 'SET_QUALITY':
       // The box is the same for every type, so the anchor stays
       return { ...state, quality: action.payload };
@@ -168,26 +129,15 @@ export function arpeggiosReducer(state: ArpeggiosState, action: ArpeggiosAction)
     case 'QUALITY_PREVIOUS':
       return stepQuality(state, -1);
     case 'NEXT':
-      return step(state, 1);
+      return selection.step(state, 1);
     case 'PREVIOUS':
-      return step(state, -1);
-    case 'TOGGLE_SHAPE': {
-      const shapes = state.shapes.includes(action.payload)
-        ? state.shapes.filter((shape) => shape !== action.payload)
-        : sortShapes([...state.shapes, action.payload]);
-      // Always leave at least one shape on the fretboard
-      return shapes.length > 0 ? { ...state, shapes } : state;
-    }
+      return selection.step(state, -1);
+    case 'TOGGLE_SHAPE':
+      return selection.toggle(state, action.payload);
     case 'SOLO_SHAPE':
-      return reanchor({ ...state, shapes: [action.payload] });
-    case 'TOGGLE_ALL_SHAPES': {
-      if (state.shapes.length < FULL_CAGED_SEQUENCE.length) {
-        return { ...state, shapes: [...FULL_CAGED_SEQUENCE] };
-      }
-      // Collapse back to the shape leading the group
-      const { lead } = leadPosition(state);
-      return lead ? { ...state, shapes: [lead.shape] } : state;
-    }
+      return selection.solo(state, action.payload);
+    case 'TOGGLE_ALL_SHAPES':
+      return selection.toggleAll(state);
     case 'TOGGLE_WHOLE_NECK':
       return { ...state, wholeNeck: !state.wholeNeck };
     case 'TOGGLE_SHOW_ALL_NOTES':

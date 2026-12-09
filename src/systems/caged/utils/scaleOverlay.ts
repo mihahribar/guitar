@@ -1,11 +1,6 @@
 import { CAGED_TO_PENTATONIC_BOX, PENTATONIC_BOX_PATTERNS } from '../constants';
 import type { CAGEDPosition, ChordQuality } from '../types';
 
-/** Stable string-fret key for membership lookups. */
-export function positionKey(stringIndex: number, fretNumber: number): string {
-  return `${stringIndex}-${fretNumber}`;
-}
-
 /** Inclusive fret range of one pentatonic box */
 interface FretRange {
   start: number;

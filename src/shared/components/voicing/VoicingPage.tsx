@@ -1,6 +1,6 @@
 import FretboardDisplay from '../FretboardDisplay';
 import SystemHelp from '../SystemHelp';
-import { useVoicingKeyboard } from '../../hooks/useVoicingKeyboard';
+import { useSelectionKeyboard } from '../../hooks/useSelectionKeyboard';
 import { useVoicingLogic } from '../../hooks/useVoicingLogic';
 import { useVoicingState } from '../../hooks/useVoicingState';
 import type { VoicingSystem } from '../../types/voicing';
@@ -29,15 +29,15 @@ export default function VoicingPage<Q extends string, I extends number, S extend
   const { fretRange, shouldShowDot, getDotStyle, getDotLabel, isKeyNote, scrollToFret } =
     useVoicingLogic(system, state);
 
-  useVoicingKeyboard({
-    inversionCount: system.inversions.length,
+  useSelectionKeyboard({
+    count: system.inversions.length,
     onNext: actions.next,
     onPrevious: actions.previous,
-    onSetsUp: actions.setsUp,
-    onSetsDown: actions.setsDown,
-    onToggleInversion: actions.toggleInversion,
-    onSoloInversion: actions.soloInversion,
-    onToggleAllInversions: actions.toggleAllInversions,
+    onUp: actions.setsUp,
+    onDown: actions.setsDown,
+    onToggle: (index) => actions.toggleInversion(index as I),
+    onSolo: (index) => actions.soloInversion(index as I),
+    onToggleAll: actions.toggleAllInversions,
     onToggleWholeNeck: actions.toggleWholeNeck,
     onToggleShowAllNotes: actions.toggleShowAllNotes,
   });

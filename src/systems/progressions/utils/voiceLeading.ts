@@ -14,21 +14,6 @@ export function moveCost(a: Voicing, b: Voicing): number {
   return a.notes.reduce((sum, note, s) => sum + Math.abs(note.fret - b.notes[s].fret), 0);
 }
 
-/** The voicing whose position is nearest `fret`; the lower one wins a tie */
-export function nearestVoicing<V extends Voicing>(
-  sequence: readonly V[],
-  fret: number
-): V | undefined {
-  let best: V | undefined;
-  // Sequences run up the neck, so keeping the first of equals keeps the lower one
-  for (const voicing of sequence) {
-    if (!best || Math.abs(voicing.position - fret) < Math.abs(best.position - fret)) {
-      best = voicing;
-    }
-  }
-  return best;
-}
-
 /** Total move, then total distance from the first chord: compared in that order */
 type Cost = readonly [move: number, drift: number];
 

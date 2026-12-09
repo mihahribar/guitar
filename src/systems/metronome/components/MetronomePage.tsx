@@ -4,6 +4,7 @@
 
 import type { CSSProperties } from 'react';
 import Kbd from '@/shared/components/Kbd';
+import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
@@ -61,16 +62,9 @@ export default function MetronomePage() {
   return (
     <div className="py-8 px-4">
       <div className="max-w-xl mx-auto">
-        <header className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
-            Metronome
-          </h1>
-        </header>
+        <PageTitle title="Metronome" />
 
-        <section
-          aria-label="Tempo"
-          className="rounded-lg shadow-sm p-6 bg-gray-50 dark:bg-gray-800/60 space-y-6"
-        >
+        <Panel label="Tempo">
           {/* Beat lights; the accented first beat is larger */}
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3" aria-hidden="true">
             {BEAT_OPTIONS.slice(0, beatsPerBar).map((_, beat) => {
@@ -159,7 +153,7 @@ export default function MetronomePage() {
               Stops in <span className="tabular-nums font-medium">{formatTimer(timeLeft)}</span>
             </p>
           )}
-        </section>
+        </Panel>
 
         <section aria-label="Settings" className="mt-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">

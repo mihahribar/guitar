@@ -1,6 +1,7 @@
 import { useMemo, useReducer } from 'react';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
+import { anchoredSelection } from '@/shared/utils/anchoredSelection';
 import type { StringIndex } from '@/shared/types/core';
 import {
   encodeRoot,
@@ -13,13 +14,7 @@ import {
 } from '@/shared/utils/urlParams';
 import { MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree, NpsPattern, NpsScope, ThreeNpsState } from '../types';
-import {
-  ALL_DEGREES,
-  anchoredPatterns,
-  buildSequence,
-  rotateDegree,
-  sortDegrees,
-} from '../utils/threeNps';
+import { ALL_DEGREES, anchoredPatterns, buildSequence } from '../utils/threeNps';
 
 type ThreeNpsAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -43,26 +38,16 @@ export function getScope(state: Pick<ThreeNpsState, 'allStrings' | 'lowString'>)
   return state.allStrings ? { kind: 'all' } : { kind: 'pair', lowString: state.lowString };
 }
 
-/**
- * The selected pattern sitting closest to the anchor. It leads the group:
- * arrows walk it along the sequence, scope changes re-anchor to it and
- * collapsing a multi-mode selection keeps it.
- */
-function leadPattern(state: ThreeNpsState, anchorFret = state.anchorFret) {
-  const sequence = buildSequence(state.root, getScope(state));
-  let lead: NpsPattern | undefined;
-  for (const pattern of anchoredPatterns(sequence, state.degrees, anchorFret)) {
-    if (!lead || Math.abs(pattern.startFret - anchorFret) < Math.abs(lead.startFret - anchorFret)) {
-      lead = pattern;
-    }
-  }
-  return { sequence, lead };
-}
-
-/** Anchored at the lead pattern nearest `fret` */
-function anchorNear(state: ThreeNpsState, fret: number): ThreeNpsState {
-  return { ...state, anchorFret: leadPattern(state, fret).lead?.startFret ?? 0 };
-}
+const selection = anchoredSelection<ThreeNpsState, ModeDegree, NpsPattern>({
+  allIds: ALL_DEGREES,
+  getIds: (state) => state.degrees,
+  withIds: (state, degrees) => ({ ...state, degrees }),
+  sequence: (state) => buildSequence(state.root, getScope(state)),
+  visible: (sequence, state, anchorFret) => anchoredPatterns(sequence, state.degrees, anchorFret),
+  idOf: (pattern) => pattern.degree,
+  positionOf: (pattern) => pattern.startFret,
+});
+const { anchorNear, reanchor } = selection;
 
 export function createInitialThreeNpsState(root = 0): ThreeNpsState {
   // Ionian at its lowest position on the neck
@@ -119,7 +104,7 @@ export function decodeThreeNps(params: URLSearchParams): ThreeNpsState {
     {
       root,
       lowString: pair === undefined ? defaults.lowString : ((pair - 1) as StringIndex),
-      degrees: degrees ? sortDegrees(degrees) : defaults.degrees,
+      degrees: degrees ? selection.sortIds(degrees) : defaults.degrees,
       anchorFret: 0,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       allStrings: strings === undefined ? defaults.allStrings : strings === 'all',
@@ -130,58 +115,20 @@ export function decodeThreeNps(params: URLSearchParams): ThreeNpsState {
   );
 }
 
-/**
- * Walk the whole selection one pattern up or down the neck: the lead pattern
- * moves to its neighbour in the sequence and every other selected mode shifts
- * by the same number of scale degrees, so the group keeps its shape.
- */
-function step(state: ThreeNpsState, delta: 1 | -1): ThreeNpsState {
-  const { sequence, lead } = leadPattern(state);
-  if (!lead) return state;
-  const index = sequence.indexOf(lead);
-  const target = sequence[(index + delta + sequence.length) % sequence.length];
-  const shift = rotateDegree(target.degree, -lead.degree);
-  return {
-    ...state,
-    degrees: sortDegrees(state.degrees.map((degree) => rotateDegree(degree, shift))),
-    anchorFret: target.startFret,
-  };
-}
-
-/** Re-anchor to the lead pattern's new home after the scope changed */
-function reanchor(state: ThreeNpsState): ThreeNpsState {
-  const { lead } = leadPattern(state);
-  return lead ? { ...state, anchorFret: lead.startFret } : state;
-}
-
 export function threeNpsReducer(state: ThreeNpsState, action: ThreeNpsAction): ThreeNpsState {
   switch (action.type) {
-    case 'SET_ROOT': {
-      // Keep the selected modes, re-anchoring to their lowest position in the new key
-      const next = { ...state, root: action.payload };
-      return { ...next, anchorFret: leadPattern(next, 0).lead?.startFret ?? 0 };
-    }
+    case 'SET_ROOT':
+      return selection.setRoot(state, action.payload);
     case 'NEXT':
-      return step(state, 1);
+      return selection.step(state, 1);
     case 'PREVIOUS':
-      return step(state, -1);
-    case 'TOGGLE_MODE': {
-      const degrees = state.degrees.includes(action.payload)
-        ? state.degrees.filter((degree) => degree !== action.payload)
-        : sortDegrees([...state.degrees, action.payload]);
-      // Always leave at least one mode on the fretboard
-      return degrees.length > 0 ? { ...state, degrees } : state;
-    }
+      return selection.step(state, -1);
+    case 'TOGGLE_MODE':
+      return selection.toggle(state, action.payload);
     case 'SOLO_MODE':
-      return reanchor({ ...state, degrees: [action.payload] });
-    case 'TOGGLE_ALL_MODES': {
-      if (state.degrees.length < ALL_DEGREES.length) {
-        return { ...state, degrees: [...ALL_DEGREES] };
-      }
-      // Collapse back to the mode leading the group
-      const { lead } = leadPattern(state);
-      return lead ? { ...state, degrees: [lead.degree] } : state;
-    }
+      return selection.solo(state, action.payload);
+    case 'TOGGLE_ALL_MODES':
+      return selection.toggleAll(state);
     case 'SET_STRING_PAIR':
       return reanchor({ ...state, lowString: action.payload });
     case 'PAIR_UP':

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, type CSSProperties } from 'react';
 import type { Voicing } from '@/shared/types/voicing';
-import { voicingPositionKey, voicingsFretRange } from '@/shared/utils/voicings';
+import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { FAMILIES } from '../system';
 import { chordInKey, type KeyChord } from '../utils/harmony';
 import { MIN_CHORDS, type ProgressionState } from '../utils/progressionState';
@@ -45,9 +45,9 @@ export function useProgressionLogic(state: ProgressionState) {
     const map = new Map<string, Dot>();
     if (!current || !currentChord) return map;
 
-    const nextKeys = new Set(next?.notes.map((n) => voicingPositionKey(n.stringIndex, n.fret)));
+    const nextKeys = new Set(next?.notes.map((n) => fretKey(n.stringIndex, n.fret)));
     for (const note of current.notes) {
-      const dotKey = voicingPositionKey(note.stringIndex, note.fret);
+      const dotKey = fretKey(note.stringIndex, note.fret);
       const held = nextKeys.has(dotKey);
       map.set(dotKey, {
         label: currentChord.info.toneLabels[note.tone],
@@ -62,7 +62,7 @@ export function useProgressionLogic(state: ProgressionState) {
     if (next && nextChord) {
       const color = info.inversions[next.inversion].color;
       for (const note of next.notes) {
-        const dotKey = voicingPositionKey(note.stringIndex, note.fret);
+        const dotKey = fretKey(note.stringIndex, note.fret);
         if (map.has(dotKey)) continue;
         map.set(dotKey, {
           label: nextChord.info.toneLabels[note.tone],
@@ -75,7 +75,7 @@ export function useProgressionLogic(state: ProgressionState) {
   }, [current, next, currentChord, nextChord, info]);
 
   const dot = useCallback(
-    (stringIndex: number, fret: number) => dots.get(voicingPositionKey(stringIndex, fret)),
+    (stringIndex: number, fret: number) => dots.get(fretKey(stringIndex, fret)),
     [dots]
   );
 
@@ -97,8 +97,8 @@ export function useProgressionLogic(state: ProgressionState) {
   );
 
   const scrollToFret = useMemo(() => {
-    const range = voicingsFretRange([current, next].filter((v): v is Voicing => !!v));
-    return range ? (range[0] + range[1]) / 2 : undefined;
+    const shown = [current, next].filter((v): v is Voicing => !!v);
+    return centerFret(fretSpan(shown.flatMap((voicing) => voicing.notes.map((note) => note.fret))));
   }, [current, next]);
 
   return {

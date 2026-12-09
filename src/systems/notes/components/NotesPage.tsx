@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { ROOT_COLOR } from '@/shared/components/voicing/styles';
@@ -66,15 +66,7 @@ export default function NotesPage() {
       {/* Under the fretboard, as on the CAGED page */}
       <section className="mt-6 mb-4" aria-label="View mode controls">
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          <ToggleSwitch
-            label="All Notes"
-            checked={showAllNotes}
-            onToggle={actions.toggleAllNotes}
-            color="blue"
-            ariaLabel={
-              showAllNotes ? 'Hide note names on fretboard' : 'Show note names on fretboard'
-            }
-          />
+          <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
         </div>
       </section>
 

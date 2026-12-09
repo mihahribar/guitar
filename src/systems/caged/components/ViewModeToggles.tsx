@@ -2,6 +2,7 @@ import { memo } from 'react';
 import type { ChordQuality, ScaleType } from '../types';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 
 interface ViewModeTogglesProps {
   /** Name of the chord root, e.g. "F#" */
@@ -74,15 +75,7 @@ function ViewModeToggles({
               Blues
             </label>
           </ToggleSwitch>
-          <ToggleSwitch
-            label="All Notes"
-            checked={showAllNotes}
-            onToggle={onToggleShowAllNotes}
-            color="blue"
-            ariaLabel={
-              showAllNotes ? 'Hide note names on fretboard' : 'Show note names on fretboard'
-            }
-          />
+          <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
           <ToggleSwitch
             label="Scale"
             checked={showScale}

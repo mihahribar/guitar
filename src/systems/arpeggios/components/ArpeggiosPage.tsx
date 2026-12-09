@@ -2,7 +2,8 @@ import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { ARPEGGIOS_HELP } from '../constants/help';
-import { useArpeggiosKeyboard } from '../hooks/useArpeggiosKeyboard';
+import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
+import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { useArpeggiosLogic } from '../hooks/useArpeggiosLogic';
 import { useArpeggiosState } from '../hooks/useArpeggiosState';
 import { arpeggioChordName } from '../constants/types';
@@ -22,14 +23,15 @@ export default function ArpeggiosPage() {
   const { fretRange, shouldShowDot, getDotStyle, getDotLabel, isKeyNote, scrollToFret } =
     useArpeggiosLogic(state);
 
-  useArpeggiosKeyboard({
+  useSelectionKeyboard({
+    count: FULL_CAGED_SEQUENCE.length,
     onNext: actions.next,
     onPrevious: actions.previous,
-    onQualityNext: actions.qualityNext,
-    onQualityPrevious: actions.qualityPrevious,
-    onToggleShape: actions.toggleShape,
-    onSoloShape: actions.soloShape,
-    onToggleAllShapes: actions.toggleAllShapes,
+    onUp: actions.qualityPrevious,
+    onDown: actions.qualityNext,
+    onToggle: (index) => actions.toggleShape(FULL_CAGED_SEQUENCE[index]),
+    onSolo: (index) => actions.soloShape(FULL_CAGED_SEQUENCE[index]),
+    onToggleAll: actions.toggleAllShapes,
     onToggleWholeNeck: actions.toggleWholeNeck,
     onToggleShowAllNotes: actions.toggleShowAllNotes,
   });

@@ -5,10 +5,11 @@ import {
   getNoteNameAtFret,
   shouldShowNoteName,
 } from '@/shared/utils/musicTheory';
-import { useThreeNpsKeyboard } from '../hooks/useThreeNpsKeyboard';
+import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { useThreeNpsLogic } from '../hooks/useThreeNpsLogic';
 import { useThreeNpsState } from '../hooks/useThreeNpsState';
 import { MODES, THREE_NPS_HELP } from '../constants';
+import type { ModeDegree } from '../types';
 import ThreeNpsNavigation from './ThreeNpsNavigation';
 import ThreeNpsToggles from './ThreeNpsToggles';
 
@@ -32,18 +33,19 @@ export default function ThreeNpsPage() {
     scrollToFret,
   } = useThreeNpsLogic(state);
 
-  useThreeNpsKeyboard({
-    allStrings,
+  useSelectionKeyboard({
+    count: MODES.length,
     onNext: actions.next,
     onPrevious: actions.previous,
-    onPairUp: actions.pairUp,
-    onPairDown: actions.pairDown,
-    onToggleMode: actions.toggleMode,
-    onSoloMode: actions.soloMode,
-    onToggleAllModes: actions.toggleAllModes,
+    // In the all-strings view there is no string pair to move
+    onUp: allStrings ? undefined : actions.pairUp,
+    onDown: allStrings ? undefined : actions.pairDown,
+    onToggle: (index) => actions.toggleMode(index as ModeDegree),
+    onSolo: (index) => actions.soloMode(index as ModeDegree),
+    onToggleAll: actions.toggleAllModes,
     onToggleWholeNeck: actions.toggleWholeNeck,
-    onToggleAllStrings: actions.toggleAllStrings,
     onToggleShowAllNotes: actions.toggleShowAllNotes,
+    letters: { a: actions.toggleAllStrings },
   });
 
   const rootName = CHROMATIC_TO_NOTE_NAME[root];

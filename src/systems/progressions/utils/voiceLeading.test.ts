@@ -3,7 +3,8 @@ import type { Voicing } from '@/shared/types/voicing';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Degree, Family, Mode } from '../types';
 import { chordInKey, PRESETS } from './harmony';
-import { moveCost, nearestVoicing, voiceLeadLoop } from './voiceLeading';
+import { nearestVoicing } from '@/shared/utils/voicings';
+import { moveCost, voiceLeadLoop } from './voiceLeading';
 
 function sequencesFor(
   key: number,

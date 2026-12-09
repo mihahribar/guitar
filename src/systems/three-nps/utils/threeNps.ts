@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { fretKey } from '@/shared/utils/fretPositions';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -13,7 +14,6 @@ const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);
 /** Every mode degree, in scale order */
 export const ALL_DEGREES: readonly ModeDegree[] = [0, 1, 2, 3, 4, 5, 6];
-const DEGREE_COUNT = ALL_DEGREES.length;
 
 /** Semitones from degree `degree` of the major scale to the next scale note */
 function stepAfter(degree: number): number {
@@ -111,16 +111,6 @@ export function findNearest(
   return best;
 }
 
-/** Move a mode degree `steps` scale degrees along, wrapping Locrian back to Ionian */
-export function rotateDegree(degree: ModeDegree, steps: number): ModeDegree {
-  return ((((degree + steps) % DEGREE_COUNT) + DEGREE_COUNT) % DEGREE_COUNT) as ModeDegree;
-}
-
-/** Selected degrees as a sorted, duplicate-free list */
-export function sortDegrees(degrees: readonly ModeDegree[]): ModeDegree[] {
-  return [...new Set(degrees)].sort((a, b) => a - b);
-}
-
 /** One pattern per selected mode — the occurrence nearest `anchorFret` — ordered up the neck */
 export function anchoredPatterns(
   sequence: readonly NpsPattern[],
@@ -157,17 +147,12 @@ export function visiblePatterns(
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
 }
 
-/** Stable string-fret key for membership lookups */
-export function npsPositionKey(stringIndex: number, fret: number): string {
-  return `${stringIndex}-${fret}`;
-}
-
 /** Map each fretboard position to the modes (degrees) of the patterns covering it */
 export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, ModeDegree[]> {
   const map = new Map<string, ModeDegree[]>();
   for (const pattern of patterns) {
     for (const { stringIndex, fret } of pattern.notes) {
-      const key = npsPositionKey(stringIndex, fret);
+      const key = fretKey(stringIndex, fret);
       const degrees = map.get(key);
       if (!degrees) {
         map.set(key, [pattern.degree]);
@@ -183,10 +168,4 @@ export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, M
 /** Solid colour for one mode, hard-edged stripes for positions shared by several */
 export function createModeStyle(degrees: readonly ModeDegree[]): CSSProperties | undefined {
   return createSplitColorStyle(degrees.map((degree) => MODES[degree].color));
-}
-
-/** Lowest and highest fret used by the given patterns */
-export function patternsFretRange(patterns: readonly NpsPattern[]): [number, number] | undefined {
-  const frets = patterns.flatMap((pattern) => pattern.notes.map((n) => n.fret));
-  return frets.length > 0 ? [Math.min(...frets), Math.max(...frets)] : undefined;
 }

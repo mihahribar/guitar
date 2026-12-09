@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isInRanges, pentatonicBoxRanges, positionKey } from './scaleOverlay';
+import { isInRanges, pentatonicBoxRanges } from './scaleOverlay';
 import { BLUE_NOTE } from '../constants/scales';
 import { buildCagedPositions } from '@/shared/utils/cagedPositions';
 import {
@@ -36,12 +36,6 @@ describe('absoluteOpenPitches', () => {
     expect(abs[2] - abs[3]).toBe(5); // D -> G
     expect(abs[1] - abs[2]).toBe(4); // G -> B
     expect(abs[0] - abs[1]).toBe(5); // B -> high E
-  });
-});
-
-describe('positionKey', () => {
-  it('builds a stable string-fret key', () => {
-    expect(positionKey(2, 13)).toBe('2-13');
   });
 });
 

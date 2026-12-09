@@ -1,14 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import type { VoicingSelection, VoicingSystem } from '../types/voicing';
+import { centerFret, fretKey, fretSpan } from '../utils/fretPositions';
 import { getNoteAtFret } from '../utils/musicTheory';
 import { createSplitColorStyle } from '../utils/splitColor';
-import {
-  buildVoicingPositionMap,
-  chordToneLabel,
-  visibleVoicings,
-  voicingPositionKey,
-  voicingsFretRange,
-} from '../utils/voicings';
+import { buildVoicingPositionMap, chordToneLabel, visibleVoicings } from '../utils/voicings';
 
 /**
  * Derived voicing data and fretboard callbacks for the current state.
@@ -34,14 +29,14 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
   const positionMap = useMemo(() => buildVoicingPositionMap(voicings), [voicings]);
 
   const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => positionMap.has(voicingPositionKey(stringIndex, fret)),
+    (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),
     [positionMap]
   );
 
   const getDotStyle = useCallback(
     (stringIndex: number, fret: number) =>
       createSplitColorStyle(
-        (positionMap.get(voicingPositionKey(stringIndex, fret)) ?? []).map(
+        (positionMap.get(fretKey(stringIndex, fret)) ?? []).map(
           (inversion) => system.inversions[inversion].color
         )
       ),
@@ -62,12 +57,12 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
     [shouldShowDot, root]
   );
 
-  const fretRange = useMemo(() => voicingsFretRange(voicings), [voicings]);
+  const fretRange = useMemo(
+    () => fretSpan(voicings.flatMap((voicing) => voicing.notes.map((note) => note.fret))),
+    [voicings]
+  );
 
-  const scrollToFret = useMemo(() => {
-    if (wholeNeck || !fretRange) return undefined;
-    return (fretRange[0] + fretRange[1]) / 2;
-  }, [wholeNeck, fretRange]);
+  const scrollToFret = wholeNeck ? undefined : centerFret(fretRange);
 
   return {
     fretRange,
