@@ -25,3 +25,6 @@ dist-ssr
 
 # don't commit covearage information
 coverage
+
+# Playwright MCP screenshots and snapshots
+.playwright-mcp
