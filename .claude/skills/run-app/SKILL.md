@@ -24,8 +24,8 @@ The `mcp__playwright__*` tools run a headless Chromium with an in-memory profile
 session.
 
 - `browser_navigate` to `<your URL>/<page>/`. Pages are listed in `APP_PAGES` in
-  `src/app/navigation/pages.ts`: `caged`, `3nps`, `triads`, `sevenths`, `chords`, `fifths`,
-  `progressions`, `rhythm`, `metronome`, `notes`.
+  `src/app/navigation/pages.ts`: `caged`, `3nps`, `triads`, `sevenths`, `arpeggios`,
+  `chords`, `fifths`, `progressions`, `rhythm`, `metronome`, `notes`.
 - `browser_snapshot` returns the accessibility tree with element refs. Use it to find and
   click chips and buttons. It is cheaper than a screenshot.
 - `browser_take_screenshot` when you need to see the fretboard itself: note colours, split
