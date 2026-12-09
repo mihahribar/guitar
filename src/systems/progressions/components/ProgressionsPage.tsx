@@ -31,7 +31,7 @@ export default function ProgressionsPage() {
   } = useProgressionLogic(state);
   useProgressionKeyboard(actions);
 
-  const keyName = `${KEY_NAMES[state.key]} major`;
+  const keyName = `${KEY_NAMES[state.mode][state.key]} ${state.mode}`;
   const showing = currentChord
     ? `${currentChord.name} (${currentChord.numeral})${nextChord ? `, then ${nextChord.name}` : ''}`
     : 'no chord';
@@ -48,7 +48,7 @@ export default function ProgressionsPage() {
       )}
 
       <FretboardDisplay
-        selectedRoot={KEY_NAMES[state.key]}
+        selectedRoot={KEY_NAMES[state.mode][state.key]}
         currentPattern={showing}
         showAllPatterns={false}
         showOverlay={false}

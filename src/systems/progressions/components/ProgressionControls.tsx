@@ -5,6 +5,7 @@ import {
 } from '@/shared/components/voicing/styles';
 import RootSelect from '@/shared/components/RootSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
+import type { Mode } from '../types';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import { chordInKey, DEGREES, KEY_NAMES, PRESETS } from '../utils/harmony';
 import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
@@ -14,13 +15,21 @@ const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 const smallButtonClass =
   'px-3 py-1.5 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-40 disabled:cursor-default';
 
-/** Every major key, spelled as its key signature spells it (Bb, not A#) */
-const KEY_OPTIONS = KEY_NAMES.map((label, value) => ({ value, label }));
+/** Every key of each mode, spelled as its key signature spells it (Bb, not A#) */
+const KEY_OPTIONS = {
+  major: KEY_NAMES.major.map((label, value) => ({ value, label })),
+  minor: KEY_NAMES.minor.map((label, value) => ({ value, label })),
+};
+
+const MODES: readonly { mode: Mode; label: string }[] = [
+  { mode: 'major', label: 'Major' },
+  { mode: 'minor', label: 'Minor' },
+];
 
 const segment = (active: boolean) =>
   `${segmentButtonClass} ${active ? segmentActiveClass : segmentIdleClass}`;
 
-/** Key, triads or 7ths, string set, presets and the progression builder */
+/** Key and its quality, triads or 7ths, string set, presets and the progression builder */
 export default function ProgressionControls({
   state,
   actions,
@@ -28,7 +37,7 @@ export default function ProgressionControls({
   state: ProgressionState;
   actions: ProgressionActions;
 }) {
-  const { key, family, degrees, stringSet } = state;
+  const { key, mode, family, degrees, stringSet } = state;
   const progressionId = degrees.join('-');
 
   return (
@@ -38,11 +47,27 @@ export default function ProgressionControls({
           <span className={labelClass}>Key</span>
           <RootSelect
             value={key}
-            options={KEY_OPTIONS}
+            options={KEY_OPTIONS[mode]}
             color={FAMILIES[family].inversions[0].color}
             onChange={actions.setKey}
-            ariaLabel="Select the major key"
+            ariaLabel={`Select the ${mode} key`}
           />
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <span className={labelClass}>Quality</span>
+          <div className={groupClass} role="group" aria-label="Major or minor key">
+            {MODES.map((option) => (
+              <button
+                key={option.mode}
+                onClick={() => actions.setMode(option.mode)}
+                className={segment(option.mode === mode)}
+                aria-pressed={option.mode === mode}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-col items-center gap-2">
@@ -83,7 +108,7 @@ export default function ProgressionControls({
       <div className="flex flex-col items-center gap-2">
         <span className={labelClass}>Progression</span>
         <div className={groupClass} role="group" aria-label="Common progressions">
-          {PRESETS.map((preset) => {
+          {PRESETS[mode].map((preset) => {
             const active = preset.degrees.join('-') === progressionId;
             return (
               <button
@@ -107,7 +132,7 @@ export default function ProgressionControls({
           aria-label="Add a chord"
         >
           {DEGREES.map((degree) => {
-            const chord = chordInKey(key, degree, family);
+            const chord = chordInKey(key, mode, degree, family);
             return (
               <button
                 key={degree}

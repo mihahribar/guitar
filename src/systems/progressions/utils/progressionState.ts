@@ -1,13 +1,13 @@
 /**
  * What the progressions page shows, how it changes, and how it reads and
- * writes its link: `key=Bb&chords=7&prog=2-5-1&set=dgbe&at=5`. Settings that
+ * writes its link: `key=Bb&q=minor&chords=7&prog=2-5-1&set=dgbe&at=5`. Settings that
  * match the defaults are left out of the link.
  */
 
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import { parseInteger, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
+import { parseEnum, parseInteger, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
 import { FAMILIES, FAMILY_ORDER } from '../system';
-import type { Degree, Family } from '../types';
+import type { Degree, Family, Mode } from '../types';
 import { chordInKey, KEY_NAMES } from './harmony';
 import { nearestVoicing } from './voiceLeading';
 
@@ -20,8 +20,9 @@ export const MIN_CHORDS = 2;
 const DEFAULT_DEGREES: readonly Degree[] = [2, 5, 1];
 
 export interface ProgressionState {
-  /** Pitch class of the major key (0 = C) */
+  /** Pitch class of the key note (0 = C) */
   key: number;
+  mode: Mode;
   family: Family;
   /** Scale degrees in order; repeats allowed, 0 to MAX_CHORDS while editing */
   degrees: Degree[];
@@ -35,6 +36,7 @@ export interface ProgressionState {
 
 export type ProgressionAction =
   | { type: 'SET_KEY'; payload: number }
+  | { type: 'SET_MODE'; payload: Mode }
   | { type: 'SET_FAMILY'; payload: Family }
   | { type: 'SET_STRING_SET'; payload: string }
   | { type: 'SETS_UP' }
@@ -54,7 +56,7 @@ export function firstChordSequence(state: ProgressionState) {
   const [first] = state.degrees;
   if (first === undefined) return [];
   return FAMILIES[state.family].sequence(
-    chordInKey(state.key, first, state.family),
+    chordInKey(state.key, state.mode, first, state.family),
     state.stringSet
   );
 }
@@ -66,10 +68,15 @@ function snapStart(state: ProgressionState, nearFret = state.startFret): Progres
 }
 
 /** ii-V-I in the key with the first chord at its lowest spot on the family's default set */
-export function initialProgression(key = 0, family: Family = 'triads'): ProgressionState {
+export function initialProgression(
+  key = 0,
+  family: Family = 'triads',
+  mode: Mode = 'major'
+): ProgressionState {
   return snapStart(
     {
       key,
+      mode,
       family,
       degrees: [...DEFAULT_DEGREES],
       stringSet: FAMILIES[family].defaultSet,
@@ -105,6 +112,9 @@ export function progressionReducer(
   switch (action.type) {
     case 'SET_KEY':
       return snapStart({ ...state, key: action.payload });
+    case 'SET_MODE':
+      // The degrees stay, so ii-V-I in major becomes ii°-V-i in minor
+      return snapStart({ ...state, mode: action.payload });
     case 'SET_FAMILY':
       if (action.payload === state.family) return state;
       return snapStart({
@@ -152,7 +162,8 @@ export function progressionReducer(
 
 function encodeAll(state: ProgressionState): URLSearchParams {
   return new URLSearchParams({
-    key: KEY_NAMES[state.key],
+    key: KEY_NAMES[state.mode][state.key],
+    q: state.mode,
     chords: FAMILIES[state.family].linkValue,
     prog: state.degrees.join('-'),
     set: state.stringSet,
@@ -166,7 +177,8 @@ export function encodeProgression(state: ProgressionState): URLSearchParams {
     // The first chord's lowest spot for this same key, progression and set
     snapStart({ ...state, startFret: 0 }, 0)
   );
-  defaults.set('key', KEY_NAMES[0]);
+  defaults.set('key', KEY_NAMES[state.mode][0]);
+  defaults.set('q', 'major');
   defaults.set('chords', FAMILIES.triads.linkValue);
   defaults.set('prog', DEFAULT_DEGREES.join('-'));
   defaults.set('set', FAMILIES[state.family].defaultSet);
@@ -190,6 +202,7 @@ function parseDegrees(value: string | null): Degree[] | undefined {
 /** Settings from a link; anything missing or unrecognised keeps its default */
 export function decodeProgression(params: URLSearchParams): ProgressionState {
   const key = parseRoot(params.get('key')) ?? 0;
+  const mode = parseEnum(params.get('q'), ['major', 'minor'] as const) ?? 'major';
   const family =
     FAMILY_ORDER.find((option) => FAMILIES[option].linkValue === params.get('chords')) ?? 'triads';
   const setName = params.get('set')?.toLowerCase();
@@ -198,6 +211,7 @@ export function decodeProgression(params: URLSearchParams): ProgressionState {
     FAMILIES[family].defaultSet;
   const state: ProgressionState = {
     key,
+    mode,
     family,
     degrees: parseDegrees(params.get('prog')) ?? [...DEFAULT_DEGREES],
     stringSet,

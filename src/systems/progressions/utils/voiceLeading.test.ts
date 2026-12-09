@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { Voicing } from '@/shared/types/voicing';
 import { FAMILIES, FAMILY_ORDER } from '../system';
-import type { Degree, Family } from '../types';
+import type { Degree, Family, Mode } from '../types';
 import { chordInKey, PRESETS } from './harmony';
 import { moveCost, nearestVoicing, voiceLeadLoop } from './voiceLeading';
 
-function sequencesFor(key: number, degrees: readonly Degree[], family: Family, set: string) {
-  return degrees.map((degree) => FAMILIES[family].sequence(chordInKey(key, degree, family), set));
+function sequencesFor(
+  key: number,
+  degrees: readonly Degree[],
+  family: Family,
+  set: string,
+  mode: Mode = 'major'
+) {
+  return degrees.map((degree) =>
+    FAMILIES[family].sequence(chordInKey(key, mode, degree, family), set)
+  );
 }
 
 /** Total move around the loop, last chord back to the first included */
@@ -60,15 +68,17 @@ describe('voiceLeadLoop', () => {
   const cases = FAMILY_ORDER.flatMap((family) =>
     FAMILIES[family].stringSets.flatMap((set) =>
       [0, 5, 7, 10].flatMap((key) =>
-        PRESETS.map((preset) => ({ family, set: set.id, key, preset }))
+        (['major', 'minor'] as const).flatMap((mode) =>
+          PRESETS[mode].map((preset) => ({ family, set: set.id, key, mode, preset }))
+        )
       )
     )
   );
 
   it.each(cases)(
-    '$preset.label in key $key, $family on $set: every start finds the cheapest loop',
-    ({ family, set, key, preset }) => {
-      const sequences = sequencesFor(key, preset.degrees, family, set);
+    '$preset.label in key $key $mode, $family on $set: every start finds the cheapest loop',
+    ({ family, set, key, mode, preset }) => {
+      const sequences = sequencesFor(key, preset.degrees, family, set, mode);
       for (const start of sequences[0]) {
         const path = voiceLeadLoop(sequences, start);
         expect(path).toHaveLength(preset.degrees.length);

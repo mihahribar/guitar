@@ -20,12 +20,12 @@ interface Dot {
  * other notes as dashed ghosts.
  */
 export function useProgressionLogic(state: ProgressionState) {
-  const { key, family, degrees, stringSet, startFret, step } = state;
+  const { key, mode, family, degrees, stringSet, startFret, step } = state;
   const info = FAMILIES[family];
 
   const chords: KeyChord[] = useMemo(
-    () => degrees.map((degree) => chordInKey(key, degree, family)),
-    [key, degrees, family]
+    () => degrees.map((degree) => chordInKey(key, mode, degree, family)),
+    [key, mode, degrees, family]
   );
 
   const path: Voicing[] = useMemo(() => {

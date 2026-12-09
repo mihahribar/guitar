@@ -118,6 +118,17 @@ describe('progressionReducer', () => {
     );
     expect(state).toMatchObject({ degrees: [1, 6, 4, 5], step: 0 });
   });
+
+  it('keeps the degrees and the place of the first chord when the key turns minor', () => {
+    const major = initialProgression(9);
+    const minor = run(major, { type: 'SET_MODE', payload: 'minor' });
+    expect(minor).toMatchObject({ key: 9, mode: 'minor', degrees: [2, 5, 1] });
+    const positions = firstChordSequence(minor).map((v) => v.position);
+    expect(positions).toContain(minor.startFret);
+    expect(Math.abs(minor.startFret - major.startFret)).toBeLessThanOrEqual(
+      Math.min(...positions.map((p) => Math.abs(p - major.startFret)))
+    );
+  });
 });
 
 describe('progression links', () => {
@@ -137,6 +148,20 @@ describe('progression links', () => {
     const query = encode(state);
     expect(query).toBe(`key=Bb&chords=7&prog=1-1-4-5&set=dgbe&at=${state.startFret}`);
     expect(decode(query)).toEqual(state);
+  });
+
+  it('writes a minor key as q=minor, spelled as minor keys are', () => {
+    const state = run(
+      initialProgression(8),
+      { type: 'SET_MODE', payload: 'minor' },
+      { type: 'SET_PROGRESSION', payload: [1, 6, 3, 7] }
+    );
+    const query = encode(state);
+    expect(query).toBe('key=G%23&q=minor&prog=1-6-3-7');
+    expect(decode(query)).toEqual(state);
+    expect(decode('key=Ab&q=minor').key).toBe(8);
+    expect(encode(decode('key=Ab&q=minor'))).toBe('key=G%23&q=minor');
+    expect(decode('q=dorian').mode).toBe('major');
   });
 
   it('reads a sharp key as the key name and a set name in any case', () => {

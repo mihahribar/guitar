@@ -12,7 +12,7 @@ An interactive web application for learning various guitar system with a modular
 - **3NPS Scale System** - Three-notes-per-string major scale in all 12 keys, as two-string "dominoes" or full six-string positions, one color per mode
 - **Triads** - Major, minor, diminished and augmented triads in every inversion on the four three-string sets, labelled by chord tone
 - **7ths** - Major 7, dominant 7, minor 7, minor 7♭5 and diminished 7 chords in every inversion, as drop 2 and drop 3 voicings on three four-string sets, labelled by chord tone
-- **Progressions** - The chords of any major key by Roman numeral (I ii iii IV V vi vii°, or Imaj7 ii7 … viiø7), stepped through one at a time with the next chord shown as a ghost, each voicing chosen so the fingers move as little as possible
+- **Progressions** - The chords of any major or minor key by Roman numeral (I ii iii IV V vi vii°, or i ii° III iv V VI VII in minor, as triads or seventh chords), stepped through one at a time with the next chord shown as a ghost, each voicing chosen so the fingers move as little as possible
 - **Notes** - Every place one note sits on the neck: pick it from a menu or tap any fret
 - **Circle of Fifths** - All 15 major and 15 minor keys, spelled correctly, with each key's signature on a staff, its relative key and its seven chords, each linking to the fretboard pages
 - **Pentatonic Scale Overlay** - Toggle to show major/minor pentatonic scale notes over chord shapes for music theory context, with a Blues option that adds the blue note (♭5 over minor, ♭3 over major)
@@ -137,9 +137,12 @@ set their own floor in that range; CI runs Node 24).
 
 ### Progressions
 
-- Click "Progressions" to see the chords of a major key connect
-- Pick a key (spelled as the key spells it, so F major shows Bb), and triads or 7ths
-- Pick a preset (ii-V-I, I-vi-IV-V, I-IV-V, I-V-vi-IV, vi-IV-I-V, I-vi-ii-V), or Clear and tap chords to build your own of 2 to 8 chords
+- Click "Progressions" to see the chords of a key connect
+- Pick a key, Major or Minor, and triads or 7ths. Chord names are spelled as the key spells them, so F major shows Bb
+- Minor keys play a major V (E in A minor), as most songs in minor do
+- Pick a preset, or Clear and tap chords to build your own of 2 to 8 chords
+- Major presets: ii-V-I, I-vi-IV-V, I-IV-V, I-V-vi-IV, vi-IV-I-V and I-vi-ii-V
+- Minor presets: ii°-V-i, i-iv-V, i-VI-III-VII, i-VII-VI-V, i-VI-VII and i-iv-VII-III
 - Pick one string set; every chord stays on it
 - The fretboard shows one chord in solid dots and the next chord as dashed ghosts; a ring marks a note the next chord keeps
 - Each chord's voicing is the one that moves the fingers least, around the whole loop back to the first chord
@@ -197,18 +200,18 @@ Opening the link restores the same setup, and reloading the page keeps yours.
 
 Settings left at their defaults are left out of the link. Links can also be written by hand:
 
-| Page                | Params                                                                                                     | Example                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| All fretboard pages | `key` root note (`G`, `F#` or `Fs`, `Bb`)                                                                  | `key=G`                                                      |
-| CAGED               | `q` major/minor, `pos` positions (or `all`), `penta=1` (with `blues=1`), `notes=1`, `scale` overlay        | `/caged/?key=G&q=minor&pos=0,2&scale=dorian`                 |
-| 3NPS                | `modes` by name, `pair` low string (6-2), `strings=all`, `at` fret, `neck=1`, `notes=1`                    | `/3nps/?key=A&modes=ionian,lydian&pair=5`                    |
-| Triads              | `q` quality, `inv` inversions (0-2), `sets` (EAD, ADG, DGB, GBE), `at`, `neck=1`, `notes=1`                | `/triads/?key=D&q=minor&inv=1,2&sets=DGB,GBE`                |
-| 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1`   | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
-| Chords              | `frets` low E to high E (`x32010`, or `x-10-12-12-11-x` past fret 9), `as` chosen name                     | `/chords/?frets=x32213&as=Am7%2FC`                           |
-| Fifths              | `key` tonic as spelled (`Gb` and `F#` are different keys), `q=minor`                                       | `/fifths/?key=Eb&q=minor`                                    |
-| Progressions        | `chords` (3 or 7), `prog` degrees 1-7 joined by `-`, `set` (a Triads or 7ths set), `at` first chord's fret | `/progressions/?key=Bb&chords=7&prog=2-5-1&set=dgbe`         |
-| Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`     | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
-| Notes               | `notes=1` note names                                                                                       | `/notes/?key=Bb&notes=1`                                     |
+| Page                | Params                                                                                                                      | Example                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| All fretboard pages | `key` root note (`G`, `F#` or `Fs`, `Bb`)                                                                                   | `key=G`                                                      |
+| CAGED               | `q` major/minor, `pos` positions (or `all`), `penta=1` (with `blues=1`), `notes=1`, `scale` overlay                         | `/caged/?key=G&q=minor&pos=0,2&scale=dorian`                 |
+| 3NPS                | `modes` by name, `pair` low string (6-2), `strings=all`, `at` fret, `neck=1`, `notes=1`                                     | `/3nps/?key=A&modes=ionian,lydian&pair=5`                    |
+| Triads              | `q` quality, `inv` inversions (0-2), `sets` (EAD, ADG, DGB, GBE), `at`, `neck=1`, `notes=1`                                 | `/triads/?key=D&q=minor&inv=1,2&sets=DGB,GBE`                |
+| 7ths                | `q` (maj7, dom7, min7, min7b5, dim7), `inv` (0-3), `sets` (e-dgb, adgb, dgbe), `at`, `neck=1`, `notes=1`                    | `/sevenths/?key=Bb&q=min7b5&sets=adgb`                       |
+| Chords              | `frets` low E to high E (`x32010`, or `x-10-12-12-11-x` past fret 9), `as` chosen name                                      | `/chords/?frets=x32213&as=Am7%2FC`                           |
+| Fifths              | `key` tonic as spelled (`Gb` and `F#` are different keys), `q=minor`                                                        | `/fifths/?key=Eb&q=minor`                                    |
+| Progressions        | `q` major/minor, `chords` (3 or 7), `prog` degrees 1-7 joined by `-`, `set` (a Triads or 7ths set), `at` first chord's fret | `/progressions/?key=Bb&chords=7&prog=2-5-1&set=dgbe`         |
+| Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`                      | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
+| Notes               | `notes=1` note names                                                                                                        | `/notes/?key=Bb&notes=1`                                     |
 
 Anything the app doesn't recognise falls back to its default, and `at` (the fret the selection
 sits near) snaps to the nearest real position.
