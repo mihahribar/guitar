@@ -82,6 +82,12 @@ export function noteParam(position: number): string {
   return letter + (accidentals > 0 ? '#' : 'b').repeat(Math.abs(accidentals));
 }
 
+/** Line-of-fifths position of a note name, e.g. `Bb` is -2, or nothing for a name that is not a note */
+export function notePosition(name: string | null): number | undefined {
+  const note = parseNoteName(name);
+  return note && NATURAL_FIFTHS[note.letter] + 7 * note.shift;
+}
+
 /** Pitch class, 0 = C */
 export function pitchClass(position: number): number {
   return mod(7 * position, 12);
@@ -194,9 +200,8 @@ export function decodeKey(params: URLSearchParams): MusicalKey {
  * not a note. A tonic past 7 accidentals becomes its enharmonic twin.
  */
 export function keyFromName(name: string | null, mode: KeyMode): MusicalKey | undefined {
-  const note = parseNoteName(name);
-  if (!note) return undefined;
-  const tonicPosition = NATURAL_FIFTHS[note.letter] + 7 * note.shift;
+  const tonicPosition = notePosition(name);
+  if (tonicPosition === undefined) return undefined;
   const fifths = tonicPosition - (mode === 'minor' ? MINOR_OFFSET : 0);
   return { fifths: wrapFifths(fifths), mode };
 }
