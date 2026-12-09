@@ -98,21 +98,24 @@ export const stepRandomChange = (
 };
 
 /**
- * Calculate timing offsets for each note within a beat
- * @param pattern - The pattern to calculate timings for
- * @param beatDurationMs - Duration of one beat in milliseconds
- * @returns Array of timing offsets in milliseconds for each note
+ * Clicks for one beat, each at a fraction of the beat: the metronome click on
+ * the beat when `playBeat` is on, and one click per played note of the
+ * pattern when `playNotes` is on. Rests stay silent.
  */
-export const calculateNoteTimings = (pattern: RhythmPattern, beatDurationMs: number): number[] => {
-  const timings: number[] = [];
-  let currentOffset = 0;
-
+export const rhythmClicksForBeat = (
+  pattern: RhythmPattern,
+  playNotes: boolean,
+  playBeat: boolean
+): { offset: number; kind: 'beat' | 'note' }[] => {
+  const clicks: { offset: number; kind: 'beat' | 'note' }[] = [];
+  if (playBeat) clicks.push({ offset: 0, kind: 'beat' });
+  if (!playNotes) return clicks;
+  let offset = 0;
   for (const note of pattern.notes) {
-    timings.push(currentOffset);
-    currentOffset += note.duration * beatDurationMs;
+    if (!note.isRest) clicks.push({ offset, kind: 'note' });
+    offset += note.duration;
   }
-
-  return timings;
+  return clicks;
 };
 
 /**
