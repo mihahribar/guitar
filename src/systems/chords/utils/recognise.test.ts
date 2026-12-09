@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { recognise } from './recognise';
+import { recognise, spellTone } from './recognise';
 import type { Recognition } from './recognise';
+import { CHORD_TYPES } from '../constants/chordTypes';
+import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import type { ChordShape } from '../types/chordBox';
 
 /** Shape written low E to high E, one character per string, as chord charts write it */
@@ -96,7 +98,7 @@ describe('recognise', () => {
     it('labels a #9 as #9, not as a minor 3rd', () => {
       const result = recognise(shape('x3234x'));
       if (result.kind !== 'chord') throw new Error(result.kind);
-      expect(result.readings[0].labels[1]).toEqual({ note: 'Eb', interval: '#9' });
+      expect(result.readings[0].labels[1]).toEqual({ note: 'D#', interval: '#9' });
     });
   });
 
@@ -138,5 +140,57 @@ describe('recognise', () => {
 
   it('spells black-key roots with flats', () => {
     expect(primary('x13331')).toBe('Bb');
+  });
+});
+
+describe('note spelling', () => {
+  const notes = (written: string) => {
+    const result = recognise(shape(written));
+    if (result.kind !== 'chord') throw new Error(result.kind);
+    return result.readings[0].labels
+      .filter((label) => label !== null)
+      .map((label) => label.note)
+      .reverse()
+      .join(' ');
+  };
+
+  it.each([
+    ['x13121', 'Bb F Ab Db F'],
+    ['244322', 'F# C# F# A# C# F#'],
+    ['x68876', 'Eb Bb Eb Gb Bb'],
+    ['x24442', 'B F# B D# F#'],
+    ['x32010', 'C E G C E'],
+  ])('%s names its tones from the root: %s', (written, expected) => {
+    expect(notes(written)).toBe(expected);
+  });
+
+  it('spells a power chord from its root, not its bass', () => {
+    // A fourth above the bass, so the upper Eb is the root and the bass Bb its fifth
+    const result = recognise(shape('x11xxx'));
+    if (result.kind !== 'dyad') throw new Error(result.kind);
+    expect(result.name).toBe('Eb5/Bb');
+    expect(result.labels.filter((label) => label !== null).map((label) => label.note)).toEqual([
+      'Eb',
+      'Bb',
+    ]);
+  });
+
+  it('spells every tone of every type on its own letter, at the right pitch', () => {
+    const LETTERS = 'CDEFGAB';
+    const NATURAL: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const pitch = ([letter, ...marks]: string) =>
+      (NATURAL[letter] + marks.reduce((sum, mark) => sum + (mark === '#' ? 1 : -1), 0) + 24) % 12;
+    for (let root = 0; root < 12; root++) {
+      for (const type of CHORD_TYPES) {
+        for (const [semitones, role] of Object.entries(type.tones)) {
+          const note = spellTone(root, role);
+          const where = `${role} of ${CHORD_NOTE_NAMES[root]}${type.suffix}`;
+          const degree = role === 'R' ? 1 : Number(role.replace(/[b#]/g, ''));
+          const rootLetter = LETTERS.indexOf(CHORD_NOTE_NAMES[root][0]);
+          expect(note[0], where).toBe(LETTERS[(rootLetter + degree - 1) % 7]);
+          expect(pitch(note), where).toBe((root + Number(semitones)) % 12);
+        }
+      }
+    }
   });
 });

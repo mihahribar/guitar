@@ -14,6 +14,7 @@ import {
   calculateChromaticDistance as interval,
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
+import { noteParam, notePosition } from '@/shared/utils/keys';
 import type { ChordShape, StringLabel } from '../types/chordBox';
 import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
 import type { ChordType } from '../constants/chordTypes';
@@ -52,15 +53,46 @@ interface Sounding {
   pitchClass: number;
 }
 
+/** Fifths above the root of each scale degree, 1 to 7 */
+const DEGREE_FIFTHS = [0, 2, 4, -1, 1, 3, 5];
+
+/**
+ * Note a chord tone names, spelled from its root and its role: the `b3` of
+ * Bb is Db and the `3` of B is D#. Each `b` lowers the degree a semitone and
+ * each `#` raises it, so a `bb7` is a double flat.
+ *
+ * @example
+ * ```typescript
+ * spellTone(10, 'b3'); // 'Db'
+ * spellTone(0, '#9'); // 'D#'
+ * ```
+ */
+export function spellTone(root: number, role: string): string {
+  const [, shifts, degree] = role.match(/^(b*|#*)(\d+)$/) ?? ['', '', '1'];
+  const shift = shifts.startsWith('#') ? shifts.length : -shifts.length;
+  const position =
+    notePosition(CHORD_NOTE_NAMES[root])! + DEGREE_FIFTHS[(Number(degree) - 1) % 7] + 7 * shift;
+  return noteParam(position);
+}
+
+/**
+ * Note and role per string. Notes are spelled from `root`, the note the roles
+ * count from; without one they take the fixed `CHORD_NOTE_NAMES`.
+ */
 function labelsFor(
   shape: ChordShape,
   sounding: readonly Sounding[],
-  role: (pitchClass: number) => string
+  role: (pitchClass: number) => string,
+  root?: number
 ): Labels {
   return shape.map((_, string) => {
     const note = sounding.find((entry) => entry.string === string);
     if (!note) return null;
-    return { note: CHORD_NOTE_NAMES[note.pitchClass], interval: role(note.pitchClass) };
+    const tone = role(note.pitchClass);
+    return {
+      note: root === undefined ? CHORD_NOTE_NAMES[note.pitchClass] : spellTone(root, tone),
+      interval: tone,
+    };
   });
 }
 
@@ -95,7 +127,8 @@ function readingsFor(
           labels: labelsFor(
             shape,
             sounding,
-            (pitchClass) => type.tones[interval(root, pitchClass)]
+            (pitchClass) => type.tones[interval(root, pitchClass)],
+            root
           ),
         },
         rank,
@@ -164,13 +197,13 @@ export function recognise(shape: ChordShape): Recognition {
       return {
         kind: 'dyad',
         name: chordName(root, '5', bass),
-        labels: labelsFor(shape, sounding, (pitchClass) => (pitchClass === root ? 'R' : '5')),
+        labels: labelsFor(shape, sounding, (pitchClass) => (pitchClass === root ? 'R' : '5'), root),
       };
     }
     return {
       kind: 'dyad',
       name: INTERVAL_NAMES[semitones],
-      labels: labelsFor(shape, sounding, fromBass),
+      labels: labelsFor(shape, sounding, fromBass, bass),
     };
   }
 
