@@ -5,19 +5,37 @@
  * into a single unified interface.
  */
 
-import { useState, useCallback, useMemo, useEffect, useRef, useReducer } from 'react';
+import { useState, useCallback, useMemo, useRef, useReducer } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import type { RhythmPattern, UseRhythmGameReturn, PanelIndex, BeatIndex } from '../types';
 import { ALL_PATTERNS, METRONOME_CONSTANTS } from '../constants';
-import { useRhythmCycler } from './useRhythmCycler';
-import { useSubdivisionAudio } from './useSubdivisionAudio';
+import { useClickScheduler, type ClickSound } from '@/shared/hooks/useClickScheduler';
 import {
   getRandomPattern,
   getRandomPatternExcept,
   randomPoolReducer,
+  rhythmClicksForBeat,
   stepRandomChange,
 } from '../utils/rhythmUtils';
 import { decodeRhythm, encodeRhythm } from '../utils/urlState';
+
+/** The metronome click is percussive, the note click smoother */
+const CLICK_SOUNDS: Record<'beat' | 'note', ClickSound> = {
+  beat: {
+    frequency: METRONOME_CONSTANTS.METRONOME_CLICK_FREQUENCY,
+    volume: METRONOME_CONSTANTS.METRONOME_CLICK_VOLUME,
+    length: METRONOME_CONSTANTS.METRONOME_CLICK_DURATION,
+    wave: 'triangle',
+    fadeTo: 0.01,
+  },
+  note: {
+    frequency: METRONOME_CONSTANTS.NOTE_CLICK_FREQUENCY,
+    volume: METRONOME_CONSTANTS.NOTE_CLICK_VOLUME,
+    length: METRONOME_CONSTANTS.NOTE_CLICK_DURATION,
+    wave: 'sine',
+    fadeTo: 0.01,
+  },
+};
 
 /**
  * Main hook for the rhythm game feature
@@ -92,73 +110,51 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
     [randomChangeMode, panels, poolPatterns]
   );
 
-  // Beat cycling hook
+  // The swap waits a beat after Start, as the player reads the panels
+  const skipNextBeatRef = useRef(false);
+
+  // Clicks booked ahead on the audio clock; settings are read as each beat is booked
   const {
-    currentBeat,
     isPlaying,
-    start: startCycling,
-    stop: stopCycling,
-  } = useRhythmCycler({
-    bpm,
-    onBeat: handleBeat,
-  });
-
-  // Audio playback hook
-  const { playPatternClicks, playBeatClick, stopClicks, initAudio } = useSubdivisionAudio({
-    enabled: playAudio,
-    bpm,
-  });
-
-  /**
-   * Play audio when beat changes:
-   * - If playMetronome is enabled: play beat click for timing reference
-   * - If playAudio is enabled: play pattern subdivisions (respects rests)
-   */
-  useEffect(() => {
-    if (currentBeat !== null && isPlaying) {
-      // Play metronome beat click if enabled
-      if (playMetronome) {
-        playBeatClick();
+    currentBeat,
+    start: startClicks,
+    stop: stopClicks,
+  } = useClickScheduler(
+    (previous) => {
+      const beat = previous === null ? 0 : (previous + 1) % panels.length;
+      return {
+        beat,
+        length: 60 / bpm,
+        clicks: rhythmClicksForBeat(panels[beat], playAudio, playMetronome).map(
+          ({ offset, kind }) => ({ offset, sound: CLICK_SOUNDS[kind] })
+        ),
+      };
+    },
+    (beat) => {
+      if (skipNextBeatRef.current) {
+        skipNextBeatRef.current = false;
+        return;
       }
-
-      // Play pattern subdivisions if enabled (respects rests)
-      if (playAudio) {
-        const currentPattern = panels[currentBeat];
-        playPatternClicks(currentPattern);
-      }
+      handleBeat(beat as BeatIndex);
     }
-  }, [currentBeat, panels, playAudio, playMetronome, isPlaying, playBeatClick, playPatternClicks]);
+  );
 
   /**
-   * Stop audio when playback is disabled or game stops
-   */
-  useEffect(() => {
-    if (!playAudio || !isPlaying) {
-      stopClicks();
-    }
-  }, [playAudio, isPlaying, stopClicks]);
-
-  /**
-   * Start the rhythm game
-   * Initializes audio context first (requires user gesture for mobile)
+   * Start the rhythm game; must run inside a click or key press, or the audio stays muted
    */
   const start = useCallback(async () => {
-    // Initialize and resume AudioContext within user gesture for mobile compatibility
-    await initAudio();
-
-    // Start the beat cycler
-    startCycling();
-  }, [startCycling, initAudio]);
+    skipNextBeatRef.current = true;
+    await startClicks();
+  }, [startClicks]);
 
   /**
    * Stop the rhythm game
    */
   const stop = useCallback(() => {
-    stopCycling();
     stopClicks();
     pendingChangeRef.current = null;
     setChangedPanels([]);
-  }, [stopCycling, stopClicks]);
+  }, [stopClicks]);
 
   /**
    * Toggle play/pause
@@ -236,7 +232,7 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       panels,
       changedPanels,
       isPlaying,
-      currentBeat,
+      currentBeat: currentBeat as BeatIndex | null,
       randomChangeMode,
       playAudio,
       playMetronome,

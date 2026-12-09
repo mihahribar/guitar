@@ -6,6 +6,7 @@ import {
   getRandomChangeBeat,
   getRandomPatternExcept,
   randomPoolReducer,
+  rhythmClicksForBeat,
   stepRandomChange,
 } from './rhythmUtils';
 
@@ -106,5 +107,22 @@ describe('pattern names on a beat', () => {
   it('leaves names without a beat count alone', () => {
     expect(getPatternNameOnBeat(find('rest-three-sixteenths'), 4)).toBe('· e & a');
     expect(getPatternNameOnBeat(find('triplet'), 4)).toBe('Triplet');
+  });
+});
+
+describe('rhythmClicksForBeat', () => {
+  const rest = ALL_PATTERNS.find((pattern) => pattern.id === 'rest-three-sixteenths')!;
+
+  it('clicks each played note at its place in the beat, skipping rests', () => {
+    expect(rhythmClicksForBeat(rest, true, false)).toEqual([
+      { offset: 0.25, kind: 'note' },
+      { offset: 0.5, kind: 'note' },
+      { offset: 0.75, kind: 'note' },
+    ]);
+  });
+
+  it('adds the beat click on its own, and plays nothing with both off', () => {
+    expect(rhythmClicksForBeat(rest, false, true)).toEqual([{ offset: 0, kind: 'beat' }]);
+    expect(rhythmClicksForBeat(rest, false, false)).toEqual([]);
   });
 });

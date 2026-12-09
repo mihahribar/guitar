@@ -6,7 +6,7 @@
 import type { RhythmPattern } from '@/shared/types/rhythm';
 import { CLICK_SOUNDS, METRONOME_CONSTANTS, TEMPO_MARKINGS } from '../constants';
 
-export type ClickKind = keyof typeof CLICK_SOUNDS;
+type ClickKind = keyof typeof CLICK_SOUNDS;
 
 interface Click {
   /** Start of the click as a fraction of the beat, 0 is on the beat */
