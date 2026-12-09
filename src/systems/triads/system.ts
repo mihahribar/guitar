@@ -1,6 +1,6 @@
 import type { StringIndex } from '@/shared/types/core';
 import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared/types/voicing';
-import { CHROMATIC_TO_NOTE_NAME } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES } from '@/shared/utils/musicTheory';
 import { createVoicingSelection } from '@/shared/utils/voicingSelection';
 import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '@/shared/constants/triads';
 import { TRIADS_HELP } from './constants/help';
@@ -48,7 +48,7 @@ export const TRIADS: VoicingSystem<TriadQuality, Inversion, StringIndex> = {
       ? ['G-B strings are a major third apart: shapes crossing them shift up one fret']
       : [],
   chordName: (root, quality) =>
-    `${CHROMATIC_TO_NOTE_NAME[root]} ${TRIAD_QUALITIES[quality].name.toLowerCase()}`,
+    `${NOTE_NAMES[root]} ${TRIAD_QUALITIES[quality].name.toLowerCase()}`,
   nouns: { chord: 'triad', shape: 'triad', qualityGroup: 'Triad quality selector' },
   help: TRIADS_HELP,
 };

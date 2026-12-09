@@ -7,7 +7,7 @@ import CAGEDNavigation from './CAGEDNavigation';
 import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
-import { CHROMATIC_TO_NOTE_NAME, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
 import { isInRanges, pentatonicBoxRanges as boxRangesFor } from '../utils/scaleOverlay';
@@ -61,7 +61,7 @@ export default function CAGEDVisualizer() {
   } = state;
 
   // Use custom hooks for music theory logic and calculations
-  const rootName = CHROMATIC_TO_NOTE_NAME[root];
+  const rootName = NOTE_NAMES[root];
   const cagedSequence = useCAGEDSequence(root);
 
   // Entries of the (extended) CAGED walk that are currently drawn. The shape letter

@@ -1,3 +1,4 @@
+import { accidentals } from '@/shared/utils/accidentals';
 import type { KeyMode } from '@/shared/utils/keys';
 import { segmentClass } from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
@@ -13,8 +14,8 @@ const smallButtonClass =
 
 /** Every key of each mode, spelled as its key signature spells it (Bb, not A#) */
 const KEY_OPTIONS = {
-  major: KEY_NAMES.major.map((label, value) => ({ value, label })),
-  minor: KEY_NAMES.minor.map((label, value) => ({ value, label })),
+  major: KEY_NAMES.major.map((name, value) => ({ value, label: accidentals(name) })),
+  minor: KEY_NAMES.minor.map((name, value) => ({ value, label: accidentals(name) })),
 };
 
 const MODES: readonly { mode: KeyMode; label: string }[] = [

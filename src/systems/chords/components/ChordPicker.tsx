@@ -7,6 +7,7 @@
  * names no chord.
  */
 
+import { accidentals } from '@/shared/utils/accidentals';
 import { useState } from 'react';
 import PillSelect from '@/shared/components/PillSelect';
 import { CHORD_NOTE_NAMES } from '../constants/noteNames';
@@ -25,11 +26,11 @@ const PICKER_COLOR = 'bg-blue-600 dark:bg-blue-500';
 
 const ROOT_CHOICES = CHORD_NOTE_NAMES.map((name, pitchClass) => ({
   value: pitchClass,
-  label: name,
+  label: accidentals(name),
 }));
 const TYPE_CHOICES = CHORD_TYPES.map((chordType, index) => ({
   value: index,
-  label: chordType.suffix || 'major',
+  label: accidentals(chordType.suffix) || 'major',
 }));
 
 function ChordPicker({ active, onPick }: ChordPickerProps) {
@@ -74,7 +75,7 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
           value={active?.bass}
           options={bassOptions.map((pitchClass) => ({
             value: pitchClass,
-            label: pitchClass === root ? 'Root' : `/${CHORD_NOTE_NAMES[pitchClass]}`,
+            label: pitchClass === root ? 'Root' : `/${accidentals(CHORD_NOTE_NAMES[pitchClass])}`,
           }))}
           onChange={(value) => pick({ root, type, bass: value })}
           colorClass={PICKER_COLOR}
@@ -82,7 +83,7 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
       </div>
       {unplayable && (
         <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
-          No playable shape for {unplayable}.
+          No playable shape for {accidentals(unplayable)}.
         </p>
       )}
     </div>

@@ -3,7 +3,7 @@ import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitches';
 import SelectionLegend from '@/shared/components/SelectionLegend';
 import type { StringIndex } from '@/shared/types/core';
-import { CHROMATIC_TO_NOTE_NAME, STRING_NAMES } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, STRING_NAMES } from '@/shared/utils/musicTheory';
 import { G_B_LOW_STRING, MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree } from '../types';
 
@@ -32,14 +32,13 @@ function ThreeNpsToggles({
   onToggleAllStrings,
   onToggleShowAllNotes,
 }: ThreeNpsTogglesProps) {
-  const rootName = CHROMATIC_TO_NOTE_NAME[root];
+  const rootName = NOTE_NAMES[root];
   const pair = STRING_PAIRS.find((p) => p.low === lowString) ?? STRING_PAIRS[0];
   const stringsLabel = allStrings
     ? 'all strings'
     : `strings ${pair.label} (${STRING_NAMES[pair.low]}–${STRING_NAMES[pair.high]})`;
   const crossesGB = allStrings || lowString === G_B_LOW_STRING;
-  const modeRootName = (degree: ModeDegree) =>
-    CHROMATIC_TO_NOTE_NAME[(root + MAJOR_SCALE_STEPS[degree]) % 12];
+  const modeRootName = (degree: ModeDegree) => NOTE_NAMES[(root + MAJOR_SCALE_STEPS[degree]) % 12];
 
   const soloDegree = degrees.length === 1 ? degrees[0] : undefined;
   const allSelected = degrees.length === MODES.length;

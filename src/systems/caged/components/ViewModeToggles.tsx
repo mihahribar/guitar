@@ -5,7 +5,7 @@ import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 
 interface ViewModeTogglesProps {
-  /** Name of the chord root, e.g. "F#" */
+  /** Name of the chord root as shown, e.g. "F♯" */
   rootName: string;
   chordQuality: ChordQuality;
   /** How many CAGED positions are currently drawn */

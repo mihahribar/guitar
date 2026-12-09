@@ -1,3 +1,4 @@
+import { accidentals } from '@/shared/utils/accidentals';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
@@ -31,7 +32,7 @@ export default function ProgressionsPage() {
   } = useProgressionLogic(state);
   useProgressionKeyboard(actions);
 
-  const keyName = `${KEY_NAMES[state.mode][state.key]} ${state.mode}`;
+  const keyName = `${accidentals(KEY_NAMES[state.mode][state.key])} ${state.mode}`;
   const showing = currentChord
     ? `${currentChord.name} (${currentChord.numeral})${nextChord ? `, then ${nextChord.name}` : ''}`
     : 'no chord';

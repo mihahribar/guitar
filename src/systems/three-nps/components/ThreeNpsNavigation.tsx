@@ -4,7 +4,7 @@ import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import { segmentClass } from '@/shared/components/voicing/styles';
 import type { StringIndex } from '@/shared/types/core';
-import { CHROMATIC_TO_NOTE_NAME, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree } from '../types';
 
@@ -85,7 +85,7 @@ function ThreeNpsNavigation({
         <PatternChips
           ariaLabel="Mode selector"
           chips={MODES.map((mode, index) => {
-            const startNote = CHROMATIC_TO_NOTE_NAME[(root + MAJOR_SCALE_STEPS[index]) % 12];
+            const startNote = NOTE_NAMES[(root + MAJOR_SCALE_STEPS[index]) % 12];
             return {
               id: mode.name,
               label: mode.short,
