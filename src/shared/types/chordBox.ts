@@ -13,11 +13,3 @@ export interface StringLabel {
   note: string;
   interval: string;
 }
-
-/** A finger laid across several strings at one fret */
-export interface Barre {
-  fret: number;
-  /** String indexes the barre covers, inclusive (index 0 = high E) */
-  fromString: number;
-  toString: number;
-}

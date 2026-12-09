@@ -11,14 +11,13 @@
  *
  * With `onShapeChange` the box is also the input: an ARIA grid with one tab
  * stop, a roving focus cell, and tap or keyboard edits. Without it the box is
- * a read-only picture, which the chord dictionary will use with `fingers` and
- * `barres`.
+ * a read-only picture.
  */
 
 import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { UI_CONSTANTS } from '../constants/fretboard';
-import type { Barre, ChordShape, StringLabel } from '../types/chordBox';
+import type { ChordShape, StringLabel } from '../types/chordBox';
 import { BOX_FRETS, MAX_WINDOW_START, setString, tapCell, tapNut } from '../utils/chordBox';
 
 interface ChordBoxProps {
@@ -35,9 +34,6 @@ interface ChordBoxProps {
   onWindowChange?: (start: number) => void;
   /** Note and interval under each string, index 0 = high E */
   labels?: readonly (StringLabel | null)[];
-  /** Finger number in each fretted dot, index 0 = high E */
-  fingers?: readonly (number | null)[];
-  barres?: readonly Barre[];
   /** Accessible name of the box, e.g. "Chord box" */
   label: string;
 }
@@ -83,8 +79,6 @@ function ChordBox({
   onShapeChange,
   onWindowChange,
   labels,
-  fingers,
-  barres,
   label,
 }: ChordBoxProps) {
   const editable = onShapeChange !== undefined;
@@ -211,25 +205,6 @@ function ChordBox({
         />
       ))}
 
-      {barres
-        ?.filter((barre) => barre.fret >= windowStart && barre.fret < windowStart + BOX_FRETS)
-        .map((barre) => {
-          const y = rowY(barre.fret - windowStart + 1);
-          const x1 = Math.min(stringX(barre.fromString), stringX(barre.toString));
-          const x2 = Math.max(stringX(barre.fromString), stringX(barre.toString));
-          return (
-            <rect
-              key={`barre-${barre.fret}-${barre.fromString}`}
-              x={x1 - DOT_RADIUS}
-              y={y - DOT_RADIUS}
-              width={x2 - x1 + DOT_RADIUS * 2}
-              height={DOT_RADIUS * 2}
-              rx={DOT_RADIUS}
-              className="fill-blue-600 dark:fill-blue-500"
-            />
-          );
-        })}
-
       {strings.map((string) => {
         const fret = shape[string];
         const x = stringX(string);
@@ -275,27 +250,14 @@ function ChordBox({
             </text>
           );
         }
-        const finger = fingers?.[string];
         return (
-          <g key={`dot-${string}`}>
-            <circle
-              cx={x}
-              cy={rowY(row)}
-              r={DOT_RADIUS}
-              className="fill-blue-600 dark:fill-blue-500"
-            />
-            {finger != null && (
-              <text
-                x={x}
-                y={rowY(row)}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="fill-white text-[14px] font-semibold"
-              >
-                {finger}
-              </text>
-            )}
-          </g>
+          <circle
+            key={`dot-${string}`}
+            cx={x}
+            cy={rowY(row)}
+            r={DOT_RADIUS}
+            className="fill-blue-600 dark:fill-blue-500"
+          />
         );
       })}
 
