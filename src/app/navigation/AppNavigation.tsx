@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ShareButton from '@/shared/components/ShareButton';
 import ThemeToggle from '../theme/ThemeToggle';
 import HandednessToggle from '../handedness/HandednessToggle';
+import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';
 import { useNavigation } from './navigationContext';
 import { initialSidebarCollapsed, labelForPage, NAV_GROUPS } from './navItems';
 import type { AppPage } from './pages';
@@ -97,6 +98,7 @@ function PageList({
 export default function AppNavigation() {
   const { currentPage, navigateTo } = useNavigation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [settingsHelpOpen, setSettingsHelpOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(() => {
     // Storage throws in private windows and when site data is blocked
@@ -159,7 +161,6 @@ export default function AppNavigation() {
         <p className="flex-1 font-medium text-gray-800 dark:text-gray-100" aria-live="polite">
           {labelForPage(currentPage)}
         </p>
-        <ShareButton />
       </header>
 
       {/* Mobile: drawer */}
@@ -194,8 +195,19 @@ export default function AppNavigation() {
             <PageList compact={false} currentPage={currentPage} onSelect={selectFromDrawer} />
           </nav>
           <div className="flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <ShareButton />
             <ThemeToggle />
             <HandednessToggle />
+            {/* The help is not a <dialog>, so it can't sit above one. Closing the drawer
+                here, before the help renders, also lets the help keep focus: closing it
+                in the effect would hand focus back to the menu button afterwards. */}
+            <SettingsHelpButton
+              onClick={() => {
+                drawerRef.current?.close();
+                setDrawerOpen(false);
+                setSettingsHelpOpen(true);
+              }}
+            />
           </div>
         </div>
       </dialog>
@@ -242,13 +254,15 @@ export default function AppNavigation() {
           <PageList compact={collapsed} currentPage={currentPage} onSelect={navigateTo} />
         </nav>
         <div
-          className={`flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center'}`}
+          className={`flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}
         >
-          <ShareButton messagePosition="above" />
+          <ShareButton />
           <ThemeToggle />
           <HandednessToggle />
+          <SettingsHelpButton onClick={() => setSettingsHelpOpen(true)} />
         </div>
       </aside>
+      <SettingsHelp isOpen={settingsHelpOpen} onClose={() => setSettingsHelpOpen(false)} />
     </>
   );
 }
