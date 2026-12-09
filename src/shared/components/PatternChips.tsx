@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { navButtonClass } from './voicing/styles';
+import { useHandedness } from '../hooks/handedness';
 
 interface PatternChip {
   id: string;
@@ -66,15 +67,21 @@ export default function PatternChips({
   const activeCount = chips.filter((chip) => chip.active).length;
   const allNouns = all ? `${all.noun}s` : '';
 
+  // The left button moves the pattern left on screen, which is up the neck when left-handed
+  const { leftHanded } = useHandedness();
+  const down = { onClick: onPrevious, label: 'Move selection down the neck' };
+  const up = { onClick: onNext, label: 'Move selection up the neck' };
+  const [leftButton, rightButton] = leftHanded ? [up, down] : [down, up];
+
   return (
     <div className="flex flex-col items-center">
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={onPrevious}
+          onClick={leftButton.onClick}
           className={navButtonClass}
-          aria-label="Move selection down the neck"
-          title="Move selection down the neck (←)"
+          aria-label={leftButton.label}
+          title={`${leftButton.label} (←)`}
         >
           <Chevron d="M15 19l-7-7 7-7" />
         </button>
@@ -126,10 +133,10 @@ export default function PatternChips({
 
         <button
           type="button"
-          onClick={onNext}
+          onClick={rightButton.onClick}
           className={navButtonClass}
-          aria-label="Move selection up the neck"
-          title="Move selection up the neck (→)"
+          aria-label={rightButton.label}
+          title={`${rightButton.label} (→)`}
         >
           <Chevron d="M9 5l7 7-7 7" />
         </button>

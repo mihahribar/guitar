@@ -2,6 +2,7 @@ import { memo } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import { navButtonClass } from '@/shared/components/voicing/styles';
+import { useHandedness } from '@/shared/hooks/handedness';
 import { ROOTS } from '../constants';
 import { rootName } from '../utils/notes';
 
@@ -34,6 +35,12 @@ function NotesNavigation({
   onPreviousRoot,
   onNextRoot,
 }: NotesNavigationProps) {
+  // The left button moves the dots left on screen, which is up the neck when left-handed
+  const { leftHanded } = useHandedness();
+  const down = { onClick: onPreviousRoot, label: 'Move down a semitone' };
+  const up = { onClick: onNextRoot, label: 'Move up a semitone' };
+  const [leftButton, rightButton] = leftHanded ? [up, down] : [down, up];
+
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
       <div className="flex flex-col items-center gap-4">
@@ -43,10 +50,10 @@ function NotesNavigation({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={onPreviousRoot}
+                onClick={leftButton.onClick}
                 className={navButtonClass}
-                aria-label="Move down a semitone"
-                title="Move down a semitone (←)"
+                aria-label={leftButton.label}
+                title={`${leftButton.label} (←)`}
               >
                 <ArrowIcon path="M15 19l-7-7 7-7" />
               </button>
@@ -60,10 +67,10 @@ function NotesNavigation({
 
               <button
                 type="button"
-                onClick={onNextRoot}
+                onClick={rightButton.onClick}
                 className={navButtonClass}
-                aria-label="Move up a semitone"
-                title="Move up a semitone (→)"
+                aria-label={rightButton.label}
+                title={`${rightButton.label} (→)`}
               >
                 <ArrowIcon path="M9 5l7 7-7 7" />
               </button>

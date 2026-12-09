@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ShareButton from '@/shared/components/ShareButton';
 import ThemeToggle from '../theme/ThemeToggle';
+import HandednessToggle from '../handedness/HandednessToggle';
 import { useNavigation } from './navigationContext';
 import { initialSidebarCollapsed, labelForPage, NAV_GROUPS } from './navItems';
 import type { AppPage } from './pages';
@@ -192,8 +193,9 @@ export default function AppNavigation() {
           <nav className="flex-1 overflow-y-auto" aria-label="Pages">
             <PageList compact={false} currentPage={currentPage} onSelect={selectFromDrawer} />
           </nav>
-          <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
             <ThemeToggle />
+            <HandednessToggle />
           </div>
         </div>
       </dialog>
@@ -244,6 +246,7 @@ export default function AppNavigation() {
         >
           <ShareButton messagePosition="above" />
           <ThemeToggle />
+          <HandednessToggle />
         </div>
       </aside>
     </>

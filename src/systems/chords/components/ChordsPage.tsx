@@ -13,6 +13,7 @@ import ChordBox from './ChordBox';
 import Kbd from '@/shared/components/Kbd';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
+import { useHandedness } from '@/shared/hooks/handedness';
 import { MAX_WINDOW_START } from '../utils/chordBox';
 import { CHORDS_HELP } from '../constants';
 import { useChords } from '../hooks/useChords';
@@ -34,6 +35,7 @@ function ControlGroup({ title, children }: { title: string; children: ReactNode 
 }
 
 export default function ChordsPage() {
+  const { leftHanded } = useHandedness();
   const {
     shape,
     setShape,
@@ -69,7 +71,7 @@ export default function ChordsPage() {
               onShapeChange={setShape}
               onWindowChange={setWindowStart}
               labels={labels}
-              label="Chord box: strings from low E on the left, frets down from the nut"
+              label={`Chord box: strings from low E on the ${leftHanded ? 'right' : 'left'}, frets down from the nut`}
             />
           </section>
 
