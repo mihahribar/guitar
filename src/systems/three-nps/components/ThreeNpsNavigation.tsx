@@ -1,7 +1,8 @@
 import { memo } from 'react';
+import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
-import { navButtonClass, segmentClass } from '@/shared/components/voicing/styles';
+import { segmentClass } from '@/shared/components/voicing/styles';
 import type { StringIndex } from '@/shared/types/core';
 import { CHROMATIC_TO_NOTE_NAME, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
@@ -21,9 +22,6 @@ interface ThreeNpsNavigationProps {
   onToggleAllModes: () => void;
 }
 
-const modeButtonClass =
-  'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
-
 function ThreeNpsNavigation({
   root,
   lowString,
@@ -38,7 +36,6 @@ function ThreeNpsNavigation({
   onToggleAllModes,
 }: ThreeNpsNavigationProps) {
   const allSelected = degrees.length === MODES.length;
-  const isLastSelected = (degree: ModeDegree) => degrees.length === 1 && degrees[0] === degree;
 
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
@@ -85,104 +82,40 @@ function ThreeNpsNavigation({
         </div>
 
         {/* Mode selection — any number of modes can be shown at once */}
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onPrevious}
-              className={navButtonClass}
-              aria-label="Move selection down the neck"
-              title="Move selection down the neck (←)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-
-            <div
-              className="flex flex-wrap justify-center gap-1.5"
-              role="group"
-              aria-label="Mode selector"
-            >
-              {MODES.map((mode, index) => {
-                const modeDegree = index as ModeDegree;
-                const isActive = degrees.includes(modeDegree);
-                const startNote = CHROMATIC_TO_NOTE_NAME[(root + MAJOR_SCALE_STEPS[index]) % 12];
-                return (
-                  <button
-                    key={mode.name}
-                    onClick={(event) =>
-                      event.shiftKey ? onSoloMode(modeDegree) : onToggleMode(modeDegree)
-                    }
-                    className={`${modeButtonClass} ${
-                      isActive
-                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white'
-                        : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
-                    } ${isLastSelected(modeDegree) ? 'cursor-default' : ''}`}
-                    style={{ backgroundColor: mode.color }}
-                    aria-pressed={isActive}
-                    aria-label={`${startNote} ${mode.name}`}
-                    title={`${startNote} ${mode.name} (${index + 1}, ⇧ for this mode only)`}
-                  >
-                    <div className="leading-none">{mode.short}</div>
-                    <div className="absolute bottom-0.5 right-1 text-[9px] leading-none opacity-90 font-mono">
-                      {startNote}
-                    </div>
-                  </button>
-                );
-              })}
-
-              <button
-                onClick={onToggleAllModes}
-                className={`${modeButtonClass} ${
-                  allSelected
-                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white'
-                    : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
-                }`}
-                aria-pressed={allSelected}
-                aria-label={allSelected ? 'Show one mode only' : 'Show all modes'}
-                title={allSelected ? 'Show one mode only (0)' : 'Show all modes (0)'}
-              >
-                All
-              </button>
-            </div>
-
-            <button
-              onClick={onNext}
-              className={navButtonClass}
-              aria-label="Move selection up the neck"
-              title="Move selection up the neck (→)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
-            <span>Tap modes to stack them •</span>
-            <Kbd>1-7</Kbd>
-            <span>to toggle,</span>
-            <Kbd>⇧1-7</Kbd>
-            <span>for one •</span>
-            <span>walk the neck with</span>
-            <Kbd>←→</Kbd>
-            {!allStrings && (
-              <>
-                <span>• change strings with</span>
-                <Kbd>↑↓</Kbd>
-              </>
-            )}
-          </div>
-        </div>
+        <PatternChips
+          ariaLabel="Mode selector"
+          chips={MODES.map((mode, index) => {
+            const startNote = CHROMATIC_TO_NOTE_NAME[(root + MAJOR_SCALE_STEPS[index]) % 12];
+            return {
+              id: mode.name,
+              label: mode.short,
+              sublabel: startNote,
+              color: mode.color,
+              active: degrees.includes(index as ModeDegree),
+              ariaLabel: `${startNote} ${mode.name}`,
+              title: `${startNote} ${mode.name} (${index + 1}, ⇧ for this mode only)`,
+            };
+          })}
+          onToggle={(index) => onToggleMode(index as ModeDegree)}
+          onSolo={(index) => onSoloMode(index as ModeDegree)}
+          all={{ active: allSelected, onToggle: onToggleAllModes, noun: 'mode' }}
+          onPrevious={onPrevious}
+          onNext={onNext}
+        >
+          <span>Tap modes to stack them •</span>
+          <Kbd>1-7</Kbd>
+          <span>to toggle,</span>
+          <Kbd>⇧1-7</Kbd>
+          <span>for one •</span>
+          <span>walk the neck with</span>
+          <Kbd>←→</Kbd>
+          {!allStrings && (
+            <>
+              <span>• change strings with</span>
+              <Kbd>↑↓</Kbd>
+            </>
+          )}
+        </PatternChips>
       </div>
     </div>
   );

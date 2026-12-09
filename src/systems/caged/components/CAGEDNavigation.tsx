@@ -1,7 +1,7 @@
 import { memo } from 'react';
+import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
-import { navButtonClass } from '@/shared/components/voicing/styles';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import type { ChordQuality, CAGEDPosition } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
@@ -61,86 +61,32 @@ function CAGEDNavigation({
         </div>
 
         {/* CAGED Position Selection — any number of positions can be shown at once */}
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-3">
-            {/* Previous Button */}
-            <button
-              onClick={onPreviousPosition}
-              className={navButtonClass}
-              aria-label="Move selection down the neck"
-              title="Move selection down the neck (←)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-
-            {/* Shape Position Selector */}
-            <div
-              className="flex flex-wrap justify-center gap-1.5"
-              role="group"
-              aria-label="CAGED shape selector"
-            >
-              {cagedSequence.map(({ shape, basePosition }, index) => {
-                const isActive = selectedPositions.includes(index);
-                return (
-                  <button
-                    key={`${shape}-${basePosition}`}
-                    onClick={(event) =>
-                      event.shiftKey ? onSoloPosition(index) : onTogglePosition(index)
-                    }
-                    className={`relative w-10 h-10 rounded-md text-white text-sm font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer ${
-                      isActive
-                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white'
-                        : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
-                    }`}
-                    style={{ backgroundColor: CAGED_SHAPES_BY_QUALITY[chordQuality][shape].color }}
-                    aria-pressed={isActive}
-                    aria-label={`${shape} shape at fret ${basePosition}, position ${index + 1} of ${cagedSequence.length}`}
-                    title={`${shape} shape — fret ${basePosition}${
-                      index < 9 ? ` (${index + 1}, ⇧ for this shape only)` : ''
-                    }`}
-                  >
-                    <div className="text-sm leading-none">{shape}</div>
-                    <div className="absolute bottom-0.5 right-1 text-[9px] leading-none opacity-90 font-mono">
-                      {basePosition}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Next Button */}
-            <button
-              onClick={onNextPosition}
-              className={navButtonClass}
-              aria-label="Move selection up the neck"
-              title="Move selection up the neck (→)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
-            <span>Tap positions to stack them •</span>
-            <Kbd>1-9</Kbd>
-            <span>to toggle,</span>
-            <Kbd>⇧1-9</Kbd>
-            <span>for one • walk the neck with</span>
-            <Kbd>←→</Kbd>
-          </div>
-        </div>
+        <PatternChips
+          ariaLabel="CAGED shape selector"
+          chips={cagedSequence.map(({ shape, basePosition }, index) => ({
+            id: `${shape}-${basePosition}`,
+            label: shape,
+            sublabel: String(basePosition),
+            color: CAGED_SHAPES_BY_QUALITY[chordQuality][shape].color,
+            active: selectedPositions.includes(index),
+            ariaLabel: `${shape} shape at fret ${basePosition}, position ${index + 1} of ${cagedSequence.length}`,
+            title: `${shape} shape — fret ${basePosition}${
+              index < 9 ? ` (${index + 1}, ⇧ for this shape only)` : ''
+            }`,
+          }))}
+          onToggle={onTogglePosition}
+          onSolo={onSoloPosition}
+          onPrevious={onPreviousPosition}
+          onNext={onNextPosition}
+          chipSizeClass="w-10 h-10 text-sm"
+        >
+          <span>Tap positions to stack them •</span>
+          <Kbd>1-9</Kbd>
+          <span>to toggle,</span>
+          <Kbd>⇧1-9</Kbd>
+          <span>for one • walk the neck with</span>
+          <Kbd>←→</Kbd>
+        </PatternChips>
       </div>
     </div>
   );

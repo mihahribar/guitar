@@ -1,8 +1,9 @@
+import PatternChips from '../PatternChips';
 import Kbd from '../Kbd';
 import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
-import { navButtonClass, segmentClass } from './styles';
+import { segmentClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -20,9 +21,6 @@ interface VoicingNavigationProps<Q extends string, I extends number, S extends s
   onSoloInversion: (inversion: I) => void;
   onToggleAllInversions: () => void;
 }
-
-const inversionButtonClass =
-  'relative w-11 h-11 rounded-md text-white text-xs font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
 
 export default function VoicingNavigation<
   Q extends string,
@@ -46,7 +44,6 @@ export default function VoicingNavigation<
 }: VoicingNavigationProps<Q, I, S>) {
   const { inversions: INVERSIONS, qualities, nouns } = system;
   const allSelected = inversions.length === INVERSIONS.length;
-  const isLastInversion = (inversion: I) => inversions.length === 1 && inversions[0] === inversion;
 
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
@@ -114,96 +111,32 @@ export default function VoicingNavigation<
         </div>
 
         {/* Inversion selection: any number can be shown at once */}
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onPrevious}
-              className={navButtonClass}
-              aria-label="Move selection down the neck"
-              title="Move selection down the neck (←)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-
-            <div
-              className="flex flex-wrap justify-center gap-1.5"
-              role="group"
-              aria-label="Inversion selector"
-            >
-              {INVERSIONS.map((info, index) => {
-                const inversion = index as I;
-                const isActive = inversions.includes(inversion);
-                return (
-                  <button
-                    key={info.name}
-                    onClick={(event) =>
-                      event.shiftKey ? onSoloInversion(inversion) : onToggleInversion(inversion)
-                    }
-                    className={`${inversionButtonClass} ${
-                      isActive
-                        ? 'scale-110 shadow-lg focus:ring-white ring-2 ring-white'
-                        : 'opacity-40 hover:opacity-75 focus:ring-gray-400'
-                    } ${isLastInversion(inversion) ? 'cursor-default' : ''}`}
-                    style={{ backgroundColor: info.color }}
-                    aria-pressed={isActive}
-                    aria-label={info.name}
-                    title={`${info.name} (${index + 1}, ⇧ for this inversion only)`}
-                  >
-                    {info.short}
-                  </button>
-                );
-              })}
-
-              <button
-                onClick={onToggleAllInversions}
-                className={`${inversionButtonClass} ${
-                  allSelected
-                    ? 'bg-indigo-600 dark:bg-indigo-500 scale-110 shadow-lg focus:ring-white ring-2 ring-white'
-                    : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
-                }`}
-                aria-pressed={allSelected}
-                aria-label={allSelected ? 'Show one inversion only' : 'Show all inversions'}
-                title={allSelected ? 'Show one inversion only (0)' : 'Show all inversions (0)'}
-              >
-                All
-              </button>
-            </div>
-
-            <button
-              onClick={onNext}
-              className={navButtonClass}
-              aria-label="Move selection up the neck"
-              title="Move selection up the neck (→)"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
-            <span>Tap inversions and string sets to stack them •</span>
-            <Kbd>1-{INVERSIONS.length}</Kbd>
-            <span>to toggle,</span>
-            <Kbd>⇧1-{INVERSIONS.length}</Kbd>
-            <span>for one •</span>
-            <span>walk the neck with</span>
-            <Kbd>←→</Kbd>
-            <span>• shift strings with</span>
-            <Kbd>↑↓</Kbd>
-          </div>
-        </div>
+        <PatternChips
+          ariaLabel="Inversion selector"
+          chips={INVERSIONS.map((info, index) => ({
+            id: info.name,
+            label: info.short,
+            color: info.color,
+            active: inversions.includes(index as I),
+            ariaLabel: info.name,
+            title: `${info.name} (${index + 1}, ⇧ for this inversion only)`,
+          }))}
+          onToggle={(index) => onToggleInversion(index as I)}
+          onSolo={(index) => onSoloInversion(index as I)}
+          all={{ active: allSelected, onToggle: onToggleAllInversions, noun: 'inversion' }}
+          onPrevious={onPrevious}
+          onNext={onNext}
+        >
+          <span>Tap inversions and string sets to stack them •</span>
+          <Kbd>1-{INVERSIONS.length}</Kbd>
+          <span>to toggle,</span>
+          <Kbd>⇧1-{INVERSIONS.length}</Kbd>
+          <span>for one •</span>
+          <span>walk the neck with</span>
+          <Kbd>←→</Kbd>
+          <span>• shift strings with</span>
+          <Kbd>↑↓</Kbd>
+        </PatternChips>
       </div>
     </div>
   );
