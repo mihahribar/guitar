@@ -26,7 +26,7 @@ const SEGMENT_ACTIVE = {
   progression: 'bg-cyan-700 text-white shadow-sm focus:ring-cyan-600',
 } as const;
 
-export type SegmentAccent = keyof typeof SEGMENT_ACTIVE;
+type SegmentAccent = keyof typeof SEGMENT_ACTIVE;
 
 /** Classes of one button in a segmented switch */
 export function segmentClass(active: boolean, accent: SegmentAccent): string {

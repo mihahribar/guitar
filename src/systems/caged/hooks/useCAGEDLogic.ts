@@ -40,7 +40,7 @@ import { getPentatonicIntervals } from '@/shared/utils/chordUtils';
  * ```typescript
  * const { shapePositions, getShapeFret, createGradientStyle } = useCAGEDLogic(0, 'major', cagedSequence);
  *
- * // Get C shape fret position on low E string (string 0)
+ * // Get the C shape fret on the high E string (string 0)
  * const fret = getShapeFret('C', 0, shapePositions['C']);
  *
  * // Create gradient style for overlapping shapes
@@ -84,7 +84,7 @@ export function useCAGEDLogic(
   /**
    * Calculate the actual fret number for a CAGED shape at a specific string
    * @param shapeKey - CAGED shape letter (C, A, G, E, D)
-   * @param stringIndex - Guitar string index (0 = low E, 5 = high E)
+   * @param stringIndex - Guitar string index (0 = high E, 5 = low E)
    * @param basePosition - Base fret position for this shape
    * @returns Fret number to play, or -1 if string not played
    */

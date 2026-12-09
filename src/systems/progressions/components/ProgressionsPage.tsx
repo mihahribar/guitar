@@ -12,7 +12,7 @@ import ProgressionStrip from './ProgressionStrip';
 const never = () => false;
 
 /**
- * Chords in a major key, one at a time: the current chord as solid dots, the
+ * Chords in a major or minor key, one at a time: the current chord as solid dots, the
  * next chord as dashed ghosts, and a ring on each note the next chord keeps.
  * Each chord's voicing is chosen so the fingers move as little as possible.
  */

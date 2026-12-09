@@ -10,7 +10,7 @@ import ArpeggiosNavigation from './ArpeggiosNavigation';
 import ArpeggiosToggles from './ArpeggiosToggles';
 
 /**
- * Seventh arpeggios in the five CAGED positions
+ * Triad and seventh arpeggios in the five CAGED positions
  *
  * Each position shows every chord tone inside one CAGED shape's fret window,
  * labelled by chord tone and coloured by shape. Any number of shapes can be
