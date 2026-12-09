@@ -67,6 +67,7 @@ function ThreeNpsNavigation({
               >
                 {STRING_PAIRS.map((pair) => (
                   <button
+                    type="button"
                     key={pair.low}
                     onClick={() => onStringPairChange(pair.low)}
                     className={segmentClass(pair.low === lowString, 'strings')}

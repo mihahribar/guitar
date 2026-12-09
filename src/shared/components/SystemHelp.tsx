@@ -21,6 +21,7 @@ export default function SystemHelp({ content }: SystemHelpProps) {
       <p className="text-sm text-gray-500 dark:text-gray-400">
         {content.teaser}{' '}
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
           className="font-medium text-blue-600 dark:text-blue-400 hover:underline focus:underline focus:outline-none cursor-pointer"
         >

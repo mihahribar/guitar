@@ -60,6 +60,7 @@ function PageList({
               return (
                 <li key={page}>
                   <button
+                    type="button"
                     onClick={() => onSelect(page)}
                     className={`
                       w-full rounded-lg font-medium transition-colors duration-200 cursor-pointer
@@ -145,6 +146,7 @@ export default function AppNavigation() {
       {/* Mobile: top bar */}
       <header className="md:hidden flex items-center gap-2 h-14 px-2 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
         <button
+          type="button"
           onClick={() => setDrawerOpen(true)}
           className={iconButtonClass}
           aria-label="Open menu"
@@ -179,6 +181,7 @@ export default function AppNavigation() {
               Fretboard Lab 🎸
             </span>
             <button
+              type="button"
               onClick={() => setDrawerOpen(false)}
               className={iconButtonClass}
               aria-label="Close menu"
@@ -217,6 +220,7 @@ export default function AppNavigation() {
         </div>
         {/* Sits on the sidebar's right border, level with the logo; the sticky aside positions it */}
         <button
+          type="button"
           onClick={toggleCollapsed}
           className="
             absolute z-10 top-4 right-0 translate-x-1/2

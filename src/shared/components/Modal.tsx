@@ -82,6 +82,7 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
             {title}
           </h2>
           <button
+            type="button"
             ref={closeButtonRef}
             onClick={onClose}
             className="
@@ -94,7 +95,13 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
             "
             aria-label="Close"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              aria-hidden="true"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"

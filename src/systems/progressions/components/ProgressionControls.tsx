@@ -52,6 +52,7 @@ export default function ProgressionControls({
           <div className={groupClass} role="group" aria-label="Major or minor key">
             {MODES.map((option) => (
               <button
+                type="button"
                 key={option.mode}
                 onClick={() => actions.setMode(option.mode)}
                 className={segmentClass(
@@ -71,6 +72,7 @@ export default function ProgressionControls({
           <div className={groupClass} role="group" aria-label="Triads or seventh chords">
             {FAMILY_ORDER.map((option) => (
               <button
+                type="button"
                 key={option}
                 onClick={() => actions.setFamily(option)}
                 className={segmentClass(option === family, 'chords')}
@@ -87,6 +89,7 @@ export default function ProgressionControls({
           <div className={groupClass} role="group" aria-label="String set">
             {FAMILIES[family].stringSets.map((set) => (
               <button
+                type="button"
                 key={set.id}
                 onClick={() => actions.setStringSet(set.id)}
                 className={segmentClass(set.id === stringSet, 'strings')}
@@ -108,6 +111,7 @@ export default function ProgressionControls({
             const active = preset.degrees.join('-') === progressionId;
             return (
               <button
+                type="button"
                 key={preset.label}
                 onClick={() => actions.setProgression(preset.degrees)}
                 className={segmentClass(active, 'progression')}
@@ -131,6 +135,7 @@ export default function ProgressionControls({
             const chord = chordInKey(key, mode, degree, family);
             return (
               <button
+                type="button"
                 key={degree}
                 onClick={() => actions.appendDegree(degree)}
                 disabled={degrees.length >= MAX_CHORDS}
@@ -145,6 +150,7 @@ export default function ProgressionControls({
         </div>
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={actions.removeLast}
             disabled={degrees.length === 0}
             className={smallButtonClass}
@@ -152,6 +158,7 @@ export default function ProgressionControls({
             Remove last
           </button>
           <button
+            type="button"
             onClick={actions.clear}
             disabled={degrees.length === 0}
             className={smallButtonClass}

@@ -99,6 +99,7 @@ export default function MetronomePage() {
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               className={stepButton}
               onClick={() => metronome.changeBpmBy(-1)}
               disabled={bpm <= MIN_BPM}
@@ -120,6 +121,7 @@ export default function MetronomePage() {
               aria-valuetext={`${bpm} BPM, ${tempoMarking(bpm)}`}
             />
             <button
+              type="button"
               className={stepButton}
               onClick={() => metronome.changeBpmBy(1)}
               disabled={bpm >= MAX_BPM}
@@ -131,6 +133,7 @@ export default function MetronomePage() {
 
           <div className="flex justify-center gap-3">
             <button
+              type="button"
               onClick={metronome.togglePlay}
               className={`w-36 py-3 rounded-xl font-semibold text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
                 isPlaying
@@ -141,6 +144,7 @@ export default function MetronomePage() {
               {isPlaying ? 'Stop' : 'Start'}
             </button>
             <button
+              type="button"
               onClick={metronome.tap}
               className="w-28 py-3 rounded-xl font-semibold cursor-pointer bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label="Tap tempo: tap in time to set the BPM"
@@ -188,6 +192,7 @@ export default function MetronomePage() {
                 const selected = option.id === subdivision.id;
                 return (
                   <button
+                    type="button"
                     key={option.id}
                     onClick={() => metronome.setSubdivision(option)}
                     aria-pressed={selected}

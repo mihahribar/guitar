@@ -16,7 +16,13 @@ const NOTE_OPTIONS = ROOTS.map((root) => ({ value: root.pc, label: rootName(root
 
 function ArrowIcon({ path }: { path: string }) {
   return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg
+      aria-hidden="true"
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={path} />
     </svg>
   );
@@ -36,6 +42,7 @@ function NotesNavigation({
             <span className="text-xs text-gray-600 dark:text-gray-400">Note</span>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={onPreviousRoot}
                 className={navButtonClass}
                 aria-label="Move down a semitone"
@@ -52,6 +59,7 @@ function NotesNavigation({
               />
 
               <button
+                type="button"
                 onClick={onNextRoot}
                 className={navButtonClass}
                 aria-label="Move up a semitone"

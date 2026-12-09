@@ -130,6 +130,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
 
         {/* Start/Stop button */}
         <button
+          type="button"
           onClick={onTogglePlay}
           className={`
             flex-1 px-6 py-3 rounded-lg
@@ -148,7 +149,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
           <span className="flex items-center justify-center gap-2">
             {isPlaying ? (
               <>
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <rect x="6" y="4" width="4" height="16" rx="1" />
                   <rect x="14" y="4" width="4" height="16" rx="1" />
                 </svg>
@@ -156,7 +157,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
               </>
             ) : (
               <>
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z" />
                 </svg>
                 Start
@@ -168,6 +169,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
         {/* Randomize, split with a button that picks the patterns it draws from */}
         <div className="flex rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
           <button
+            type="button"
             onClick={onRandomizeAll}
             className="
               pl-3 pr-2.5 sm:pl-4 sm:pr-3 py-3 rounded-l-lg
@@ -180,7 +182,13 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
             aria-label="Randomize all patterns"
           >
             <span className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -193,6 +201,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
             </span>
           </button>
           <button
+            type="button"
             onClick={onOpenRandomPool}
             className="
               relative px-2 rounded-r-lg
@@ -206,7 +215,13 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
             aria-label={`Choose patterns to randomize from, ${randomPoolSize} of ${ALL_PATTERNS.length} selected`}
             title="Choose patterns"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              aria-hidden="true"
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"

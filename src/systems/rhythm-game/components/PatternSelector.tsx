@@ -77,6 +77,7 @@ export const PatternSelector: React.FC<PatternSelectorProps> = ({
             {onSelectAll && onSelectNone && (
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={onSelectAll}
                   disabled={selectedIds.length === ALL_PATTERNS.length}
                   className={SELECT_BUTTON_CLASSES}
@@ -84,6 +85,7 @@ export const PatternSelector: React.FC<PatternSelectorProps> = ({
                   Select all
                 </button>
                 <button
+                  type="button"
                   onClick={onSelectNone}
                   disabled={selectedIds.length === 0}
                   className={SELECT_BUTTON_CLASSES}
@@ -110,6 +112,7 @@ export const PatternSelector: React.FC<PatternSelectorProps> = ({
               <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
                 {onSelectCategory ? (
                   <button
+                    type="button"
                     onClick={() => onSelectCategory(category)}
                     className="
                       -mx-1 px-1 rounded
@@ -134,6 +137,7 @@ export const PatternSelector: React.FC<PatternSelectorProps> = ({
                   const isSelected = selectedIds.includes(pattern.id);
                   return (
                     <button
+                      type="button"
                       key={pattern.id}
                       onClick={(event) => onSelect(pattern, event)}
                       className={`

@@ -26,6 +26,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
 
   return (
     <button
+      type="button"
       onClick={onSelectPattern}
       className={`
         relative
