@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { fretKey } from '@/shared/utils/fretPositions';
+import { fretKey, nearest } from '@/shared/utils/fretPositions';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -101,14 +101,11 @@ export function findNearest(
   degree: ModeDegree,
   anchorFret: number
 ): NpsPattern | undefined {
-  let best: NpsPattern | undefined;
-  for (const pattern of sequence) {
-    if (pattern.degree !== degree) continue;
-    if (!best || Math.abs(pattern.startFret - anchorFret) < Math.abs(best.startFret - anchorFret)) {
-      best = pattern;
-    }
-  }
-  return best;
+  return nearest(
+    sequence.filter((pattern) => pattern.degree === degree),
+    (pattern) => pattern.startFret,
+    anchorFret
+  );
 }
 
 /** One pattern per selected mode — the occurrence nearest `anchorFret` — ordered up the neck */
