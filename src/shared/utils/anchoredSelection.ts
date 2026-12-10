@@ -17,7 +17,7 @@ interface AnchoredState {
   anchorFret: number;
 }
 
-export interface AnchoredSelectionConfig<S extends AnchoredState, Id, Item> {
+interface AnchoredSelectionConfig<S extends AnchoredState, Id, Item> {
   /** Every id in order; the walk rotates the selection around this list */
   allIds: readonly Id[];
   getIds: (state: S) => readonly Id[];
