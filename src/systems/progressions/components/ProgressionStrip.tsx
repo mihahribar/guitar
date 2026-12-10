@@ -1,4 +1,5 @@
 import Kbd from '@/shared/components/Kbd';
+import { useHandedness } from '@/shared/hooks/handedness';
 import { navButtonClass, progressionActiveClass } from '@/shared/components/voicing/styles';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import type { KeyChord } from '../utils/harmony';
@@ -25,6 +26,12 @@ export default function ProgressionStrip({
   step: number;
   actions: ProgressionActions;
 }) {
+  // The left button moves the first chord left on screen, which is up the neck when left-handed
+  const { leftHanded } = useHandedness();
+  const down = { onClick: actions.firstPrevious, label: 'Move the first chord down the neck' };
+  const up = { onClick: actions.firstNext, label: 'Move the first chord up the neck' };
+  const [leftButton, rightButton] = leftHanded ? [up, down] : [down, up];
+
   if (chords.length === 0) return null;
 
   return (
@@ -80,20 +87,20 @@ export default function ProgressionStrip({
       <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
         <button
           type="button"
-          onClick={actions.firstPrevious}
+          onClick={leftButton.onClick}
           className={navButtonClass}
-          aria-label="Move the first chord down the neck"
-          title="Move the first chord down the neck (⇧←)"
+          aria-label={leftButton.label}
+          title={`${leftButton.label} (⇧←)`}
         >
           {chevron(LEFT)}
         </button>
         <span>Move the starting chord</span>
         <button
           type="button"
-          onClick={actions.firstNext}
+          onClick={rightButton.onClick}
           className={navButtonClass}
-          aria-label="Move the first chord up the neck"
-          title="Move the first chord up the neck (⇧→)"
+          aria-label={rightButton.label}
+          title={`${rightButton.label} (⇧→)`}
         >
           {chevron(RIGHT)}
         </button>
