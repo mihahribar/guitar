@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Modal from '@/shared/components/Modal';
-import { ShareIcon } from '@/shared/components/ShareButton';
+import { ShareIcon } from './ShareButton';
 import { NeckIcon } from '../handedness/HandednessToggle';
 import { MoonIcon, SunIcon } from '../theme/ThemeToggle';
 
