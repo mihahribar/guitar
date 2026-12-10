@@ -11,8 +11,7 @@
 import { withoutDefaults } from '@/shared/utils/urlParams';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import type { ChordShape, FretState } from '../types/chordBox';
-
-const STRING_COUNT = 6;
+import { STRING_COUNT } from './chordBox';
 
 interface ChordsSettings {
   /** One fret state per string, index 0 = high E */

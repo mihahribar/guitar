@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
-import { fretKey } from '@/shared/utils/fretPositions';
+import { fretKey, nearest } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
@@ -68,17 +68,11 @@ function findNearest(
   shape: ChordType,
   anchorFret: number
 ): ArpeggioPosition | undefined {
-  let best: ArpeggioPosition | undefined;
-  for (const position of sequence) {
-    if (position.shape !== shape) continue;
-    if (
-      !best ||
-      Math.abs(position.basePosition - anchorFret) < Math.abs(best.basePosition - anchorFret)
-    ) {
-      best = position;
-    }
-  }
-  return best;
+  return nearest(
+    sequence.filter((position) => position.shape === shape),
+    (position) => position.basePosition,
+    anchorFret
+  );
 }
 
 /** One position per selected shape, the one nearest `anchorFret`, ordered up the neck */

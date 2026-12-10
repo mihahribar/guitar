@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { decodeKey, noteParam, scaleNotes, type KeyMode } from '@/shared/utils/keys';
 import { parseRoot } from '@/shared/utils/urlParams';
 import type { Degree } from '../types';
-import { chordInKey, DEGREES, KEY_NAMES, PRESETS, SCALES, spellScale } from './harmony';
+import { KEY_NAMES } from '@/shared/utils/keys';
+import { chordInKey, DEGREES, PRESETS, SCALES, spellScale } from './harmony';
 
 /** Harmonic minor: natural minor with its 7th raised, the scale minor keys take V from */
 const HARMONIC_MINOR = [0, 2, 3, 5, 7, 8, 11];

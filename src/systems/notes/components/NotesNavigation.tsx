@@ -3,8 +3,8 @@ import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import { navButtonClass } from '@/shared/components/voicing/styles';
 import { useHandedness } from '@/shared/hooks/handedness';
-import { ROOTS } from '../constants';
-import { rootName } from '../utils/notes';
+import { accidentals } from '@/shared/utils/accidentals';
+import { KEY_NAMES } from '@/shared/utils/keys';
 
 interface NotesNavigationProps {
   rootPc: number;
@@ -13,7 +13,8 @@ interface NotesNavigationProps {
   onNextRoot: () => void;
 }
 
-const NOTE_OPTIONS = ROOTS.map((root) => ({ value: root.pc, label: rootName(root) }));
+// Each note spelled as its major key is: flats for D♭ E♭ A♭ B♭, a sharp only for F♯
+const NOTE_OPTIONS = KEY_NAMES.major.map((name, value) => ({ value, label: accidentals(name) }));
 
 function ArrowIcon({ path }: { path: string }) {
   return (

@@ -9,7 +9,8 @@ import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { parseEnum, parseInteger, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Degree, Family } from '../types';
-import { chordInKey, KEY_NAMES } from './harmony';
+import { KEY_NAMES } from '@/shared/utils/keys';
+import { chordInKey } from './harmony';
 import { nearestVoicing } from '@/shared/utils/voicings';
 
 /** The most chords a progression holds */

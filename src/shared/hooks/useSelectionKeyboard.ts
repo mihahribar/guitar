@@ -33,7 +33,7 @@ export function patternFromKey(
 }
 
 /**
- * Keyboard shortcuts shared by the pattern pages (3NPS, Arpeggios, Triads, 7ths)
+ * Keyboard shortcuts shared by the pattern pages (CAGED, 3NPS, Arpeggios, Triads, 7ths)
  *
  * @keyboardShortcuts
  * - Arrow Left/Right: walk the whole selection down/up the neck, swapped when
@@ -41,7 +41,7 @@ export function patternFromKey(
  * - Arrow Up/Down: the page's own step, when it has one
  * - 1-N: add or remove a pattern; Shift+1-N shows that pattern on its own
  * - 0: select every pattern, or collapse back to the leading one
- * - Space: toggle whole neck
+ * - Space: toggle whole neck (CAGED passes its select-all here)
  * - N: toggle note names on the whole fretboard
  */
 export function useSelectionKeyboard(keys: SelectionKeyboard) {

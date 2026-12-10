@@ -4,7 +4,8 @@ import { segmentClass } from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { ProgressionActions } from '../hooks/useProgressionState';
-import { chordInKey, DEGREES, KEY_NAMES, PRESETS } from '../utils/harmony';
+import { KEY_NAMES } from '@/shared/utils/keys';
+import { chordInKey, DEGREES, PRESETS } from '../utils/harmony';
 import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
 
 const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1';

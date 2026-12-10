@@ -13,6 +13,18 @@ import { parseEnum, parseNoteName, withoutDefaults } from './urlParams';
 
 export type KeyMode = 'major' | 'minor';
 
+/**
+ * The twelve keys of each mode as usually written, indexed by pitch class, in
+ * ASCII as links write them; `accidentals()` turns them into ♭ and ♯ for display.
+ * Each name is the one with fewer accidentals in its key signature, so the
+ * minor keys differ from the major ones: C#m (4 sharps), not Dbm, and G#m (5
+ * sharps), not Abm (7 flats).
+ */
+export const KEY_NAMES: Record<KeyMode, readonly string[]> = {
+  major: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+  minor: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'],
+};
+
 export interface MusicalKey {
   /** Signature: sharps when positive, flats when negative, -7 to 7 */
   fifths: number;
@@ -49,6 +61,9 @@ const MAJOR_SCALE_CHORDS: readonly { offset: number; quality: TriadQuality }[] =
   { offset: 3, quality: 'minor' },
   { offset: 5, quality: 'diminished' },
 ];
+
+/** Fifths above the tonic of each major scale degree, 1 to 7, e.g. the 4th (F in C) is -1 */
+export const MAJOR_SCALE_FIFTHS: readonly number[] = MAJOR_SCALE_CHORDS.map(({ offset }) => offset);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /** The natural minor scale starts on the sixth degree of its relative major */
 const MINOR_START_DEGREE = 5;

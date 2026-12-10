@@ -19,9 +19,9 @@ import {
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
 import type { ChordShape, FretState } from '../types/chordBox';
+import { STRING_COUNT } from './chordBox';
 import type { ChordSpec } from './recognise';
 
-const STRING_COUNT = 6;
 /** Frets one hand covers without a stretch */
 const HAND_SPAN = 4;
 const MAX_FINGERS = 4;
