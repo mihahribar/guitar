@@ -6,7 +6,7 @@ import { PROGRESSIONS_HELP } from '../constants/help';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
 import { useProgressionLogic } from '../hooks/useProgressionLogic';
 import { useProgressionState } from '../hooks/useProgressionState';
-import { KEY_NAMES } from '../utils/harmony';
+import { KEY_NAMES } from '@/shared/utils/keys';
 import ProgressionControls from './ProgressionControls';
 import ProgressionStrip from './ProgressionStrip';
 

@@ -8,7 +8,8 @@ import { ROOT_COLOR } from '@/shared/components/voicing/styles';
 import { NOTES_HELP } from '../constants';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
-import { rootForPitch, rootName } from '../utils/notes';
+import { accidentals } from '@/shared/utils/accidentals';
+import { KEY_NAMES } from '@/shared/utils/keys';
 import NotesNavigation from './NotesNavigation';
 
 const rootStyle = { backgroundColor: ROOT_COLOR };
@@ -22,7 +23,7 @@ const rootStyle = { backgroundColor: ROOT_COLOR };
 export default function NotesPage() {
   const { state, actions } = useNotesState();
   const { rootPc, showAllNotes } = state;
-  const name = rootName(rootForPitch(rootPc));
+  const name = accidentals(KEY_NAMES.major[rootPc]);
 
   useNotesKeyboard({
     onNextRoot: actions.nextRoot,

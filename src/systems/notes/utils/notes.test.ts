@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ROOTS } from '../constants';
+import { accidentals } from '@/shared/utils/accidentals';
+import { KEY_NAMES } from '@/shared/utils/keys';
 import {
   decodeNotes,
   encodeNotes,
@@ -7,11 +8,10 @@ import {
   notesReducer,
   type NotesState,
 } from '../hooks/useNotesState';
-import { rootForPitch, rootName } from './notes';
 
 describe('note spellings', () => {
   it('offers one spelling per pitch class, named as in most key signatures', () => {
-    expect(ROOTS.map(rootName)).toEqual([
+    expect(KEY_NAMES.major.map(accidentals)).toEqual([
       'C',
       'D♭',
       'D',
@@ -25,12 +25,6 @@ describe('note spellings', () => {
       'B♭',
       'B',
     ]);
-    ROOTS.forEach((root, pc) => expect(root.pc).toBe(pc));
-  });
-
-  it('wraps any pitch into the octave', () => {
-    expect(rootName(rootForPitch(13))).toBe('D♭');
-    expect(rootName(rootForPitch(-1))).toBe('B');
   });
 });
 
@@ -76,7 +70,7 @@ describe('notes links', () => {
   });
 
   it('lands a sharp key on the picker spelling of its pitch', () => {
-    expect(rootName(rootForPitch(decode('key=C%23').rootPc))).toBe('D♭');
+    expect(KEY_NAMES.major[decode('key=C%23').rootPc]).toBe('Db');
   });
 
   it('falls back to the defaults for junk', () => {

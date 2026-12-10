@@ -1,7 +1,7 @@
 import { useMemo, useReducer } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { parseFlag, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
-import { rootForPitch } from '../utils/notes';
+import { KEY_NAMES } from '@/shared/utils/keys';
 
 export interface NotesState {
   /** Pitch class of the selected note (0 = C) */
@@ -31,15 +31,10 @@ export function notesReducer(state: NotesState, action: NotesAction): NotesState
   }
 }
 
-/** A note as written in a link: the picker's spelling with ASCII accidentals, e.g. `Bb` */
-function encodeKey(rootPc: number): string {
-  const root = rootForPitch(rootPc);
-  return `${root.letter}${root.accidental === -1 ? 'b' : root.accidental === 1 ? '#' : ''}`;
-}
-
 function encodeAll(state: NotesState): URLSearchParams {
   return new URLSearchParams({
-    key: encodeKey(state.rootPc),
+    // The picker's spelling with ASCII accidentals, e.g. `Bb`
+    key: KEY_NAMES.major[state.rootPc],
     notes: state.showAllNotes ? '1' : '0',
   });
 }

@@ -15,7 +15,7 @@ import { TRIAD_QUALITIES } from '@/shared/constants/triads';
 import type { SeventhQuality } from '@/shared/types/sevenths';
 import type { TriadQuality } from '@/shared/types/triads';
 import type { VoicingQualityInfo } from '@/shared/types/voicing';
-import { keyFromName, noteParam, scaleNotes, type KeyMode } from '@/shared/utils/keys';
+import { KEY_NAMES, keyFromName, noteParam, scaleNotes, type KeyMode } from '@/shared/utils/keys';
 import type { Degree, Family } from '../types';
 
 /** Semitones above the key note for each degree of the key's scale */
@@ -69,17 +69,6 @@ const TRIAD_SUFFIX: Record<TriadQuality, string> = {
   minor: 'm',
   diminished: '°',
   augmented: '+',
-};
-
-/**
- * The twelve keys of each mode as usually written, indexed by pitch class.
- * Each name is the one with fewer accidentals in its key signature, so the
- * minor keys differ from the major ones: C#m (4 sharps), not Dbm, and G#m (5
- * sharps), not Abm (7 flats).
- */
-export const KEY_NAMES: Record<KeyMode, readonly string[]> = {
-  major: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
-  minor: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'],
 };
 
 /**
