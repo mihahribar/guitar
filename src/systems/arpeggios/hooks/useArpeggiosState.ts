@@ -11,7 +11,7 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from '@/shared/utils/urlParams';
 import {
   ARPEGGIO_FAMILIES,
@@ -79,9 +79,7 @@ function encodeAll(state: ArpeggiosState): URLSearchParams {
 
 /** Settings for a link to this page, leaving out the defaults for the key */
 export function encodeArpeggios(state: ArpeggiosState): URLSearchParams {
-  const defaults = encodeAll(createInitialArpeggiosState(state.root));
-  defaults.set('key', encodeRoot(createInitialArpeggiosState().root));
-  return withoutDefaults(encodeAll(state), defaults);
+  return withoutKeyDefaults(state, encodeAll, createInitialArpeggiosState);
 }
 
 /** State from a link; anything missing or unrecognised keeps its default */

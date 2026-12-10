@@ -77,3 +77,18 @@ export function withoutDefaults(
 ): URLSearchParams {
   return new URLSearchParams([...params].filter(([key, value]) => defaults.get(key) !== value));
 }
+
+/**
+ * Only the params that differ from the defaults for the state's own key, so a
+ * changed key on its own doesn't drag its starting position along as `at`. The
+ * key itself is compared with the page's default key, `initial(0)`.
+ */
+export function withoutKeyDefaults<S extends { root: number }>(
+  state: S,
+  encodeAll: (state: S) => URLSearchParams,
+  initial: (root: number) => S
+): URLSearchParams {
+  const defaults = encodeAll(initial(state.root));
+  defaults.set('key', encodeRoot(initial(0).root));
+  return withoutDefaults(encodeAll(state), defaults);
+}

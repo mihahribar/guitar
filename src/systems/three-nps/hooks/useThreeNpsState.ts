@@ -10,7 +10,7 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from '@/shared/utils/urlParams';
 import { MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree, NpsPattern, NpsScope, ThreeNpsState } from '../types';
@@ -84,9 +84,7 @@ function encodeAll(state: ThreeNpsState): URLSearchParams {
 
 /** Settings for a link to this page, leaving out the defaults for the key */
 export function encodeThreeNps(state: ThreeNpsState): URLSearchParams {
-  const defaults = encodeAll(createInitialThreeNpsState(state.root));
-  defaults.set('key', encodeRoot(createInitialThreeNpsState().root));
-  return withoutDefaults(encodeAll(state), defaults);
+  return withoutKeyDefaults(state, encodeAll, createInitialThreeNpsState);
 }
 
 /** State from a link; anything missing or unrecognised keeps its default */

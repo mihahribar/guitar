@@ -14,7 +14,7 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from './urlParams';
 import { sortByOrder } from './anchoredSelection';
 import { createVoicingSelection } from './voicingSelection';
@@ -39,11 +39,7 @@ export function encodeVoicingSelection<Q extends string, I extends number, S>(
   config: VoicingUrlConfig<Q, I, S>,
   state: VoicingSelection<Q, I, S>
 ): URLSearchParams {
-  // Compare against the defaults for the same key, so a changed key on its own
-  // doesn't drag its starting position along as `at`
-  const defaults = encodeAll(config, config.initial(state.root));
-  defaults.set('key', encodeRoot(config.initial(0).root));
-  return withoutDefaults(encodeAll(config, state), defaults);
+  return withoutKeyDefaults(state, (s) => encodeAll(config, s), config.initial);
 }
 
 /** Settings from a link; anything missing or unrecognised keeps its default */
