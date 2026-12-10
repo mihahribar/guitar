@@ -252,7 +252,6 @@ export default function CAGEDVisualizer() {
         showScaleOverlay={showScale}
         shouldShowScaleDot={shouldShowScaleDot}
         ariaLabel={`Guitar fretboard showing ${rootName} ${chordQuality} chord — ${selectionLabel}`}
-        keyNoteIndicator="R"
         scrollToFret={activeCenterFret}
         getAccentLabel={getBlueNoteLabel}
       />
