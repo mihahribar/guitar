@@ -31,8 +31,6 @@ interface PentatonicBoxPattern {
   startFret: number;
   /** Ending fret for this box pattern (relative to root position) */
   endFret: number;
-  /** Description of the box pattern */
-  name: string;
 }
 
 /**

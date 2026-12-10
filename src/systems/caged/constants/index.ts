@@ -63,27 +63,27 @@ export const CAGED_SHAPES_BY_QUALITY: CAGEDShapesByQuality = {
 export const PENTATONIC_BOX_PATTERNS: PentatonicBoxPatterns = {
   major: {
     // Position 1: C shape
-    1: { startFret: -1, endFret: 3, name: 'C Major Shape' },
+    1: { startFret: -1, endFret: 3 },
     // Position 2: A shape
-    2: { startFret: -1, endFret: 2, name: 'A Major Shape' },
+    2: { startFret: -1, endFret: 2 },
     // Position 3: G shape
-    3: { startFret: -1, endFret: 3, name: 'G Major Shape' },
+    3: { startFret: -1, endFret: 3 },
     // Position 4: E shape
-    4: { startFret: -1, endFret: 2, name: 'E Major Shape' },
+    4: { startFret: -1, endFret: 2 },
     // Position 5: D shape
-    5: { startFret: -1, endFret: 3, name: 'D Major Shape' },
+    5: { startFret: -1, endFret: 3 },
   },
   minor: {
     // Position 1: C shape
-    1: { startFret: 0, endFret: 4, name: 'C Minor Shape' },
+    1: { startFret: 0, endFret: 4 },
     // Position 2: A shape
-    2: { startFret: -1, endFret: 3, name: 'A Minor Shape' },
+    2: { startFret: -1, endFret: 3 },
     // Position 3: G shape
-    3: { startFret: 0, endFret: 3, name: 'G Minor Shape' },
+    3: { startFret: 0, endFret: 3 },
     // Position 4: E shape
-    4: { startFret: -1, endFret: 3, name: 'E Minor Shape' },
+    4: { startFret: -1, endFret: 3 },
     // Position 5: D shape
-    5: { startFret: -1, endFret: 3, name: 'D Minor Shape' },
+    5: { startFret: -1, endFret: 3 },
   },
 };
 
