@@ -9,7 +9,7 @@ import { useState, useCallback, useMemo, useRef, useReducer } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { clampBpm } from '@/shared/utils/tempo';
 import type { RhythmPattern, UseRhythmGameReturn, PanelIndex, BeatIndex } from '../types';
-import { ALL_PATTERNS, METRONOME_CONSTANTS } from '../constants';
+import { ALL_PATTERNS, RHYTHM_CLICKS } from '../constants';
 import { useClickScheduler, type ClickSound } from '@/shared/hooks/useClickScheduler';
 import {
   getRandomPattern,
@@ -23,16 +23,16 @@ import { decodeRhythm, encodeRhythm } from '../utils/urlState';
 /** The metronome click is percussive, the note click smoother */
 const CLICK_SOUNDS: Record<'beat' | 'note', ClickSound> = {
   beat: {
-    frequency: METRONOME_CONSTANTS.METRONOME_CLICK_FREQUENCY,
-    volume: METRONOME_CONSTANTS.METRONOME_CLICK_VOLUME,
-    length: METRONOME_CONSTANTS.METRONOME_CLICK_DURATION,
+    frequency: RHYTHM_CLICKS.METRONOME_CLICK_FREQUENCY,
+    volume: RHYTHM_CLICKS.METRONOME_CLICK_VOLUME,
+    length: RHYTHM_CLICKS.METRONOME_CLICK_DURATION,
     wave: 'triangle',
     fadeTo: 0.01,
   },
   note: {
-    frequency: METRONOME_CONSTANTS.NOTE_CLICK_FREQUENCY,
-    volume: METRONOME_CONSTANTS.NOTE_CLICK_VOLUME,
-    length: METRONOME_CONSTANTS.NOTE_CLICK_DURATION,
+    frequency: RHYTHM_CLICKS.NOTE_CLICK_FREQUENCY,
+    volume: RHYTHM_CLICKS.NOTE_CLICK_VOLUME,
+    length: RHYTHM_CLICKS.NOTE_CLICK_DURATION,
     wave: 'sine',
     fadeTo: 0.01,
   },

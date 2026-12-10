@@ -2,7 +2,8 @@ import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
-import { fretKey, nearest } from '@/shared/utils/fretPositions';
+import { sortByOrder, visibleByAnchor } from '@/shared/utils/anchoredSelection';
+import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
@@ -11,7 +12,6 @@ import { ARPEGGIO_TYPES, type ArpeggioType } from '../constants/types';
 import type { ArpeggioNote, ArpeggioPosition } from '../types';
 
 /** Index of a shape in C A G E D order */
-const shapeIndex = (shape: ChordType) => FULL_CAGED_SEQUENCE.indexOf(shape);
 
 /**
  * Fret window of a CAGED shape: the major shape's frets with one fret either
@@ -57,36 +57,6 @@ export function buildSequence(root: number, quality: ArpeggioType): ArpeggioPosi
   );
 }
 
-/** Selected shapes as a duplicate-free list in C A G E D order */
-export function sortShapes(shapes: readonly ChordType[]): ChordType[] {
-  return [...new Set(shapes)].sort((a, b) => shapeIndex(a) - shapeIndex(b));
-}
-
-/** The position of `shape` whose base fret is closest to `anchorFret` */
-function findNearest(
-  sequence: readonly ArpeggioPosition[],
-  shape: ChordType,
-  anchorFret: number
-): ArpeggioPosition | undefined {
-  return nearest(
-    sequence.filter((position) => position.shape === shape),
-    (position) => position.basePosition,
-    anchorFret
-  );
-}
-
-/** One position per selected shape, the one nearest `anchorFret`, ordered up the neck */
-export function anchoredPositions(
-  sequence: readonly ArpeggioPosition[],
-  shapes: readonly ChordType[],
-  anchorFret: number
-): ArpeggioPosition[] {
-  return shapes
-    .map((shape) => findNearest(sequence, shape, anchorFret))
-    .filter((position): position is ArpeggioPosition => position !== undefined)
-    .sort((a, b) => a.basePosition - b.basePosition);
-}
-
 /**
  * The positions to draw: every occurrence of the selected shapes when
  * `wholeNeck` is on, otherwise the one of each shape nearest the anchor.
@@ -97,9 +67,10 @@ export function visiblePositions(
   anchorFret: number,
   wholeNeck: boolean
 ): ArpeggioPosition[] {
-  const positions = wholeNeck
-    ? sequence.filter((position) => shapes.includes(position.shape))
-    : anchoredPositions(sequence, shapes, anchorFret);
+  const positions = visibleByAnchor(sequence, shapes, anchorFret, wholeNeck, {
+    idOf: (position) => position.shape,
+    positionOf: (position) => position.basePosition,
+  });
   return positions.length > 0 ? positions : sequence.slice(0, 1);
 }
 
@@ -119,7 +90,7 @@ export function buildPositionMap(positions: readonly ArpeggioPosition[]): Map<st
       if (!dot) {
         map.set(key, { toneLabel, shapes: [shape] });
       } else if (!dot.shapes.includes(shape)) {
-        dot.shapes = sortShapes([...dot.shapes, shape]);
+        dot.shapes = sortByOrder([...dot.shapes, shape], FULL_CAGED_SEQUENCE);
       }
     }
   }

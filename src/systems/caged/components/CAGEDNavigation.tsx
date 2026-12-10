@@ -2,10 +2,15 @@ import { memo } from 'react';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
+import SegmentedSwitch, { type Segment } from '@/shared/components/SegmentedSwitch';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import type { ChordQuality, CAGEDPosition } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
-import ChordQualityToggle from './ChordQualityToggle';
+
+const QUALITY_SEGMENTS: readonly Segment<ChordQuality>[] = [
+  { value: 'major', label: 'Major', ariaLabel: 'Select major chord quality' },
+  { value: 'minor', label: 'Minor', accent: 'minor', ariaLabel: 'Select minor chord quality' },
+];
 
 interface ConsolidatedNavigationProps {
   /** Pitch class of the chord root (0 = C … 11 = B) */
@@ -52,11 +57,14 @@ function CAGEDNavigation({
               />
             </div>
 
-            {/* Chord Quality Toggle */}
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-xs text-gray-600 dark:text-gray-400">Quality</span>
-              <ChordQualityToggle chordQuality={chordQuality} onToggle={onChordQualityChange} />
-            </div>
+            <SegmentedSwitch
+              label="Quality"
+              ariaLabel="Chord quality"
+              segments={QUALITY_SEGMENTS}
+              value={chordQuality}
+              onChange={onChordQualityChange}
+              accent="quality"
+            />
           </div>
         </div>
 

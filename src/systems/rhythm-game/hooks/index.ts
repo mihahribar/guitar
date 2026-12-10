@@ -3,4 +3,3 @@
  */
 
 export { useRhythmGame } from './useRhythmGame';
-export { useRhythmKeyboard } from './useRhythmKeyboard';

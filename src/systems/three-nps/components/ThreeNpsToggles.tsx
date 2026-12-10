@@ -4,8 +4,10 @@ import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitche
 import SelectionLegend from '@/shared/components/SelectionLegend';
 import type { StringIndex } from '@/shared/types/core';
 import { NOTE_NAMES, STRING_NAMES } from '@/shared/utils/musicTheory';
-import { G_B_LOW_STRING, MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
+import { G_B_LOW_STRING, MODES, STRING_PAIRS } from '../constants';
+import { modeRoot } from '../utils/threeNps';
 import type { ModeDegree } from '../types';
+import TogglesPanel from '@/shared/components/TogglesPanel';
 
 interface ThreeNpsTogglesProps {
   root: number;
@@ -38,16 +40,16 @@ function ThreeNpsToggles({
     ? 'all strings'
     : `strings ${pair.label} (${STRING_NAMES[pair.low]}–${STRING_NAMES[pair.high]})`;
   const crossesGB = allStrings || lowString === G_B_LOW_STRING;
-  const modeRootName = (degree: ModeDegree) => NOTE_NAMES[(root + MAJOR_SCALE_STEPS[degree]) % 12];
+  const modeRootName = (degree: ModeDegree) => NOTE_NAMES[modeRoot(root, degree)];
 
   const soloDegree = degrees.length === 1 ? degrees[0] : undefined;
   const allSelected = degrees.length === MODES.length;
   const shapeNoun = allStrings ? 'position' : 'domino';
 
   return (
-    <div className="mt-6">
-      <section className="mb-4" aria-label="View mode controls">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+    <TogglesPanel
+      switches={
+        <>
           <WholeNeckSwitch checked={wholeNeck} onToggle={onToggleWholeNeck} nouns="modes" />
           <ToggleSwitch
             label="All Strings"
@@ -57,63 +59,61 @@ function ThreeNpsToggles({
             ariaLabel={allStrings ? 'Show two strings' : 'Show all strings'}
           />
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
-        </div>
-      </section>
-
-      <div className="text-center text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
-        <div className="space-y-1">
-          <p className="font-medium">
-            {soloDegree !== undefined ? (
-              <span>
-                <span
-                  className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle"
-                  style={{ backgroundColor: MODES[soloDegree].color }}
-                  aria-hidden="true"
-                />
-                {modeRootName(soloDegree)} {MODES[soloDegree].name}, {stringsLabel}
-              </span>
-            ) : (
-              <span className="text-indigo-600 dark:text-indigo-400">
-                {allSelected ? 'All modes' : `${degrees.length} modes`} of {rootName} major,{' '}
-                {stringsLabel}
-              </span>
-            )}
-            {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
-          </p>
-          <p>
-            {allStrings
-              ? 'Full 3-notes-per-string position, named after the mode it starts on the low E string'
-              : 'Domino: 6 consecutive scale notes, 3 per string'}
-          </p>
-          {crossesGB && (
-            <p className="text-xs">
-              G–B strings are a major third apart: the upper string shifts up one fret
-            </p>
+        </>
+      }
+    >
+      <div className="space-y-1">
+        <p className="font-medium">
+          {soloDegree !== undefined ? (
+            <span>
+              <span
+                className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle"
+                style={{ backgroundColor: MODES[soloDegree].color }}
+                aria-hidden="true"
+              />
+              {modeRootName(soloDegree)} {MODES[soloDegree].name}, {stringsLabel}
+            </span>
+          ) : (
+            <span className="text-indigo-600 dark:text-indigo-400">
+              {allSelected ? 'All modes' : `${degrees.length} modes`} of {rootName} major,{' '}
+              {stringsLabel}
+            </span>
           )}
+          {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
+        </p>
+        <p>
+          {allStrings
+            ? 'Full 3-notes-per-string position, named after the mode it starts on the low E string'
+            : 'Domino: 6 consecutive scale notes, 3 per string'}
+        </p>
+        {crossesGB && (
           <p className="text-xs">
-            {wholeNeck
-              ? `Every ${shapeNoun} of the selected modes, all the way up the neck`
-              : `One ${shapeNoun} per selected mode. ←→ walks them along the neck together`}
+            G–B strings are a major third apart: the upper string shifts up one fret
           </p>
-          <p className="text-xs">
-            {soloDegree !== undefined
-              ? `M marks the ${modeRootName(soloDegree)} tonic`
-              : `R marks the ${rootName} root`}{' '}
-            • Press 0 for all modes • Space for whole neck • A for all strings • N for notes
-          </p>
-        </div>
-
-        <SelectionLegend
-          items={degrees.map((degree) => ({
-            key: degree,
-            color: MODES[degree].color,
-            label: `${modeRootName(degree)} ${MODES[degree].name}`,
-          }))}
-          ariaLabel="Selected mode colours"
-          nouns="patterns"
-        />
+        )}
+        <p className="text-xs">
+          {wholeNeck
+            ? `Every ${shapeNoun} of the selected modes, all the way up the neck`
+            : `One ${shapeNoun} per selected mode. ←→ walks them along the neck together`}
+        </p>
+        <p className="text-xs">
+          {soloDegree !== undefined
+            ? `M marks the ${modeRootName(soloDegree)} tonic`
+            : `R marks the ${rootName} root`}{' '}
+          • Press 0 for all modes • Space for whole neck • A for all strings • N for notes
+        </p>
       </div>
-    </div>
+
+      <SelectionLegend
+        items={degrees.map((degree) => ({
+          key: degree,
+          color: MODES[degree].color,
+          label: `${modeRootName(degree)} ${MODES[degree].name}`,
+        }))}
+        ariaLabel="Selected mode colours"
+        nouns="patterns"
+      />
+    </TogglesPanel>
   );
 }
 

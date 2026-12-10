@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { VoicingSelectionAction } from '@/shared/types/voicing';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
-import { buildVoicingPositionMap, chordToneLabel, visibleVoicings } from '@/shared/utils/voicings';
+import { coverageMap } from '@/shared/utils/fretPositions';
+import { chordToneLabel, visibleVoicings } from '@/shared/utils/voicings';
 import { voicingSelectionReducer } from '@/shared/utils/voicingSelection';
 import { decodeVoicingSelection, encodeVoicingSelection } from '@/shared/utils/voicingUrl';
 import {
@@ -191,7 +192,7 @@ describe('labels and colours', () => {
     const chords = (['adgb', 'dgbe'] as const).flatMap((set) =>
       visibleVoicings(buildSequence(C, 'maj7', set), ALL_INVERSIONS, 0, true)
     );
-    const map = buildVoicingPositionMap(chords);
+    const map = coverageMap(chords, (chord) => chord.inversion);
     expect(map.get('3-10')).toEqual([0, 2]);
     expect(createInversionStyle(map.get('3-10') ?? [])).toHaveProperty('background');
     expect(createInversionStyle([3])).toHaveProperty('backgroundColor');

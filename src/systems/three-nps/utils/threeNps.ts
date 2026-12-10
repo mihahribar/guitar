@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { fretKey, nearest } from '@/shared/utils/fretPositions';
+import { visibleByAnchor } from '@/shared/utils/anchoredSelection';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -7,13 +7,19 @@ import {
   absoluteOpenPitches,
 } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
-import { MAJOR_SCALE_STEPS, MODES, NOTES_PER_STRING } from '../constants';
+import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
+import { MODES, NOTES_PER_STRING } from '../constants';
 import type { ModeDegree, NpsNote, NpsPattern, NpsScope } from '../types';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);
 /** Every mode degree, in scale order */
 export const ALL_DEGREES: readonly ModeDegree[] = [0, 1, 2, 3, 4, 5, 6];
+
+/** Pitch class of the note a mode starts on: degree `degree` of `root` major */
+export function modeRoot(root: number, degree: ModeDegree): number {
+  return (root + MAJOR_SCALE_STEPS[degree]) % OCTAVE;
+}
 
 /** Semitones from degree `degree` of the major scale to the next scale note */
 function stepAfter(degree: number): number {
@@ -76,7 +82,7 @@ export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
   const patterns: NpsPattern[] = [];
 
   for (const degree of ALL_DEGREES) {
-    const pitchClass = (root + MAJOR_SCALE_STEPS[degree]) % OCTAVE;
+    const pitchClass = modeRoot(root, degree);
     const firstFret = (pitchClass - STANDARD_TUNING[lowString] + OCTAVE) % OCTAVE;
 
     for (
@@ -95,39 +101,6 @@ export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
   return patterns.sort((a, b) => a.startFret - b.startFret || a.degree - b.degree);
 }
 
-/** The pattern of `degree` whose start fret is closest to `anchorFret` */
-export function findNearest(
-  sequence: readonly NpsPattern[],
-  degree: ModeDegree,
-  anchorFret: number
-): NpsPattern | undefined {
-  return nearest(
-    sequence.filter((pattern) => pattern.degree === degree),
-    (pattern) => pattern.startFret,
-    anchorFret
-  );
-}
-
-/** One pattern per selected mode — the occurrence nearest `anchorFret` — ordered up the neck */
-export function anchoredPatterns(
-  sequence: readonly NpsPattern[],
-  degrees: readonly ModeDegree[],
-  anchorFret: number
-): NpsPattern[] {
-  return degrees
-    .map((degree) => findNearest(sequence, degree, anchorFret))
-    .filter((pattern): pattern is NpsPattern => pattern !== undefined)
-    .sort((a, b) => a.startFret - b.startFret);
-}
-
-/** Every occurrence of the selected modes along the whole neck */
-function patternsOfDegrees(
-  sequence: readonly NpsPattern[],
-  degrees: readonly ModeDegree[]
-): NpsPattern[] {
-  return sequence.filter((pattern) => degrees.includes(pattern.degree));
-}
-
 /**
  * The patterns to draw: every occurrence of the selected modes when `wholeNeck`
  * is on, otherwise just the one of each mode nearest the anchor.
@@ -138,28 +111,11 @@ export function visiblePatterns(
   anchorFret: number,
   wholeNeck: boolean
 ): NpsPattern[] {
-  const patterns = wholeNeck
-    ? patternsOfDegrees(sequence, degrees)
-    : anchoredPatterns(sequence, degrees, anchorFret);
+  const patterns = visibleByAnchor(sequence, degrees, anchorFret, wholeNeck, {
+    idOf: (pattern) => pattern.degree,
+    positionOf: (pattern) => pattern.startFret,
+  });
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
-}
-
-/** Map each fretboard position to the modes (degrees) of the patterns covering it */
-export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, ModeDegree[]> {
-  const map = new Map<string, ModeDegree[]>();
-  for (const pattern of patterns) {
-    for (const { stringIndex, fret } of pattern.notes) {
-      const key = fretKey(stringIndex, fret);
-      const degrees = map.get(key);
-      if (!degrees) {
-        map.set(key, [pattern.degree]);
-      } else if (!degrees.includes(pattern.degree)) {
-        degrees.push(pattern.degree);
-      }
-    }
-  }
-  for (const degrees of map.values()) degrees.sort((a, b) => a - b);
-  return map;
 }
 
 /** Solid colour for one mode, hard-edged stripes for positions shared by several */

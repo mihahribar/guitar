@@ -11,7 +11,7 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from '@/shared/utils/urlParams';
 import {
   ARPEGGIO_FAMILIES,
@@ -22,7 +22,7 @@ import {
   type ArpeggioType,
 } from '../constants/types';
 import type { ArpeggioPosition, ArpeggiosState } from '../types';
-import { anchoredPositions, buildSequence } from '../utils/arpeggios';
+import { buildSequence } from '../utils/arpeggios';
 
 type ArpeggiosAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -43,7 +43,6 @@ const selection = anchoredSelection<ArpeggiosState, ChordType, ArpeggioPosition>
   getIds: (state) => state.shapes,
   withIds: (state, shapes) => ({ ...state, shapes }),
   sequence: (state) => buildSequence(state.root, state.quality),
-  visible: (sequence, state, anchorFret) => anchoredPositions(sequence, state.shapes, anchorFret),
   idOf: (position) => position.shape,
   positionOf: (position) => position.basePosition,
 });
@@ -80,9 +79,7 @@ function encodeAll(state: ArpeggiosState): URLSearchParams {
 
 /** Settings for a link to this page, leaving out the defaults for the key */
 export function encodeArpeggios(state: ArpeggiosState): URLSearchParams {
-  const defaults = encodeAll(createInitialArpeggiosState(state.root));
-  defaults.set('key', encodeRoot(createInitialArpeggiosState().root));
-  return withoutDefaults(encodeAll(state), defaults);
+  return withoutKeyDefaults(state, encodeAll, createInitialArpeggiosState);
 }
 
 /** State from a link; anything missing or unrecognised keeps its default */

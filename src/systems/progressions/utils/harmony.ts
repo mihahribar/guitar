@@ -10,6 +10,7 @@
  */
 
 import { accidentals } from '@/shared/utils/accidentals';
+import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
 import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
 import { TRIAD_QUALITIES } from '@/shared/constants/triads';
 import type { SeventhQuality } from '@/shared/types/sevenths';
@@ -20,7 +21,7 @@ import type { Degree, Family } from '../types';
 
 /** Semitones above the key note for each degree of the key's scale */
 export const SCALES: Record<KeyMode, readonly number[]> = {
-  major: [0, 2, 4, 5, 7, 9, 11],
+  major: MAJOR_SCALE_STEPS,
   minor: [0, 2, 3, 5, 7, 8, 10],
 };
 

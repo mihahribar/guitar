@@ -10,7 +10,8 @@ import type { PanelIndex } from '../types';
 import { PageTitle } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { RHYTHM_HELP } from '../constants';
-import { useRhythmGame, useRhythmKeyboard } from '../hooks';
+import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
+import { useRhythmGame } from '../hooks';
 import { RhythmGrid } from './RhythmGrid';
 import { RhythmControls } from './RhythmControls';
 import { PatternSelector } from './PatternSelector';
@@ -47,11 +48,12 @@ const RhythmPage: React.FC = () => {
 
   const changeBpmBy = useCallback((delta: number) => setBpm(bpm + delta), [bpm, setBpm]);
 
-  useRhythmKeyboard({
+  useTempoKeyboard({
     enabled: !selectorOpen && !poolOpen,
     onTogglePlay: togglePlay,
-    onRandomize: randomizeAll,
     onBpmChange: changeBpmBy,
+    letter: 'r',
+    onLetter: randomizeAll,
   });
 
   /**

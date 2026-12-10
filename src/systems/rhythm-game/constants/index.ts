@@ -49,12 +49,10 @@ export const CATEGORY_DISPLAY_NAMES = {
 export * from './help';
 
 /**
- * Metronome constants
+ * Click sounds of the rhythm page: a note click for each played note and a
+ * beat click when the metronome switch is on
  */
-export const METRONOME_CONSTANTS = {
-  /** Default tempo in beats per minute */
-  DEFAULT_BPM: 120,
-
+export const RHYTHM_CLICKS = {
   /** Frequency of subdivision note click sound in Hz */
   NOTE_CLICK_FREQUENCY: 1000,
 

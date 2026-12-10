@@ -7,8 +7,8 @@
  */
 
 import { parseFlag, parseInteger, parseList, withoutDefaults } from '@/shared/utils/urlParams';
-import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
-import { ALL_PATTERNS, DEFAULT_PANELS, METRONOME_CONSTANTS } from '../constants';
+import { DEFAULT_BPM, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
+import { ALL_PATTERNS, DEFAULT_PANELS } from '../constants';
 import type { RhythmPattern } from '../types';
 
 type Panels = [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
@@ -25,7 +25,7 @@ interface RhythmSettings {
 }
 
 export const DEFAULT_RHYTHM_SETTINGS: RhythmSettings = {
-  bpm: METRONOME_CONSTANTS.DEFAULT_BPM,
+  bpm: DEFAULT_BPM,
   panels: DEFAULT_PANELS,
   randomChangeMode: false,
   playAudio: false,

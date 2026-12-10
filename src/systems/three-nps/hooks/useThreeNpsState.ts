@@ -10,11 +10,11 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from '@/shared/utils/urlParams';
 import { MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree, NpsPattern, NpsScope, ThreeNpsState } from '../types';
-import { ALL_DEGREES, anchoredPatterns, buildSequence } from '../utils/threeNps';
+import { ALL_DEGREES, buildSequence } from '../utils/threeNps';
 
 type ThreeNpsAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -43,7 +43,6 @@ const selection = anchoredSelection<ThreeNpsState, ModeDegree, NpsPattern>({
   getIds: (state) => state.degrees,
   withIds: (state, degrees) => ({ ...state, degrees }),
   sequence: (state) => buildSequence(state.root, getScope(state)),
-  visible: (sequence, state, anchorFret) => anchoredPatterns(sequence, state.degrees, anchorFret),
   idOf: (pattern) => pattern.degree,
   positionOf: (pattern) => pattern.startFret,
 });
@@ -85,9 +84,7 @@ function encodeAll(state: ThreeNpsState): URLSearchParams {
 
 /** Settings for a link to this page, leaving out the defaults for the key */
 export function encodeThreeNps(state: ThreeNpsState): URLSearchParams {
-  const defaults = encodeAll(createInitialThreeNpsState(state.root));
-  defaults.set('key', encodeRoot(createInitialThreeNpsState().root));
-  return withoutDefaults(encodeAll(state), defaults);
+  return withoutKeyDefaults(state, encodeAll, createInitialThreeNpsState);
 }
 
 /** State from a link; anything missing or unrecognised keeps its default */

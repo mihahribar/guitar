@@ -17,17 +17,49 @@ interface AnchoredState {
   anchorFret: number;
 }
 
-interface AnchoredSelectionConfig<S extends AnchoredState, Id, Item> {
+/** How to read a pattern's id and its place on the neck */
+interface Placement<Item, Id> {
+  idOf: (item: Item) => Id;
+  positionOf: (item: Item) => number;
+}
+
+/** Items without duplicates, in `order` */
+export function sortByOrder<T>(items: readonly T[], order: readonly T[]): T[] {
+  return [...new Set(items)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
+/**
+ * The patterns to draw: every one with a selected id when `wholeNeck` is on,
+ * otherwise the one of each selected id nearest `anchorFret`, ordered up the
+ * neck. Empty when no pattern has a selected id; each page picks its fallback.
+ */
+export function visibleByAnchor<Item, Id>(
+  sequence: readonly Item[],
+  ids: readonly Id[],
+  anchorFret: number,
+  wholeNeck: boolean,
+  { idOf, positionOf }: Placement<Item, Id>
+): Item[] {
+  if (wholeNeck) return sequence.filter((item) => ids.includes(idOf(item)));
+  return ids
+    .map((id) =>
+      nearest(
+        sequence.filter((item) => idOf(item) === id),
+        positionOf,
+        anchorFret
+      )
+    )
+    .filter((item): item is Item => item !== undefined)
+    .sort((a, b) => positionOf(a) - positionOf(b));
+}
+
+interface AnchoredSelectionConfig<S extends AnchoredState, Id, Item> extends Placement<Item, Id> {
   /** Every id in order; the walk rotates the selection around this list */
   allIds: readonly Id[];
   getIds: (state: S) => readonly Id[];
   withIds: (state: S, ids: Id[]) => S;
   /** Every pattern the settings give, in order up the neck */
   sequence: (state: S) => readonly Item[];
-  /** One pattern per selected id, the one nearest `anchorFret` */
-  visible: (sequence: readonly Item[], state: S, anchorFret: number) => readonly Item[];
-  idOf: (item: Item) => Id;
-  positionOf: (item: Item) => number;
 }
 
 export function anchoredSelection<S extends AnchoredState, Id, Item>(
@@ -36,12 +68,12 @@ export function anchoredSelection<S extends AnchoredState, Id, Item>(
   const { allIds, getIds, withIds, idOf, positionOf } = config;
 
   /** Ids without duplicates, in `allIds` order */
-  const sortIds = (ids: readonly Id[]) =>
-    [...new Set(ids)].sort((a, b) => allIds.indexOf(a) - allIds.indexOf(b));
+  const sortIds = (ids: readonly Id[]) => sortByOrder(ids, allIds);
 
   const lead = (state: S, anchorFret = state.anchorFret) => {
     const sequence = config.sequence(state);
-    const item = nearest(config.visible(sequence, state, anchorFret), positionOf, anchorFret);
+    const visible = visibleByAnchor(sequence, getIds(state), anchorFret, false, config);
+    const item = nearest(visible, positionOf, anchorFret);
     return { sequence, lead: item };
   };
 

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { coverageMap } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
 import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '@/shared/constants/triads';
@@ -6,11 +7,7 @@ import type { Inversion, Triad, TriadQuality } from '@/shared/types/triads';
 import type { TriadsState } from '../types';
 import type { VoicingSelectionAction } from '@/shared/types/voicing';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
-import {
-  buildVoicingPositionMap as buildPositionMap,
-  chordToneLabel,
-  visibleVoicings as visibleTriads,
-} from '@/shared/utils/voicings';
+import { chordToneLabel, visibleVoicings as visibleTriads } from '@/shared/utils/voicings';
 import { voicingSelectionReducer } from '@/shared/utils/voicingSelection';
 import { decodeVoicingSelection, encodeVoicingSelection } from '@/shared/utils/voicingUrl';
 import { TRIADS } from '../system';
@@ -139,7 +136,7 @@ describe('labels and colours', () => {
     const triads = [3, 2].flatMap((low) =>
       visibleTriads(buildSequence(C, 'major', low as StringIndex), ALL_INVERSIONS, 0, true)
     );
-    const map = buildPositionMap(triads);
+    const map = coverageMap(triads, (triad) => triad.inversion);
     expect(map.get('2-5')).toEqual([0, 2]);
     expect(createInversionStyle(map.get('2-5') ?? [])).toHaveProperty('background');
     expect(createInversionStyle([0])).toHaveProperty('backgroundColor');

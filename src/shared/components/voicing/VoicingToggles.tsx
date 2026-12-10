@@ -1,6 +1,7 @@
 import { AllNotesSwitch, WholeNeckSwitch } from '../ViewSwitches';
 import SelectionLegend from '../SelectionLegend';
 import type { VoicingSystem } from '../../types/voicing';
+import TogglesPanel from '../TogglesPanel';
 
 interface VoicingTogglesProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -41,63 +42,61 @@ export default function VoicingToggles<
   const otherTones = system.qualities[quality].toneLabels.slice(1);
 
   return (
-    <div className="mt-6">
-      <section className="mb-4" aria-label="View mode controls">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+    <TogglesPanel
+      switches={
+        <>
           <WholeNeckSwitch checked={wholeNeck} onToggle={onToggleWholeNeck} nouns="inversions" />
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
-        </div>
-      </section>
-
-      <div className="text-center text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
-        <div className="space-y-1">
-          <p className="font-medium">
-            {soloInversion !== undefined ? (
-              <span>
-                <span
-                  className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle"
-                  style={{ backgroundColor: INVERSIONS[soloInversion].color }}
-                  aria-hidden="true"
-                />
-                {chordName}, {INVERSIONS[soloInversion].name.toLowerCase()} on {stringsLabel}
-              </span>
-            ) : (
-              <span className="text-indigo-600 dark:text-indigo-400">
-                {inversions.length === INVERSIONS.length
-                  ? 'All inversions'
-                  : `${inversions.length} inversions`}{' '}
-                of {chordName} on {stringsLabel}
-              </span>
-            )}
-            {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
+        </>
+      }
+    >
+      <div className="space-y-1">
+        <p className="font-medium">
+          {soloInversion !== undefined ? (
+            <span>
+              <span
+                className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle"
+                style={{ backgroundColor: INVERSIONS[soloInversion].color }}
+                aria-hidden="true"
+              />
+              {chordName}, {INVERSIONS[soloInversion].name.toLowerCase()} on {stringsLabel}
+            </span>
+          ) : (
+            <span className="text-indigo-600 dark:text-indigo-400">
+              {inversions.length === INVERSIONS.length
+                ? 'All inversions'
+                : `${inversions.length} inversions`}{' '}
+              of {chordName} on {stringsLabel}
+            </span>
+          )}
+          {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
+        </p>
+        <p>
+          Dots show the chord tone: R is the root, then the {otherTones.slice(0, -1).join(', ')} and{' '}
+          {otherTones[otherTones.length - 1]}
+        </p>
+        {system.stringSetNotes(stringSets).map((note) => (
+          <p key={note} className="text-xs">
+            {note}
           </p>
-          <p>
-            Dots show the chord tone: R is the root, then the {otherTones.slice(0, -1).join(', ')}{' '}
-            and {otherTones[otherTones.length - 1]}
-          </p>
-          {system.stringSetNotes(stringSets).map((note) => (
-            <p key={note} className="text-xs">
-              {note}
-            </p>
-          ))}
-          <p className="text-xs">
-            {wholeNeck
-              ? `Every ${nouns.shape} of the selected inversions, all the way up the neck`
-              : `One ${nouns.shape} per inversion and string set, ←→ walks them along the neck together`}
-          </p>
-          <p className="text-xs">Press 0 for all inversions • Space for whole neck • N for notes</p>
-        </div>
-
-        <SelectionLegend
-          items={inversions.map((inversion) => ({
-            key: inversion,
-            color: INVERSIONS[inversion].color,
-            label: INVERSIONS[inversion].name,
-          }))}
-          ariaLabel="Selected inversion colours"
-          nouns={`${nouns.shape}s`}
-        />
+        ))}
+        <p className="text-xs">
+          {wholeNeck
+            ? `Every ${nouns.shape} of the selected inversions, all the way up the neck`
+            : `One ${nouns.shape} per inversion and string set, ←→ walks them along the neck together`}
+        </p>
+        <p className="text-xs">Press 0 for all inversions • Space for whole neck • N for notes</p>
       </div>
-    </div>
+
+      <SelectionLegend
+        items={inversions.map((inversion) => ({
+          key: inversion,
+          color: INVERSIONS[inversion].color,
+          label: INVERSIONS[inversion].name,
+        }))}
+        ariaLabel="Selected inversion colours"
+        nouns={`${nouns.shape}s`}
+      />
+    </TogglesPanel>
   );
 }

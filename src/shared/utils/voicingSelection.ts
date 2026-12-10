@@ -12,13 +12,7 @@ import type {
   VoicingSelectionAction,
   VoicingSelectionConfig,
 } from '../types/voicing';
-import { anchoredSelection } from './anchoredSelection';
-import { visibleVoicings } from './voicings';
-
-/** Selected string sets as a duplicate-free list, in the config's order (lowest set first) */
-export function sortStringSets<S>(stringSets: readonly S[], order: readonly S[]): S[] {
-  return [...new Set(stringSets)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-}
+import { anchoredSelection, sortByOrder } from './anchoredSelection';
 
 /** The anchored selection over one system's voicings */
 function selectionOf<Q extends string, I extends number, S>(
@@ -30,8 +24,6 @@ function selectionOf<Q extends string, I extends number, S>(
     getIds: (state) => state.inversions,
     withIds: (state, inversions) => ({ ...state, inversions }),
     sequence: (state) => config.buildSequence(state.root, state.quality, state.stringSets[0]),
-    visible: (sequence, state, anchorFret) =>
-      visibleVoicings(sequence, state.inversions, anchorFret, false),
     idOf: (voicing) => voicing.inversion,
     positionOf: (voicing) => voicing.position,
   });
@@ -90,7 +82,7 @@ export function voicingSelectionReducer<Q extends string, I extends number, S>(
     case 'TOGGLE_STRING_SET': {
       const stringSets = state.stringSets.includes(action.payload)
         ? state.stringSets.filter((set) => set !== action.payload)
-        : sortStringSets([...state.stringSets, action.payload], config.stringSets);
+        : sortByOrder([...state.stringSets, action.payload], config.stringSets);
       // Always leave at least one string set on the fretboard
       return stringSets.length > 0 ? selection.reanchor({ ...state, stringSets }) : state;
     }

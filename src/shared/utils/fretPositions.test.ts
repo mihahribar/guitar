@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { centerFret, fretKey, fretSpan, nearest } from './fretPositions';
+import { centerFret, coverageMap, fretKey, fretSpan, nearest } from './fretPositions';
 
 describe('fretKey', () => {
   it('joins string and fret', () => {
@@ -38,5 +38,20 @@ describe('nearest', () => {
 
   it('is undefined for no items', () => {
     expect(nearest([], at, 5)).toBeUndefined();
+  });
+});
+
+describe('coverageMap', () => {
+  const pattern = (id: number, ...frets: number[]) => ({
+    id,
+    notes: frets.map((fret) => ({ stringIndex: 0, fret })),
+  });
+
+  it('lists each covering id once, in numeric order', () => {
+    const map = coverageMap([pattern(2, 3, 5), pattern(0, 5, 7), pattern(2, 5)], (p) => p.id);
+    expect(map.get('0-3')).toEqual([2]);
+    expect(map.get('0-5')).toEqual([0, 2]);
+    expect(map.get('0-7')).toEqual([0]);
+    expect(map.has('0-4')).toBe(false);
   });
 });

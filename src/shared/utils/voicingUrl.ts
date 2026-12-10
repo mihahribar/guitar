@@ -14,10 +14,10 @@ import {
   parseInteger,
   parseList,
   parseRoot,
-  withoutDefaults,
+  withoutKeyDefaults,
 } from './urlParams';
-import { createVoicingSelection, sortStringSets } from './voicingSelection';
-import { sortInversions } from './voicings';
+import { sortByOrder } from './anchoredSelection';
+import { createVoicingSelection } from './voicingSelection';
 
 function encodeAll<Q extends string, I extends number, S>(
   config: VoicingUrlConfig<Q, I, S>,
@@ -39,11 +39,7 @@ export function encodeVoicingSelection<Q extends string, I extends number, S>(
   config: VoicingUrlConfig<Q, I, S>,
   state: VoicingSelection<Q, I, S>
 ): URLSearchParams {
-  // Compare against the defaults for the same key, so a changed key on its own
-  // doesn't drag its starting position along as `at`
-  const defaults = encodeAll(config, config.initial(state.root));
-  defaults.set('key', encodeRoot(config.initial(0).root));
-  return withoutDefaults(encodeAll(config, state), defaults);
+  return withoutKeyDefaults(state, (s) => encodeAll(config, s), config.initial);
 }
 
 /** Settings from a link; anything missing or unrecognised keeps its default */
@@ -66,9 +62,11 @@ export function decodeVoicingSelection<Q extends string, I extends number, S>(
     {
       root,
       quality: parseEnum(params.get('q'), config.qualities) ?? defaults.quality,
-      inversions: inversions ? sortInversions(inversions) : defaults.inversions,
+      inversions: inversions
+        ? sortByOrder(inversions, config.selection.inversions)
+        : defaults.inversions,
       stringSets: stringSets
-        ? sortStringSets(stringSets, config.selection.stringSets)
+        ? sortByOrder(stringSets, config.selection.stringSets)
         : defaults.stringSets,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
