@@ -2,11 +2,11 @@ import { useCallback, useMemo } from 'react';
 import { useCAGEDLogic } from '../hooks/useCAGEDLogic';
 import { useCAGEDSequence } from '../hooks/useCAGEDSequence';
 import { useCAGEDState } from '../hooks/useCAGEDState';
-import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation';
 import CAGEDNavigation from './CAGEDNavigation';
 import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
+import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { NOTE_NAMES, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
@@ -37,7 +37,7 @@ import { expandShapeFrets } from '@/shared/utils/cagedPositions';
  * - useCAGEDState: Global visualizer state (selected root, mode toggles)
  * - useCAGEDLogic: Music theory calculations and fretboard positioning
  * - useCAGEDSequence: Dynamic chord sequence generation
- * - useKeyboardNavigation: Accessibility and keyboard shortcuts
+ * - useSelectionKeyboard: the keyboard shortcuts the pattern pages share
  *
  * @musicTheory
  * Implements complete CAGED system with:
@@ -206,17 +206,18 @@ export default function CAGEDVisualizer() {
     return (Math.min(...frets) + Math.max(...frets)) / 2;
   }, [showAllShapes, selectedEntries, chordQuality]);
 
-  // Add keyboard navigation
-  useKeyboardNavigation({
-    cagedSequenceLength: cagedSequence.length,
-    onPreviousPosition: actions.previousPosition,
-    onNextPosition: actions.nextPosition,
-    onTogglePosition: actions.togglePosition,
-    onSoloPosition: actions.soloPosition,
-    onToggleAllPositions: actions.toggleAllPositions,
-    onToggleShowPentatonic: actions.toggleShowPentatonic,
+  // CAGED has no separate whole-neck switch: every position selected is the
+  // whole neck, so Space selects every position, as 0 does
+  useSelectionKeyboard({
+    count: cagedSequence.length,
+    onToggle: actions.togglePosition,
+    onSolo: actions.soloPosition,
+    onToggleAll: actions.toggleAllPositions,
+    onPrevious: actions.previousPosition,
+    onNext: actions.nextPosition,
+    onToggleWholeNeck: actions.toggleAllPositions,
     onToggleShowAllNotes: actions.toggleShowAllNotes,
-    onToggleShowScale: actions.toggleShowScale,
+    letters: { s: actions.toggleShowPentatonic, m: actions.toggleShowScale },
   });
 
   const selectionLabel = showAllShapes
