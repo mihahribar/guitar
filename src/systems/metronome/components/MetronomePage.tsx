@@ -11,7 +11,7 @@ import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 import { METRONOME_CONSTANTS, METRONOME_HELP, SUBDIVISIONS } from '../constants';
 import { useMetronome } from '../hooks/useMetronome';
-import { useMetronomeKeyboard } from '../hooks/useMetronomeKeyboard';
+import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { formatTimer, tempoMarking } from '../utils/metronome';
 
 const { MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
@@ -51,10 +51,11 @@ export default function MetronomePage() {
     timeLeft,
   } = metronome;
 
-  useMetronomeKeyboard({
+  useTempoKeyboard({
     onTogglePlay: metronome.togglePlay,
     onBpmChange: metronome.changeBpmBy,
-    onTap: metronome.tap,
+    letter: 't',
+    onLetter: metronome.tap,
   });
 
   const timerMinutes = Math.floor(timerSeconds / 60);
