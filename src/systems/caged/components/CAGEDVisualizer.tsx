@@ -11,7 +11,7 @@ import { NOTE_NAMES, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/music
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
 import { isInRanges, pentatonicBoxRanges as boxRangesFor } from '../utils/scaleOverlay';
-import { fretKey } from '@/shared/utils/fretPositions';
+import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 
@@ -202,8 +202,7 @@ export default function CAGEDVisualizer() {
     const frets = selectedEntries.flatMap(({ shape, basePosition }) =>
       expandShapeFrets(CAGED_SHAPES_BY_QUALITY[chordQuality][shape].pattern, basePosition)
     );
-    if (frets.length === 0) return undefined;
-    return (Math.min(...frets) + Math.max(...frets)) / 2;
+    return centerFret(fretSpan(frets));
   }, [showAllShapes, selectedEntries, chordQuality]);
 
   // CAGED has no separate whole-neck switch: every position selected is the
