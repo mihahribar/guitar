@@ -21,9 +21,6 @@ interface ChordPickerProps {
   onPick: (spec: ChordSpec) => boolean;
 }
 
-/** Blue, as the dots in the chord box */
-const PICKER_COLOR = 'bg-blue-600 dark:bg-blue-500';
-
 const ROOT_CHOICES = CHORD_NOTE_NAMES.map((name, pitchClass) => ({
   value: pitchClass,
   label: accidentals(name),
@@ -61,14 +58,12 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
           value={active?.root}
           options={ROOT_CHOICES}
           onChange={(value) => pick({ root: value, type, bass: value })}
-          colorClass={PICKER_COLOR}
         />
         <PillSelect
           label="Type"
           value={active ? CHORD_TYPES.indexOf(active.type) : undefined}
           options={TYPE_CHOICES}
           onChange={(value) => pick({ root, type: CHORD_TYPES[value], bass: root })}
-          colorClass={PICKER_COLOR}
         />
         <PillSelect
           label="Bass"
@@ -78,7 +73,6 @@ function ChordPicker({ active, onPick }: ChordPickerProps) {
             label: pitchClass === root ? 'Root' : `/${accidentals(CHORD_NOTE_NAMES[pitchClass])}`,
           }))}
           onChange={(value) => pick({ root, type, bass: value })}
-          colorClass={PICKER_COLOR}
         />
       </div>
       {unplayable && (

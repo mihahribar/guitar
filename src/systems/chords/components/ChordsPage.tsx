@@ -21,14 +21,12 @@ import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';
 
 const controlButton =
-  'px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-blue-500 disabled:opacity-40 disabled:hover:border-gray-200 dark:disabled:hover:border-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+  'px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        {title}
-      </h2>
+      <h2 className="text-xs font-medium text-gray-500 dark:text-gray-400">{title}</h2>
       {children}
     </section>
   );

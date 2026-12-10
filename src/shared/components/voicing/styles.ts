@@ -1,37 +1,31 @@
 /**
- * Button classes and colours shared by the voicing pages (Triads, 7ths) and
- * Progressions. One colour per kind of control, the same on every page:
- * red for the root, orange for the quality (purple for minor, as on CAGED),
- * blue for string sets, emerald for triads or 7ths, cyan for the progression.
+ * Button classes shared by the pattern pages and Progressions. The controls
+ * stay neutral, so the colour on screen belongs to the patterns on the neck.
  */
 
 export const navButtonClass =
   'p-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 transition-colors focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:outline-none cursor-pointer';
 
-/** Fill of the root and key dropdowns, the red of the 3NPS and Notes root */
+/** Fill of the root note on the Notes page, the red of the 3NPS root */
 export const ROOT_COLOR = '#FF6B6B';
 
+/** The grey track a segmented switch's buttons sit in */
+export const segmentTrackClass = 'flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1';
+
 const segmentButtonClass =
-  'px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 dark:focus:ring-offset-gray-700';
+  'px-3 py-2 text-sm font-medium rounded-md transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+
+/** The selected button: a raised step on the track */
+const segmentActiveClass =
+  'bg-white text-gray-900 shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-600 dark:text-white dark:shadow-none dark:ring-white/10';
 
 const segmentIdleClass =
-  'text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-400';
-
-/** The selected button's fill, by what the switch picks */
-const SEGMENT_ACTIVE = {
-  quality: 'bg-orange-500 text-white shadow-sm focus:ring-orange-400',
-  minor: 'bg-purple-500 text-white shadow-sm focus:ring-purple-400',
-  strings: 'bg-blue-600 text-white shadow-sm focus:ring-blue-500',
-  chords: 'bg-emerald-600 text-white shadow-sm focus:ring-emerald-500',
-  progression: 'bg-cyan-700 text-white shadow-sm focus:ring-cyan-600',
-} as const;
-
-export type SegmentAccent = keyof typeof SEGMENT_ACTIVE;
+  'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100';
 
 /** Classes of one button in a segmented switch */
-export function segmentClass(active: boolean, accent: SegmentAccent): string {
-  return `${segmentButtonClass} ${active ? SEGMENT_ACTIVE[accent] : segmentIdleClass}`;
+export function segmentClass(active: boolean): string {
+  return `${segmentButtonClass} ${active ? segmentActiveClass : segmentIdleClass}`;
 }
 
-/** The current chord in the progression strip, in the progression's cyan */
-export const progressionActiveClass = SEGMENT_ACTIVE.progression;
+/** The current chord in the progression strip, filled in ink */
+export const progressionActiveClass = 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';

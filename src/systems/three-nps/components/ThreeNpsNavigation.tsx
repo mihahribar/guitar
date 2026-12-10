@@ -69,7 +69,6 @@ function ThreeNpsNavigation({
                 }))}
                 value={lowString}
                 onChange={onStringPairChange}
-                accent="strings"
               />
             )}
           </div>

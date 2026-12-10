@@ -4,7 +4,7 @@ import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
 import SegmentedSwitch from '../SegmentedSwitch';
-import { segmentClass } from './styles';
+import { segmentClass, segmentTrackClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -72,16 +72,11 @@ export default function VoicingNavigation<
             }))}
             value={quality}
             onChange={onQualityChange}
-            accent="quality"
           />
 
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Strings</span>
-            <div
-              className="flex bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
-              role="group"
-              aria-label="String set selector"
-            >
+            <div className={segmentTrackClass} role="group" aria-label="String set selector">
               {system.stringSets.map((set) => {
                 const isActive = stringSets.includes(set.id);
                 return (
@@ -91,7 +86,7 @@ export default function VoicingNavigation<
                     onClick={(event) =>
                       event.shiftKey ? onSoloStringSet(set.id) : onToggleStringSet(set.id)
                     }
-                    className={segmentClass(isActive, 'strings')}
+                    className={segmentClass(isActive)}
                     aria-pressed={isActive}
                     aria-label={set.ariaLabel}
                     title={`${set.title} (⇧ for this set only)`}

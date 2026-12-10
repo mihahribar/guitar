@@ -50,7 +50,7 @@ export default function ProgressionStrip({
                 >
                   <span className="font-medium">{chord.name}</span>
                   <span
-                    className={`text-xs ${active ? 'text-cyan-100' : 'text-gray-500 dark:text-gray-400'}`}
+                    className={`text-xs ${active ? 'text-gray-300 dark:text-gray-600' : 'text-gray-500 dark:text-gray-400'}`}
                   >
                     {chord.numeral}
                   </span>

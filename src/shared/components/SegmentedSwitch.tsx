@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { segmentClass, type SegmentAccent } from './voicing/styles';
+import { segmentClass, segmentTrackClass } from './voicing/styles';
 
 export interface Segment<V> {
   value: V;
   label: ReactNode;
-  /** Fill when selected, in place of the switch's own, e.g. purple for minor */
-  accent?: SegmentAccent;
   ariaLabel?: string;
   title?: string;
 }
@@ -17,7 +15,6 @@ interface SegmentedSwitchProps<V> {
   segments: readonly Segment<V>[];
   value: V;
   onChange: (value: V) => void;
-  accent: SegmentAccent;
 }
 
 /**
@@ -30,11 +27,10 @@ export default function SegmentedSwitch<V extends string | number>({
   segments,
   value,
   onChange,
-  accent,
 }: SegmentedSwitchProps<V>) {
   const group = (
     <div
-      className="flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
+      className={`${segmentTrackClass} flex-wrap justify-center`}
       role="group"
       aria-label={ariaLabel}
     >
@@ -43,7 +39,7 @@ export default function SegmentedSwitch<V extends string | number>({
           type="button"
           key={segment.value}
           onClick={() => onChange(segment.value)}
-          className={segmentClass(segment.value === value, segment.accent ?? accent)}
+          className={segmentClass(segment.value === value)}
           aria-pressed={segment.value === value}
           aria-label={segment.ariaLabel}
           title={segment.title}

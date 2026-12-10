@@ -33,7 +33,7 @@ export default function FifthsPage() {
       <div className="max-w-5xl mx-auto">
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           <div>
-            <h1 className="mb-4 text-center text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
+            <h1 className="mb-4 text-center text-2xl sm:text-3xl font-medium text-gray-900 dark:text-gray-100">
               Circle of fifths
             </h1>
             <CircleWheel selected={musicalKey} onSelect={setMusicalKey} />

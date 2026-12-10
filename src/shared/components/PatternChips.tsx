@@ -29,9 +29,11 @@ interface PatternChipsProps {
 }
 
 const chipClass =
-  'relative rounded-md text-white font-bold transition-all duration-200 focus:ring-2 focus:ring-offset-2 focus:outline-none cursor-pointer';
-const activeClass = 'scale-110 shadow-lg focus:ring-white ring-2 ring-white';
-const idleClass = 'opacity-40 hover:opacity-75 focus:ring-gray-400';
+  'relative rounded-md text-white font-semibold transition-[opacity,transform] duration-150 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 cursor-pointer';
+/** A selected chip: full colour, ringed in ink a hairline off its edge */
+const activeClass =
+  'ring-2 ring-gray-900 ring-offset-2 ring-offset-white dark:ring-gray-100 dark:ring-offset-gray-900';
+const idleClass = 'opacity-40 hover:opacity-75';
 
 /**
  * The multi-select pattern chips of CAGED, 3NPS, Arpeggios, Triads and 7ths,
@@ -61,7 +63,7 @@ export default function PatternChips({
         upLabel="Move selection up the neck"
         className="gap-3"
       >
-        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label={ariaLabel}>
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={ariaLabel}>
           {chips.map((chip, index) => (
             <button
               type="button"
@@ -80,7 +82,7 @@ export default function PatternChips({
               ) : (
                 <>
                   <div className="leading-none">{chip.label}</div>
-                  <div className="absolute bottom-0.5 right-1 text-[9px] leading-none opacity-90 font-mono">
+                  <div className="absolute bottom-0.5 right-1 text-[9px] leading-none opacity-90 font-mono tabular-nums">
                     {chip.sublabel}
                   </div>
                 </>
@@ -94,8 +96,8 @@ export default function PatternChips({
               onClick={all.onToggle}
               className={`${chipClass} ${chipSizeClass} ${
                 all.active
-                  ? `bg-indigo-600 dark:bg-indigo-500 ${activeClass}`
-                  : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100 focus:ring-gray-400'
+                  ? `bg-gray-900 dark:bg-gray-100 dark:text-gray-900 ${activeClass}`
+                  : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100'
               }`}
               aria-pressed={all.active}
               aria-label={all.active ? `Show one ${all.noun} only` : `Show all ${allNouns}`}

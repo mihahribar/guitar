@@ -51,7 +51,7 @@ function ViewModeToggles({
             label="Show All Shapes"
             checked={showAllShapes}
             onToggle={onToggleShowAllShapes}
-            color="indigo"
+            color="ink"
             ariaLabel={
               showAllShapes ? 'Collapse back to the previous selection' : 'Show all CAGED shapes'
             }
@@ -122,18 +122,20 @@ function ViewModeToggles({
           </ToggleSwitch>
         </>
       }
+      shortcuts={[
+        { keys: ['0', 'Space'], action: 'every position' },
+        { keys: ['S'], action: 'pentatonic' },
+        { keys: ['M'], action: 'scale' },
+        { keys: ['N'], action: 'note names' },
+      ]}
     >
       <div className="space-y-1">
-        <p className="font-medium">
-          {showAllShapes ? (
-            <span className="text-indigo-600 dark:text-indigo-400">All CAGED Positions Mode</span>
-          ) : selectedCount === 1 ? (
-            <span>Single Shape Mode</span>
-          ) : (
-            <span className="text-indigo-600 dark:text-indigo-400">
-              {selectedCount} CAGED positions
-            </span>
-          )}
+        <p className="font-medium text-gray-900 dark:text-gray-100">
+          {showAllShapes
+            ? 'Every CAGED position'
+            : selectedCount === 1
+              ? 'One CAGED position'
+              : `${selectedCount} CAGED positions`}
         </p>
         <p>
           {showAllShapes
@@ -142,24 +144,24 @@ function ViewModeToggles({
               ? `Navigate through different ways to play ${rootName} ${chordQuality} using CAGED shapes`
               : `Viewing ${selectedCount} ways to play ${rootName} ${chordQuality} side by side`}
         </p>
-        <p className="text-xs">
-          {selectedCount > 1
-            ? 'Overlapping notes show blended colors'
-            : 'Tap positions above to stack them'}{' '}
-          • Press 0 or Space for every position • S for pentatonic • M for scale • N for notes
-        </p>
+        {selectedCount > 1 && (
+          <p className="text-xs">Notes shared by two positions split their colour</p>
+        )}
       </div>
 
       {showPentatonic && (
         <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-green-600 dark:text-green-400 text-sm">
-            {rootName} {chordQuality === 'major' ? 'Major' : 'Minor'}{' '}
-            {showBlues ? 'Blues' : 'Pentatonic'} Scale Active
+          <p className="font-medium text-gray-900 dark:text-gray-100">
+            <span
+              className="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle bg-green-600 dark:bg-green-500"
+              aria-hidden="true"
+            />
+            {rootName} {chordQuality} {showBlues ? 'blues' : 'pentatonic'}
           </p>
-          <p className="text-xs">Green dots: scale notes • Green rings: chord + scale overlap</p>
+          <p className="text-xs">Green dots are scale notes, green rings are chord tones in it</p>
           {showBlues && (
             <p className="text-xs">
-              Blue dots: blue note ({BLUE_NOTE[chordQuality].label}) added to the pentatonic
+              Blue dots are the blue note ({BLUE_NOTE[chordQuality].label}) added to the pentatonic
             </p>
           )}
         </div>
@@ -167,21 +169,21 @@ function ViewModeToggles({
 
       {showAllNotes && (
         <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-blue-600 dark:text-blue-400 text-sm">
-            Natural Note Names Active
-          </p>
-          <p className="text-xs">
-            Letter labels: natural notes (E,F,G,A,B,C,D) on all fret positions
-          </p>
+          <p className="font-medium text-gray-900 dark:text-gray-100">Note names</p>
+          <p className="text-xs">The natural notes, E F G A B C D, on every fret</p>
         </div>
       )}
 
       {showScale && (
         <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-violet-600 dark:text-violet-400 text-sm">
-            {rootName} {SCALE_DEFINITIONS[selectedScale].name} Scale Active
+          <p className="font-medium text-gray-900 dark:text-gray-100">
+            <span
+              className="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle bg-violet-600 dark:bg-violet-500"
+              aria-hidden="true"
+            />
+            {rootName} {SCALE_DEFINITIONS[selectedScale].name}
           </p>
-          <p className="text-xs">Purple dots: scale notes • Split colors: chord + scale overlap</p>
+          <p className="text-xs">Purple dots are scale notes, split dots are chord tones in it</p>
         </div>
       )}
     </TogglesPanel>

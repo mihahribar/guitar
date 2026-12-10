@@ -1,6 +1,6 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import type { KeyMode } from '@/shared/utils/keys';
-import { segmentClass } from '@/shared/components/voicing/styles';
+import { segmentClass, segmentTrackClass } from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import { FAMILIES, FAMILY_ORDER } from '../system';
@@ -9,7 +9,7 @@ import { KEY_NAMES } from '@/shared/utils/keys';
 import { chordInKey, DEGREES, PRESETS } from '../utils/harmony';
 import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
 
-const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1';
+const groupClass = `${segmentTrackClass} flex-wrap justify-center`;
 const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 const smallButtonClass =
   'px-3 py-1.5 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-40 disabled:cursor-default';
@@ -55,11 +55,9 @@ export default function ProgressionControls({
           segments={MODES.map((option) => ({
             value: option.mode,
             label: option.label,
-            accent: option.mode === 'minor' ? 'minor' : undefined,
           }))}
           value={mode}
           onChange={actions.setMode}
-          accent="quality"
         />
 
         <SegmentedSwitch
@@ -71,7 +69,6 @@ export default function ProgressionControls({
           }))}
           value={family}
           onChange={actions.setFamily}
-          accent="chords"
         />
 
         <SegmentedSwitch
@@ -85,7 +82,6 @@ export default function ProgressionControls({
           }))}
           value={stringSet}
           onChange={actions.setStringSet}
-          accent="strings"
         />
       </div>
 
@@ -99,7 +95,7 @@ export default function ProgressionControls({
                 type="button"
                 key={preset.label}
                 onClick={() => actions.setProgression(preset.degrees)}
-                className={segmentClass(active, 'progression')}
+                className={segmentClass(active)}
                 aria-pressed={active}
               >
                 {preset.label}

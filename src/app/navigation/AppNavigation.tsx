@@ -25,6 +25,25 @@ function MenuIcon({ path, className = 'w-5 h-5' }: { path: string; className?: s
   );
 }
 
+/** The logo mark: the nut, three strings running from it and one note on them */
+function LogoMark() {
+  return (
+    <svg
+      className="w-5 h-5 shrink-0"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3v14" strokeWidth={2.5} />
+      <path d="M3 5h15M3 10h15M3 15h15" />
+      <circle cx="12" cy="10" r="2.75" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 const ICON_MENU = 'M4 6h16M4 12h16M4 18h16';
 const ICON_CLOSE = 'M6 18L18 6M6 6l12 12';
 const ICON_COLLAPSE = 'M15 19l-7-7 7-7';
@@ -44,7 +63,7 @@ function PageList({
   onSelect: (page: AppPage) => void;
 }) {
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col">
       {NAV_GROUPS.map(({ heading, items }, groupIndex) => (
         <li key={heading}>
           {compact ? (
@@ -52,11 +71,11 @@ function PageList({
               <hr className="mx-3 my-2 border-gray-200 dark:border-gray-700" aria-hidden="true" />
             )
           ) : (
-            <h2 className="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <h2 className="px-3 pt-6 pb-2 text-xs font-medium text-gray-500 dark:text-gray-400">
               {heading}
             </h2>
           )}
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {items.map(({ page, label, shortLabel, description }) => {
               const isCurrent = currentPage === page;
               return (
@@ -65,13 +84,13 @@ function PageList({
                     type="button"
                     onClick={() => onSelect(page)}
                     className={`
-                      w-full rounded-lg font-medium transition-colors duration-200 cursor-pointer
-                      focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900
-                      ${compact ? 'px-1 py-2 text-xs text-center' : 'px-3 py-2 text-sm text-left'}
+                      w-full h-8 rounded-lg text-sm transition-colors duration-150 cursor-pointer
+                      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+                      ${compact ? 'px-1 text-xs text-center' : 'px-3 text-left'}
                       ${
                         isCurrent
-                          ? 'bg-blue-600 text-white shadow-sm focus:ring-blue-500'
-                          : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-gray-400'
+                          ? 'bg-white text-gray-900 font-medium shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-800 dark:text-white dark:shadow-none dark:ring-white/10'
+                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-900/5 dark:hover:bg-white/5'
                       }
                     `}
                     aria-label={`Navigate to ${label}: ${description}`}
@@ -179,8 +198,9 @@ export default function AppNavigation() {
       >
         <div className="flex flex-col h-full p-3 bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
-            <span className="px-3 text-lg font-light text-gray-800 dark:text-gray-100">
-              Fretboard Lab 🎸
+            <span className="flex items-center gap-2 px-3 text-base font-medium text-gray-900 dark:text-gray-100">
+              <LogoMark />
+              Fretboard Lab
             </span>
             <button
               type="button"
@@ -222,14 +242,9 @@ export default function AppNavigation() {
         `}
       >
         <div className={`flex items-center h-8 ${collapsed ? 'justify-center' : 'px-3'}`}>
-          <span className="text-xl font-light text-gray-800 dark:text-gray-100">
-            {collapsed ? (
-              <span role="img" aria-label="Fretboard Lab">
-                🎸
-              </span>
-            ) : (
-              'Fretboard Lab 🎸'
-            )}
+          <span className="flex items-center gap-2 text-base font-medium text-gray-900 dark:text-gray-100">
+            <LogoMark />
+            {collapsed ? <span className="sr-only">Fretboard Lab</span> : 'Fretboard Lab'}
           </span>
         </div>
         {/* Sits on the sidebar's right border, level with the logo; the sticky aside positions it */}

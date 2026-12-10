@@ -9,7 +9,7 @@ import { CAGED_SHAPES_BY_QUALITY } from '../constants';
 
 const QUALITY_SEGMENTS: readonly Segment<ChordQuality>[] = [
   { value: 'major', label: 'Major', ariaLabel: 'Select major chord quality' },
-  { value: 'minor', label: 'Minor', accent: 'minor', ariaLabel: 'Select minor chord quality' },
+  { value: 'minor', label: 'Minor', ariaLabel: 'Select minor chord quality' },
 ];
 
 interface ConsolidatedNavigationProps {
@@ -45,14 +45,12 @@ function CAGEDNavigation({
         <div className="flex flex-col items-center">
           {/* Horizontal layout for chord and quality selectors */}
           <div className="flex items-center gap-6">
-            {/* Root Chord Selector, coloured after the walk's first shape (the open form for C, A, G, E and D) */}
             <div className="flex flex-col items-center gap-2">
               <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
               <PillSelect
                 value={root}
                 options={ROOT_OPTIONS}
                 onChange={onRootChange}
-                color={CAGED_SHAPES_BY_QUALITY[chordQuality][cagedSequence[0].shape].color}
                 ariaLabel="Select root chord"
               />
             </div>
@@ -63,7 +61,6 @@ function CAGEDNavigation({
               segments={QUALITY_SEGMENTS}
               value={chordQuality}
               onChange={onChordQualityChange}
-              accent="quality"
             />
           </div>
         </div>
