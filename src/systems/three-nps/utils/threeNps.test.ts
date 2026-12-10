@@ -1,16 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { nearest } from '@/shared/utils/fretPositions';
+import { coverageMap, nearest } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
 import { MAJOR_SCALE_STEPS } from '../constants';
 import type { ModeDegree, NpsPattern } from '../types';
-import {
-  buildPattern,
-  buildPositionMap,
-  buildSequence,
-  createModeStyle,
-  visiblePatterns,
-} from './threeNps';
+import { buildPattern, buildSequence, createModeStyle, visiblePatterns } from './threeNps';
 import {
   createInitialThreeNpsState,
   decodeThreeNps,
@@ -137,9 +131,9 @@ describe('buildSequence', () => {
   });
 });
 
-describe('buildPositionMap / createModeStyle', () => {
+describe('coverageMap / createModeStyle', () => {
   it('collects every mode covering a position', () => {
-    const map = buildPositionMap(buildSequence(C, { kind: 'pair', lowString: 5 }));
+    const map = coverageMap(buildSequence(C, { kind: 'pair', lowString: 5 }), (p) => p.degree);
     // E on low E string fret 12 belongs to Ionian (3rd), Dorian (2nd), Phrygian (1st)
     expect(map.get('5-12')).toEqual([0, 1, 2]);
     expect(createModeStyle([0])).toHaveProperty('backgroundColor');
@@ -167,7 +161,7 @@ describe('visiblePatterns', () => {
   });
 
   it('draws each selected mode in its own colour, splitting shared notes', () => {
-    const map = buildPositionMap(visiblePatterns(sequence, [0, 1], 8, false));
+    const map = coverageMap(visiblePatterns(sequence, [0, 1], 8, false), (p) => p.degree);
     // Ionian-only note on the low E at fret 8
     expect(map.get('5-8')).toEqual([0]);
     // Fret 10 belongs to both dominoes

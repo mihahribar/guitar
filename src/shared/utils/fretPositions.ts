@@ -7,6 +7,29 @@ export function fretKey(stringIndex: number, fret: number): string {
   return `${stringIndex}-${fret}`;
 }
 
+/**
+ * Map each fretboard position to the ids of the patterns covering it, each id
+ * once and in numeric order, so a shared note splits its colour the same way
+ * whichever pattern was drawn first.
+ */
+export function coverageMap<
+  Item extends { notes: readonly { stringIndex: number; fret: number }[] },
+  Id extends number,
+>(patterns: readonly Item[], idOf: (pattern: Item) => Id): Map<string, Id[]> {
+  const map = new Map<string, Id[]>();
+  for (const pattern of patterns) {
+    const id = idOf(pattern);
+    for (const { stringIndex, fret } of pattern.notes) {
+      const key = fretKey(stringIndex, fret);
+      const ids = map.get(key);
+      if (!ids) map.set(key, [id]);
+      else if (!ids.includes(id)) ids.push(id);
+    }
+  }
+  for (const ids of map.values()) ids.sort((a, b) => a - b);
+  return map;
+}
+
 /** Lowest and highest of the given frets, or nothing when there are none */
 export function fretSpan(frets: readonly number[]): [number, number] | undefined {
   return frets.length > 0 ? [Math.min(...frets), Math.max(...frets)] : undefined;

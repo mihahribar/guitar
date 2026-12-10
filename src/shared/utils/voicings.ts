@@ -7,7 +7,7 @@
 
 import type { Voicing, VoicingLayout, VoicingNote } from '../types/voicing';
 import { visibleByAnchor } from './anchoredSelection';
-import { fretKey, nearest } from './fretPositions';
+import { nearest } from './fretPositions';
 import { FRETBOARD_CONSTANTS, STANDARD_TUNING, absoluteOpenPitches } from './musicTheory';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
@@ -99,26 +99,6 @@ export function visibleVoicings<V extends Voicing>(
     idOf: (voicing) => voicing.inversion,
     positionOf: (voicing) => voicing.position,
   });
-}
-
-/** Map each fretboard position to the inversions of the voicings covering it */
-export function buildVoicingPositionMap<I extends number>(
-  voicings: readonly Voicing<I>[]
-): Map<string, I[]> {
-  const map = new Map<string, I[]>();
-  for (const voicing of voicings) {
-    for (const { stringIndex, fret } of voicing.notes) {
-      const key = fretKey(stringIndex, fret);
-      const inversions = map.get(key);
-      if (!inversions) {
-        map.set(key, [voicing.inversion]);
-      } else if (!inversions.includes(voicing.inversion)) {
-        inversions.push(voicing.inversion);
-      }
-    }
-  }
-  for (const inversions of map.values()) inversions.sort((a, b) => a - b);
-  return map;
 }
 
 /** Chord-tone label (R, 3, ♭3, 5, ♭7, ...) for a pitch class, or undefined if it isn't in the chord */

@@ -3,7 +3,8 @@ import type { VoicingSelection, VoicingSystem } from '../types/voicing';
 import { centerFret, fretKey, fretSpan } from '../utils/fretPositions';
 import { getNoteAtFret } from '../utils/musicTheory';
 import { createSplitColorStyle } from '../utils/splitColor';
-import { buildVoicingPositionMap, chordToneLabel, visibleVoicings } from '../utils/voicings';
+import { coverageMap } from '../utils/fretPositions';
+import { chordToneLabel, visibleVoicings } from '../utils/voicings';
 
 /**
  * Derived voicing data and fretboard callbacks for the current state.
@@ -26,7 +27,10 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
     [sequences, inversions, anchorFret, wholeNeck]
   );
 
-  const positionMap = useMemo(() => buildVoicingPositionMap(voicings), [voicings]);
+  const positionMap = useMemo(
+    () => coverageMap(voicings, (voicing) => voicing.inversion),
+    [voicings]
+  );
 
   const shouldShowDot = useCallback(
     (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),

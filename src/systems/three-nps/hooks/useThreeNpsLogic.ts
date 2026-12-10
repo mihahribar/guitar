@@ -1,14 +1,9 @@
 import { useCallback, useMemo } from 'react';
-import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
+import { centerFret, coverageMap, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS } from '../constants';
 import type { ThreeNpsState } from '../types';
-import {
-  buildPositionMap,
-  buildSequence,
-  createModeStyle,
-  visiblePatterns,
-} from '../utils/threeNps';
+import { buildSequence, createModeStyle, visiblePatterns } from '../utils/threeNps';
 import { getScope } from './useThreeNpsState';
 
 /**
@@ -27,7 +22,7 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
     [sequence, degrees, anchorFret, wholeNeck]
   );
 
-  const positionMap = useMemo(() => buildPositionMap(patterns), [patterns]);
+  const positionMap = useMemo(() => coverageMap(patterns, (pattern) => pattern.degree), [patterns]);
 
   const shouldShowDot = useCallback(
     (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),

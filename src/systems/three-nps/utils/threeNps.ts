@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { visibleByAnchor } from '@/shared/utils/anchoredSelection';
-import { fretKey } from '@/shared/utils/fretPositions';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -111,24 +110,6 @@ export function visiblePatterns(
     positionOf: (pattern) => pattern.startFret,
   });
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
-}
-
-/** Map each fretboard position to the modes (degrees) of the patterns covering it */
-export function buildPositionMap(patterns: readonly NpsPattern[]): Map<string, ModeDegree[]> {
-  const map = new Map<string, ModeDegree[]>();
-  for (const pattern of patterns) {
-    for (const { stringIndex, fret } of pattern.notes) {
-      const key = fretKey(stringIndex, fret);
-      const degrees = map.get(key);
-      if (!degrees) {
-        map.set(key, [pattern.degree]);
-      } else if (!degrees.includes(pattern.degree)) {
-        degrees.push(pattern.degree);
-      }
-    }
-  }
-  for (const degrees of map.values()) degrees.sort((a, b) => a - b);
-  return map;
 }
 
 /** Solid colour for one mode, hard-edged stripes for positions shared by several */
