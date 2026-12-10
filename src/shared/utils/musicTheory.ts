@@ -73,7 +73,7 @@ export function absoluteOpenPitches(tuning: readonly number[] = STANDARD_TUNING)
 
 /**
  * Calculate the chromatic note value at a specific string and fret position
- * @param stringIndex - Guitar string index (0 = low E, 5 = high E)
+ * @param stringIndex - Guitar string index (0 = high E, 5 = low E)
  * @param fretNumber - Fret number (0 = open, 1 = first fret, etc.)
  * @returns Chromatic value (0-11) representing the note
  */
@@ -94,7 +94,7 @@ export function getNoteAtFret(stringIndex: number, fretNumber: number): number {
 
 /**
  * Get the note name at a specific string and fret position
- * @param stringIndex - Guitar string index (0 = low E, 5 = high E)
+ * @param stringIndex - Guitar string index (0 = high E, 5 = low E)
  * @param fretNumber - Fret number (0 = open, 1 = first fret, etc.)
  * @returns Note name string with sharp notation
  */

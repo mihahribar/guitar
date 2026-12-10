@@ -16,7 +16,7 @@ export type ChordQuality = 'major' | 'minor';
 export type ChordType = 'C' | 'A' | 'G' | 'E' | 'D';
 
 /**
- * Guitar string index (0-based from low E to high E)
+ * Guitar string index, 0 = high E to 5 = low E, as in `STANDARD_TUNING`
  */
 export type StringIndex = 0 | 1 | 2 | 3 | 4 | 5;
 
