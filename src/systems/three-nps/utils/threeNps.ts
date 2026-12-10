@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { fretKey, nearest } from '@/shared/utils/fretPositions';
+import { visibleByAnchor } from '@/shared/utils/anchoredSelection';
+import { fretKey } from '@/shared/utils/fretPositions';
 import type { StringIndex } from '@/shared/types/core';
 import {
   FRETBOARD_CONSTANTS,
@@ -95,39 +96,6 @@ export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
   return patterns.sort((a, b) => a.startFret - b.startFret || a.degree - b.degree);
 }
 
-/** The pattern of `degree` whose start fret is closest to `anchorFret` */
-export function findNearest(
-  sequence: readonly NpsPattern[],
-  degree: ModeDegree,
-  anchorFret: number
-): NpsPattern | undefined {
-  return nearest(
-    sequence.filter((pattern) => pattern.degree === degree),
-    (pattern) => pattern.startFret,
-    anchorFret
-  );
-}
-
-/** One pattern per selected mode — the occurrence nearest `anchorFret` — ordered up the neck */
-export function anchoredPatterns(
-  sequence: readonly NpsPattern[],
-  degrees: readonly ModeDegree[],
-  anchorFret: number
-): NpsPattern[] {
-  return degrees
-    .map((degree) => findNearest(sequence, degree, anchorFret))
-    .filter((pattern): pattern is NpsPattern => pattern !== undefined)
-    .sort((a, b) => a.startFret - b.startFret);
-}
-
-/** Every occurrence of the selected modes along the whole neck */
-function patternsOfDegrees(
-  sequence: readonly NpsPattern[],
-  degrees: readonly ModeDegree[]
-): NpsPattern[] {
-  return sequence.filter((pattern) => degrees.includes(pattern.degree));
-}
-
 /**
  * The patterns to draw: every occurrence of the selected modes when `wholeNeck`
  * is on, otherwise just the one of each mode nearest the anchor.
@@ -138,9 +106,10 @@ export function visiblePatterns(
   anchorFret: number,
   wholeNeck: boolean
 ): NpsPattern[] {
-  const patterns = wholeNeck
-    ? patternsOfDegrees(sequence, degrees)
-    : anchoredPatterns(sequence, degrees, anchorFret);
+  const patterns = visibleByAnchor(sequence, degrees, anchorFret, wholeNeck, {
+    idOf: (pattern) => pattern.degree,
+    positionOf: (pattern) => pattern.startFret,
+  });
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
 }
 

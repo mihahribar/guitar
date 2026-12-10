@@ -17,7 +17,6 @@ import {
   buildSequence,
   createShapeStyle,
   shapeWindow,
-  sortShapes,
   visiblePositions,
 } from './arpeggios';
 
@@ -113,13 +112,6 @@ describe('buildSequence', () => {
   it('walks the shapes up the neck in C A G E D order', () => {
     const shapes = buildSequence(0, 'maj7').map((p) => p.shape);
     expect(shapes.slice(0, 6)).toEqual(['C', 'A', 'G', 'E', 'D', 'C']);
-  });
-});
-
-describe('shape helpers', () => {
-  it('sorts shapes in C A G E D order without duplicates', () => {
-    expect(sortShapes(['D', 'C', 'E', 'C'])).toEqual(['C', 'E', 'D']);
-    expect(sortShapes([...FULL_CAGED_SEQUENCE].reverse())).toEqual([...FULL_CAGED_SEQUENCE]);
   });
 });
 

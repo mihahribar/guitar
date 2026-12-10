@@ -22,7 +22,7 @@ import {
   type ArpeggioType,
 } from '../constants/types';
 import type { ArpeggioPosition, ArpeggiosState } from '../types';
-import { anchoredPositions, buildSequence } from '../utils/arpeggios';
+import { buildSequence } from '../utils/arpeggios';
 
 type ArpeggiosAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -43,7 +43,6 @@ const selection = anchoredSelection<ArpeggiosState, ChordType, ArpeggioPosition>
   getIds: (state) => state.shapes,
   withIds: (state, shapes) => ({ ...state, shapes }),
   sequence: (state) => buildSequence(state.root, state.quality),
-  visible: (sequence, state, anchorFret) => anchoredPositions(sequence, state.shapes, anchorFret),
   idOf: (position) => position.shape,
   positionOf: (position) => position.basePosition,
 });

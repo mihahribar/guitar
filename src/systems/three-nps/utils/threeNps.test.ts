@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { nearest } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
 import { MAJOR_SCALE_STEPS } from '../constants';
@@ -8,7 +9,6 @@ import {
   buildPositionMap,
   buildSequence,
   createModeStyle,
-  findNearest,
   visiblePatterns,
 } from './threeNps';
 import {
@@ -32,7 +32,11 @@ function relativeShape(pattern: NpsPattern): number[][] {
 }
 
 function dominoOnPair(degree: ModeDegree, lowString: StringIndex): NpsPattern {
-  const pattern = findNearest(buildSequence(C, { kind: 'pair', lowString }), degree, 0);
+  const pattern = nearest(
+    buildSequence(C, { kind: 'pair', lowString }).filter((p) => p.degree === degree),
+    (p) => p.startFret,
+    0
+  );
   if (!pattern) throw new Error('no pattern');
   return pattern;
 }

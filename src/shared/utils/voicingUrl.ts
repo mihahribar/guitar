@@ -16,8 +16,8 @@ import {
   parseRoot,
   withoutDefaults,
 } from './urlParams';
-import { createVoicingSelection, sortStringSets } from './voicingSelection';
-import { sortInversions } from './voicings';
+import { sortByOrder } from './anchoredSelection';
+import { createVoicingSelection } from './voicingSelection';
 
 function encodeAll<Q extends string, I extends number, S>(
   config: VoicingUrlConfig<Q, I, S>,
@@ -66,9 +66,11 @@ export function decodeVoicingSelection<Q extends string, I extends number, S>(
     {
       root,
       quality: parseEnum(params.get('q'), config.qualities) ?? defaults.quality,
-      inversions: inversions ? sortInversions(inversions) : defaults.inversions,
+      inversions: inversions
+        ? sortByOrder(inversions, config.selection.inversions)
+        : defaults.inversions,
       stringSets: stringSets
-        ? sortStringSets(stringSets, config.selection.stringSets)
+        ? sortByOrder(stringSets, config.selection.stringSets)
         : defaults.stringSets,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,

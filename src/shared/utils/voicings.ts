@@ -6,6 +6,7 @@
  */
 
 import type { Voicing, VoicingLayout, VoicingNote } from '../types/voicing';
+import { visibleByAnchor } from './anchoredSelection';
 import { fretKey, nearest } from './fretPositions';
 import { FRETBOARD_CONSTANTS, STANDARD_TUNING, absoluteOpenPitches } from './musicTheory';
 
@@ -94,21 +95,10 @@ export function visibleVoicings<V extends Voicing>(
   anchorFret: number,
   wholeNeck: boolean
 ): V[] {
-  if (wholeNeck) return sequence.filter((voicing) => inversions.includes(voicing.inversion));
-  return inversions
-    .map((inversion) =>
-      nearestVoicing(
-        sequence.filter((voicing) => voicing.inversion === inversion),
-        anchorFret
-      )
-    )
-    .filter((voicing): voicing is V => voicing !== undefined)
-    .sort((a, b) => a.position - b.position);
-}
-
-/** Selected inversions as a sorted, duplicate-free list */
-export function sortInversions<I extends number>(inversions: readonly I[]): I[] {
-  return [...new Set(inversions)].sort((a, b) => a - b);
+  return visibleByAnchor(sequence, inversions, anchorFret, wholeNeck, {
+    idOf: (voicing) => voicing.inversion,
+    positionOf: (voicing) => voicing.position,
+  });
 }
 
 /** Map each fretboard position to the inversions of the voicings covering it */

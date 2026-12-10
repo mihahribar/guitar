@@ -14,7 +14,7 @@ import {
 } from '@/shared/utils/urlParams';
 import { MODES, STRING_PAIRS } from '../constants';
 import type { ModeDegree, NpsPattern, NpsScope, ThreeNpsState } from '../types';
-import { ALL_DEGREES, anchoredPatterns, buildSequence } from '../utils/threeNps';
+import { ALL_DEGREES, buildSequence } from '../utils/threeNps';
 
 type ThreeNpsAction =
   | { type: 'SET_ROOT'; payload: number }
@@ -43,7 +43,6 @@ const selection = anchoredSelection<ThreeNpsState, ModeDegree, NpsPattern>({
   getIds: (state) => state.degrees,
   withIds: (state, degrees) => ({ ...state, degrees }),
   sequence: (state) => buildSequence(state.root, getScope(state)),
-  visible: (sequence, state, anchorFret) => anchoredPatterns(sequence, state.degrees, anchorFret),
   idOf: (pattern) => pattern.degree,
   positionOf: (pattern) => pattern.startFret,
 });
