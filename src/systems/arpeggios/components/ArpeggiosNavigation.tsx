@@ -2,7 +2,7 @@ import { memo } from 'react';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
-import { segmentClass } from '@/shared/components/voicing/styles';
+import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import type { ChordType } from '@/shared/types/core';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
@@ -30,7 +30,6 @@ interface ArpeggiosNavigationProps {
   onToggleAllShapes: () => void;
 }
 
-const groupClass = 'flex flex-wrap justify-center bg-gray-200 dark:bg-gray-700 rounded-lg p-1';
 const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 
 function ArpeggiosNavigation({
@@ -65,41 +64,31 @@ function ArpeggiosNavigation({
             />
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <span className={labelClass}>Chords</span>
-            <div className={groupClass} role="group" aria-label="Triads or seventh chords">
-              {ARPEGGIO_FAMILY_ORDER.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  onClick={() => onFamilyChange(option)}
-                  className={segmentClass(option === family, 'chords')}
-                  aria-pressed={option === family}
-                >
-                  {ARPEGGIO_FAMILIES[option].label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SegmentedSwitch
+            label="Chords"
+            ariaLabel="Triads or seventh chords"
+            segments={ARPEGGIO_FAMILY_ORDER.map((option) => ({
+              value: option,
+              label: ARPEGGIO_FAMILIES[option].label,
+            }))}
+            value={family}
+            onChange={onFamilyChange}
+            accent="chords"
+          />
 
-          <div className="flex flex-col items-center gap-2">
-            <span className={labelClass}>Quality</span>
-            <div className={groupClass} role="group" aria-label="Arpeggio quality">
-              {ARPEGGIO_FAMILIES[family].types.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  onClick={() => onQualityChange(id)}
-                  className={segmentClass(id === quality, 'quality')}
-                  aria-pressed={id === quality}
-                  aria-label={ARPEGGIO_TYPES[id].name}
-                  title={`${ARPEGGIO_TYPES[id].name} (↑↓)`}
-                >
-                  {ARPEGGIO_TYPES[id].short}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SegmentedSwitch
+            label="Quality"
+            ariaLabel="Arpeggio quality"
+            segments={ARPEGGIO_FAMILIES[family].types.map((id) => ({
+              value: id,
+              label: ARPEGGIO_TYPES[id].short,
+              ariaLabel: ARPEGGIO_TYPES[id].name,
+              title: `${ARPEGGIO_TYPES[id].name} (↑↓)`,
+            }))}
+            value={quality}
+            onChange={onQualityChange}
+            accent="quality"
+          />
         </div>
 
         {/* Shape selection — any number of shapes can be shown at once */}

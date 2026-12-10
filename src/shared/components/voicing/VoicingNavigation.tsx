@@ -3,6 +3,7 @@ import Kbd from '../Kbd';
 import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
+import SegmentedSwitch from '../SegmentedSwitch';
 import { segmentClass } from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
@@ -60,28 +61,19 @@ export default function VoicingNavigation<
             />
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Quality</span>
-            <div
-              className="flex bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
-              role="group"
-              aria-label={nouns.qualityGroup}
-            >
-              {system.url.qualities.map((q) => (
-                <button
-                  type="button"
-                  key={q}
-                  onClick={() => onQualityChange(q)}
-                  className={segmentClass(q === quality, 'quality')}
-                  aria-pressed={q === quality}
-                  aria-label={qualities[q].name}
-                  title={qualities[q].name}
-                >
-                  {qualities[q].short}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SegmentedSwitch
+            label="Quality"
+            ariaLabel={nouns.qualityGroup}
+            segments={system.url.qualities.map((q) => ({
+              value: q,
+              label: qualities[q].short,
+              ariaLabel: qualities[q].name,
+              title: qualities[q].name,
+            }))}
+            value={quality}
+            onChange={onQualityChange}
+            accent="quality"
+          />
 
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Strings</span>

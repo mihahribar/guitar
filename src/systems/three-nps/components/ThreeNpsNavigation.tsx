@@ -2,7 +2,7 @@ import { memo } from 'react';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
-import { segmentClass } from '@/shared/components/voicing/styles';
+import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import type { StringIndex } from '@/shared/types/core';
 import { NOTE_NAMES, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
@@ -59,24 +59,17 @@ function ThreeNpsNavigation({
                 All Strings
               </div>
             ) : (
-              <div
-                className="flex bg-gray-200 dark:bg-gray-700 rounded-lg p-1"
-                role="group"
-                aria-label="String pair selector"
-              >
-                {STRING_PAIRS.map((pair) => (
-                  <button
-                    type="button"
-                    key={pair.low}
-                    onClick={() => onStringPairChange(pair.low)}
-                    className={segmentClass(pair.low === lowString, 'strings')}
-                    aria-pressed={pair.low === lowString}
-                    aria-label={`Strings ${pair.label}`}
-                  >
-                    {pair.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedSwitch
+                ariaLabel="String pair selector"
+                segments={STRING_PAIRS.map((pair) => ({
+                  value: pair.low,
+                  label: pair.label,
+                  ariaLabel: `Strings ${pair.label}`,
+                }))}
+                value={lowString}
+                onChange={onStringPairChange}
+                accent="strings"
+              />
             )}
           </div>
         </div>

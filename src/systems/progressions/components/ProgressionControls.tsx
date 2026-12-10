@@ -2,6 +2,7 @@ import { accidentals } from '@/shared/utils/accidentals';
 import type { KeyMode } from '@/shared/utils/keys';
 import { segmentClass } from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
+import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import { KEY_NAMES } from '@/shared/utils/keys';
@@ -48,61 +49,44 @@ export default function ProgressionControls({
           />
         </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <span className={labelClass}>Quality</span>
-          <div className={groupClass} role="group" aria-label="Major or minor key">
-            {MODES.map((option) => (
-              <button
-                type="button"
-                key={option.mode}
-                onClick={() => actions.setMode(option.mode)}
-                className={segmentClass(
-                  option.mode === mode,
-                  option.mode === 'minor' ? 'minor' : 'quality'
-                )}
-                aria-pressed={option.mode === mode}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SegmentedSwitch
+          label="Quality"
+          ariaLabel="Major or minor key"
+          segments={MODES.map((option) => ({
+            value: option.mode,
+            label: option.label,
+            accent: option.mode === 'minor' ? 'minor' : undefined,
+          }))}
+          value={mode}
+          onChange={actions.setMode}
+          accent="quality"
+        />
 
-        <div className="flex flex-col items-center gap-2">
-          <span className={labelClass}>Chords</span>
-          <div className={groupClass} role="group" aria-label="Triads or seventh chords">
-            {FAMILY_ORDER.map((option) => (
-              <button
-                type="button"
-                key={option}
-                onClick={() => actions.setFamily(option)}
-                className={segmentClass(option === family, 'chords')}
-                aria-pressed={option === family}
-              >
-                {FAMILIES[option].label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SegmentedSwitch
+          label="Chords"
+          ariaLabel="Triads or seventh chords"
+          segments={FAMILY_ORDER.map((option) => ({
+            value: option,
+            label: FAMILIES[option].label,
+          }))}
+          value={family}
+          onChange={actions.setFamily}
+          accent="chords"
+        />
 
-        <div className="flex flex-col items-center gap-2">
-          <span className={labelClass}>Strings</span>
-          <div className={groupClass} role="group" aria-label="String set">
-            {FAMILIES[family].stringSets.map((set) => (
-              <button
-                type="button"
-                key={set.id}
-                onClick={() => actions.setStringSet(set.id)}
-                className={segmentClass(set.id === stringSet, 'strings')}
-                aria-pressed={set.id === stringSet}
-                aria-label={set.ariaLabel}
-                title={`${set.ariaLabel} (↑↓)`}
-              >
-                {set.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SegmentedSwitch
+          label="Strings"
+          ariaLabel="String set"
+          segments={FAMILIES[family].stringSets.map((set) => ({
+            value: set.id,
+            label: set.label,
+            ariaLabel: set.ariaLabel,
+            title: `${set.ariaLabel} (↑↓)`,
+          }))}
+          value={stringSet}
+          onChange={actions.setStringSet}
+          accent="strings"
+        />
       </div>
 
       <div className="flex flex-col items-center gap-2">
