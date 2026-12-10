@@ -48,7 +48,6 @@ function ThreeNpsNavigation({
               value={root}
               options={ROOT_OPTIONS}
               onChange={onRootChange}
-              color={MODES[0].color}
               ariaLabel="Select major scale root"
             />
           </div>
