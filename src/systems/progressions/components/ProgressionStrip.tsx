@@ -1,16 +1,8 @@
 import Kbd from '@/shared/components/Kbd';
-import { useHandedness } from '@/shared/hooks/handedness';
+import NeckStepper, { Chevron } from '@/shared/components/NeckStepper';
 import { navButtonClass, progressionActiveClass } from '@/shared/components/voicing/styles';
 import type { ProgressionActions } from '../hooks/useProgressionState';
 import type { KeyChord } from '../utils/harmony';
-
-const chevron = (d: string) => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
-  </svg>
-);
-const LEFT = 'M15 19l-7-7 7-7';
-const RIGHT = 'M9 5l7 7-7 7';
 
 /**
  * Every chord of the progression in order, the one on the fretboard
@@ -26,12 +18,6 @@ export default function ProgressionStrip({
   step: number;
   actions: ProgressionActions;
 }) {
-  // The left button moves the first chord left on screen, which is up the neck when left-handed
-  const { leftHanded } = useHandedness();
-  const down = { onClick: actions.firstPrevious, label: 'Move the first chord down the neck' };
-  const up = { onClick: actions.firstNext, label: 'Move the first chord up the neck' };
-  const [leftButton, rightButton] = leftHanded ? [up, down] : [down, up];
-
   if (chords.length === 0) return null;
 
   return (
@@ -44,7 +30,7 @@ export default function ProgressionStrip({
           aria-label="Previous chord"
           title="Previous chord (←)"
         >
-          {chevron(LEFT)}
+          <Chevron direction="left" />
         </button>
         <ol className="flex flex-wrap justify-center gap-1.5" aria-label="Progression">
           {chords.map((chord, index) => {
@@ -80,31 +66,20 @@ export default function ProgressionStrip({
           aria-label="Next chord"
           title="Next chord (→)"
         >
-          {chevron(RIGHT)}
+          <Chevron direction="right" />
         </button>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-        <button
-          type="button"
-          onClick={leftButton.onClick}
-          className={navButtonClass}
-          aria-label={leftButton.label}
-          title={`${leftButton.label} (⇧←)`}
-        >
-          {chevron(LEFT)}
-        </button>
+      <NeckStepper
+        onDown={actions.firstPrevious}
+        onUp={actions.firstNext}
+        downLabel="Move the first chord down the neck"
+        upLabel="Move the first chord up the neck"
+        keyPrefix="⇧"
+        className="gap-2 text-xs text-gray-600 dark:text-gray-400"
+      >
         <span>Move the starting chord</span>
-        <button
-          type="button"
-          onClick={rightButton.onClick}
-          className={navButtonClass}
-          aria-label={rightButton.label}
-          title={`${rightButton.label} (⇧→)`}
-        >
-          {chevron(RIGHT)}
-        </button>
-      </div>
+      </NeckStepper>
 
       <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
         <Kbd>←→</Kbd>

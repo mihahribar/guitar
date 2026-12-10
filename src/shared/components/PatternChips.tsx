@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { navButtonClass } from './voicing/styles';
-import { useHandedness } from '../hooks/handedness';
+import NeckStepper from './NeckStepper';
 
 interface PatternChip {
   id: string;
@@ -34,20 +33,6 @@ const chipClass =
 const activeClass = 'scale-110 shadow-lg focus:ring-white ring-2 ring-white';
 const idleClass = 'opacity-40 hover:opacity-75 focus:ring-gray-400';
 
-function Chevron({ d }: { d: string }) {
-  return (
-    <svg
-      className="w-4 h-4"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
-    </svg>
-  );
-}
-
 /**
  * The multi-select pattern chips of CAGED, 3NPS, Arpeggios, Triads and 7ths,
  * between the buttons that walk the selection along the neck. A tap toggles a
@@ -67,25 +52,15 @@ export default function PatternChips({
   const activeCount = chips.filter((chip) => chip.active).length;
   const allNouns = all ? `${all.noun}s` : '';
 
-  // The left button moves the pattern left on screen, which is up the neck when left-handed
-  const { leftHanded } = useHandedness();
-  const down = { onClick: onPrevious, label: 'Move selection down the neck' };
-  const up = { onClick: onNext, label: 'Move selection up the neck' };
-  const [leftButton, rightButton] = leftHanded ? [up, down] : [down, up];
-
   return (
     <div className="flex flex-col items-center">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={leftButton.onClick}
-          className={navButtonClass}
-          aria-label={leftButton.label}
-          title={`${leftButton.label} (←)`}
-        >
-          <Chevron d="M15 19l-7-7 7-7" />
-        </button>
-
+      <NeckStepper
+        onDown={onPrevious}
+        onUp={onNext}
+        downLabel="Move selection down the neck"
+        upLabel="Move selection up the neck"
+        className="gap-3"
+      >
         <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label={ariaLabel}>
           {chips.map((chip, index) => (
             <button
@@ -130,17 +105,7 @@ export default function PatternChips({
             </button>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={rightButton.onClick}
-          className={navButtonClass}
-          aria-label={rightButton.label}
-          title={`${rightButton.label} (→)`}
-        >
-          <Chevron d="M9 5l7 7-7 7" />
-        </button>
-      </div>
+      </NeckStepper>
       {children && (
         <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
           {children}
