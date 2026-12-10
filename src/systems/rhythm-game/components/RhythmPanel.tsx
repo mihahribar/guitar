@@ -47,7 +47,9 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
         }
       `}
       aria-label={`Beat ${beatNumber}: ${name}${isChanged ? ', just changed' : ''}. Click to change pattern.`}
-      aria-pressed={isActive}
+      // Opens the pattern picker. The playing beat is shown, not announced:
+      // it changes several times a second
+      aria-haspopup="dialog"
     >
       {/* Beat number indicator */}
       <span
