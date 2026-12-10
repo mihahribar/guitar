@@ -67,12 +67,18 @@ interface FretboardDisplayProps {
 }
 
 /**
- * The wire between fret 1 and the string labels on a left-handed neck. Drawn as an
- * inset shadow: a collapsed border beside the table's last column widens it by 1px
- * and puts a scrollbar under the neck.
+ * The bone nut on fret 1's open-string side. Drawn as an inset shadow: a collapsed
+ * border beside the table's last column widens it and puts a scrollbar under the neck.
  */
-const NUT_SIDE_WIRE =
-  'shadow-[inset_-1px_0_0_var(--color-gray-300)] dark:shadow-[inset_-1px_0_0_var(--color-gray-600)]';
+const NUT_LEFT = 'border-l-0 shadow-[inset_4px_0_0_var(--nut)]';
+const NUT_RIGHT = 'shadow-[inset_-4px_0_0_var(--nut)]';
+
+/** Single inlays sit between the G and D strings, the double one at 12 between B-G and D-A */
+const INLAY_ROWS: Record<number, readonly StringIndex[]> = { 12: [1, 3] };
+const SINGLE_INLAY_ROWS: readonly StringIndex[] = [2];
+
+/** Wound strings (D, A, low E) are warmer and thicker; heights in px, high E first */
+const STRING_HEIGHTS = [1, 1, 1.5, 2, 2.5, 3] as const;
 
 /** Blue body for an accent note, shared by the fret dots and the open-string labels */
 const ACCENT_CLASSES =
@@ -268,7 +274,7 @@ function FretboardDisplay({
       const dotLabel = getDotLabel?.(si, fi);
       dot = (
         <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"
+          className="absolute z-[2] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
           aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}${describe(si, fi)}`}
         >
@@ -280,7 +286,7 @@ function FretboardDisplay({
       const ringShadow = isScale ? `0 0 0 2px var(--ring-scale)` : undefined;
       dot = (
         <div
-          className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold fretboard-rings ${ACCENT_CLASSES}`}
+          className={`absolute z-[2] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold fretboard-rings ${ACCENT_CLASSES}`}
           style={ringShadow ? { boxShadow: ringShadow } : undefined}
           aria-label={`Blue note ${accentLabel}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
         >
@@ -293,7 +299,7 @@ function FretboardDisplay({
       const ringShadow = isScale ? `0 0 0 2px var(--ring-scale)` : undefined;
       dot = (
         <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-green-600 dark:border-green-500 bg-green-600/30 dark:bg-green-500/30 fretboard-rings"
+          className="absolute z-[2] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-green-600 dark:border-green-500 bg-green-600/30 dark:bg-green-500/30 fretboard-rings"
           style={ringShadow ? { boxShadow: ringShadow } : undefined}
           aria-label={`Overlay note${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
         />
@@ -301,7 +307,7 @@ function FretboardDisplay({
     } else if (isScale) {
       dot = (
         <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-violet-600 dark:border-violet-500 bg-violet-500/30 dark:bg-violet-500/30"
+          className="absolute z-[2] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-violet-600 dark:border-violet-500 bg-violet-500/30 dark:bg-violet-500/30"
           aria-label={`Scale note on ${stringName} string, ${fretLabel}`}
         />
       );
@@ -309,11 +315,20 @@ function FretboardDisplay({
 
     return (
       <>
-        {/* String line */}
+        {/* String */}
         <div
-          className="absolute top-1/2 left-0 right-0 transform -translate-y-1/2 border-t border-gray-400 dark:border-gray-500 pointer-events-none"
+          className="absolute top-1/2 left-0 right-0 -translate-y-1/2 pointer-events-none"
+          style={{
+            height: STRING_HEIGHTS[si],
+            background: si >= 3 ? 'var(--string-wound)' : 'var(--string-plain)',
+          }}
           aria-hidden="true"
         />
+
+        {(INLAY_ROWS[fi] ?? SINGLE_INLAY_ROWS).includes(si) &&
+          (UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fi) && (
+            <div className="fret-inlay" aria-hidden="true" />
+          )}
 
         {dot}
 
@@ -347,7 +362,7 @@ function FretboardDisplay({
 
   return (
     <section
-      className="bg-amber-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm"
+      className="bg-gray-50 dark:bg-gray-800/60 ring-1 ring-gray-900/5 dark:ring-white/5 p-6 rounded-xl"
       aria-label="Guitar fretboard"
     >
       <div ref={scrollContainerRef} className="overflow-x-auto">
@@ -387,7 +402,8 @@ function FretboardDisplay({
                   {frets.map((fret) => (
                     <td
                       key={fret}
-                      className={`fret-cell relative h-8 border-l first:border-l-0 border-gray-300 dark:border-gray-600 ${leftHanded && fret === 1 ? NUT_SIDE_WIRE : ''}`}
+                      // `dark` gives the cell's dots and tags their dark-theme colours, since the wood is dark in either theme
+                      className={`dark fret-cell relative h-8 border-l-2 first:border-l-0 border-[var(--fret-wire)] ${fret === 1 ? (leftHanded ? NUT_RIGHT : NUT_LEFT) : ''}`}
                       role="gridcell"
                       aria-label={`${stringName} string, fret ${fret}`}
                     >

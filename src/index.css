@@ -42,8 +42,45 @@ body {
   margin-bottom: 0.75rem;
 }
 
+/* The neck: a rosewood board with nickel fret wires, a bone nut and pearl inlays.
+   It is the same object in both themes. The grain runs along the neck and repeats
+   every 16px, so each 2rem row meets the next one without a seam. */
+.fretboard-grid {
+  --rosewood: #3b241a;
+  --fret-wire: #b9bcc1;
+  --nut: #e9e1cf;
+  --inlay: #e6e0d4;
+  --string-plain: #dcdfe3;
+  --string-wound: #c2b8a6;
+}
+
 .fret-cell {
   height: 2rem;
+  background-color: var(--rosewood);
+  background-image:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.14) 0 2px,
+      transparent 2px 11px,
+      rgb(0 0 0 / 0.07) 11px 12px,
+      transparent 12px 16px
+    );
+}
+
+/* A pearl inlay dot, centred on the line between two strings. It sits over the
+   next row's wood (z-index 1) and under the notes, which are at 2. */
+.fret-inlay {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 100%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--inlay);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 /* Stacked ring colors for fretboard dots (key note, pentatonic, scale).
