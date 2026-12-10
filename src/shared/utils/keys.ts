@@ -61,6 +61,9 @@ const MAJOR_SCALE_CHORDS: readonly { offset: number; quality: TriadQuality }[] =
   { offset: 3, quality: 'minor' },
   { offset: 5, quality: 'diminished' },
 ];
+
+/** Fifths above the tonic of each major scale degree, 1 to 7, e.g. the 4th (F in C) is -1 */
+export const MAJOR_SCALE_FIFTHS: readonly number[] = MAJOR_SCALE_CHORDS.map(({ offset }) => offset);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /** The natural minor scale starts on the sixth degree of its relative major */
 const MINOR_START_DEGREE = 5;

@@ -14,7 +14,7 @@ import {
   calculateChromaticDistance as interval,
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
-import { noteParam, notePosition } from '@/shared/utils/keys';
+import { MAJOR_SCALE_FIFTHS, noteParam, notePosition } from '@/shared/utils/keys';
 import type { ChordShape, StringLabel } from '../types/chordBox';
 import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
 import type { ChordType } from '../constants/chordTypes';
@@ -53,9 +53,6 @@ interface Sounding {
   pitchClass: number;
 }
 
-/** Fifths above the root of each scale degree, 1 to 7 */
-const DEGREE_FIFTHS = [0, 2, 4, -1, 1, 3, 5];
-
 /**
  * Note a chord tone names, spelled from its root and its role: the `b3` of
  * Bb is Db and the `3` of B is D#. Each `b` lowers the degree a semitone and
@@ -71,7 +68,9 @@ export function spellTone(root: number, role: string): string {
   const [, shifts, degree] = role.match(/^(b*|#*)(\d+)$/) ?? ['', '', '1'];
   const shift = shifts.startsWith('#') ? shifts.length : -shifts.length;
   const position =
-    notePosition(CHORD_NOTE_NAMES[root])! + DEGREE_FIFTHS[(Number(degree) - 1) % 7] + 7 * shift;
+    notePosition(CHORD_NOTE_NAMES[root])! +
+    MAJOR_SCALE_FIFTHS[(Number(degree) - 1) % 7] +
+    7 * shift;
   return noteParam(position);
 }
 
