@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import ShareButton from '@/shared/components/ShareButton';
+import ShareButton from './ShareButton';
 import ThemeToggle from '../theme/ThemeToggle';
 import HandednessToggle from '../handedness/HandednessToggle';
 import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';

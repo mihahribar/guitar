@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import CAGEDVisualizer from '@/systems/caged/components/CAGEDVisualizer';
-import { LoadingFallback } from '@/shared/components/LoadingFallback';
+import { LoadingFallback } from './app/LoadingFallback';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import AppNavigation from './app/navigation/AppNavigation';
 import { useNavigation } from './app/navigation/navigationContext';

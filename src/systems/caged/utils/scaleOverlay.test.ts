@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isInRanges, pentatonicBoxRanges } from './scaleOverlay';
+import { isInRanges, pentatonicBoxRanges, scaleKeysInBoxes } from './scaleOverlay';
 import { BLUE_NOTE } from '../constants/scales';
 import { buildCagedPositions } from '@/shared/utils/cagedPositions';
 import {
@@ -107,5 +107,45 @@ describe('blue note inside every pentatonic box', () => {
         }
       }
     }
+  });
+});
+
+describe('scaleKeysInBoxes', () => {
+  const C_MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const inCMajor = (stringIndex: number, fretNumber: number) =>
+    isScaleNote(stringIndex, fretNumber, 0, C_MAJOR);
+
+  it('keeps the scale notes of the C shape box, frets 0 to 4', () => {
+    const keys = scaleKeysInBoxes([{ shape: 'C', basePosition: 0 }], 'major', inCMajor);
+    // High E string: E F G at 0 1 3
+    expect(['0-0', '0-1', '0-3'].every((key) => keys.has(key))).toBe(true);
+    // Fret 5 is outside the box
+    expect(keys.has('0-5')).toBe(false);
+    for (const key of keys) {
+      const [stringIndex, fret] = key.split('-').map(Number);
+      expect(fret).toBeLessThanOrEqual(4);
+      expect(inCMajor(stringIndex, fret)).toBe(true);
+    }
+  });
+
+  it('keeps a pitch on two strings at its lower fret only', () => {
+    const keys = scaleKeysInBoxes([{ shape: 'C', basePosition: 0 }], 'major', inCMajor);
+    // G string fret 4 and B string open are the same B
+    expect(keys.has('1-0')).toBe(true);
+    expect(keys.has('2-4')).toBe(false);
+  });
+
+  it('joins the boxes of several shapes', () => {
+    const one = scaleKeysInBoxes([{ shape: 'C', basePosition: 0 }], 'major', inCMajor);
+    const two = scaleKeysInBoxes(
+      [
+        { shape: 'C', basePosition: 0 },
+        { shape: 'E', basePosition: 8 },
+      ],
+      'major',
+      inCMajor
+    );
+    expect([...one].every((key) => two.has(key))).toBe(true);
+    expect(two.has('0-8')).toBe(true);
   });
 });

@@ -7,12 +7,15 @@ import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
-import { NOTE_NAMES, STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES, getNoteAtFret } from '@/shared/utils/musicTheory';
 import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
-import { isInRanges, pentatonicBoxRanges as boxRangesFor } from '../utils/scaleOverlay';
+import {
+  isInRanges,
+  pentatonicBoxRanges as boxRangesFor,
+  scaleKeysInBoxes,
+} from '../utils/scaleOverlay';
 import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
-import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 
 /**
@@ -143,40 +146,12 @@ export default function CAGEDVisualizer() {
     [showPentatonic, showBlues, isBlueNote, pentatonicBoxRanges, chordQuality]
   );
 
-  // Pre-compute which scale dots the selected boxes should render. Scale notes
-  // are collected within each shape's fret range ±1, then unison duplicates
-  // (same pitch reachable on two strings, e.g. G fret 13 == B fret 9) are
-  // removed per box, keeping the lowest-fret occurrence so the box stays tight.
-  // Returns null in the full-neck view, where the whole map is intended.
-  const scaleDotKeys = useMemo(() => {
-    if (showAllShapes) return null;
-
-    const keys = new Set<string>();
-    for (const { shape, basePosition } of selectedEntries) {
-      const shapeFrets = expandShapeFrets(
-        CAGED_SHAPES_BY_QUALITY[chordQuality][shape].pattern,
-        basePosition
-      );
-      if (shapeFrets.length === 0) continue;
-
-      const { minFret, maxFret } = scaleWindow(shapeFrets);
-
-      const candidates: { stringIndex: number; fretNumber: number }[] = [];
-      for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
-        for (let fretNumber = minFret; fretNumber <= maxFret; fretNumber++) {
-          if (isScaleNote(stringIndex, fretNumber)) {
-            candidates.push({ stringIndex, fretNumber });
-          }
-        }
-      }
-
-      for (const { stringIndex, fretNumber } of dedupeUnisonsByLowestFret(candidates)) {
-        keys.add(fretKey(stringIndex, fretNumber));
-      }
-    }
-
-    return keys;
-  }, [showAllShapes, chordQuality, selectedEntries, isScaleNote]);
+  // The scale dots the selected boxes show, or null in the full-neck view,
+  // where the whole map is intended
+  const scaleDotKeys = useMemo(
+    () => (showAllShapes ? null : scaleKeysInBoxes(selectedEntries, chordQuality, isScaleNote)),
+    [showAllShapes, chordQuality, selectedEntries, isScaleNote]
+  );
 
   // Check if a scale dot should be shown at this position
   const shouldShowScaleDot = useCallback(
