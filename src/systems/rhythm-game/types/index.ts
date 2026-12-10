@@ -55,10 +55,6 @@ export type RandomPoolAction =
  * Actions available for the rhythm game
  */
 interface RhythmGameActions {
-  /** Start beat cycling */
-  start: () => void;
-  /** Stop beat cycling */
-  stop: () => void;
   /** Toggle play/pause */
   togglePlay: () => void;
   /** Set pattern for a specific panel */

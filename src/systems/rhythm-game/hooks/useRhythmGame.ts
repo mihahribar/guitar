@@ -236,8 +236,6 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       randomPool,
       bpm,
       // Actions
-      start,
-      stop,
       togglePlay,
       setPattern,
       randomizeAll,
@@ -257,8 +255,6 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       playMetronome,
       randomPool,
       bpm,
-      start,
-      stop,
       togglePlay,
       setPattern,
       randomizeAll,
