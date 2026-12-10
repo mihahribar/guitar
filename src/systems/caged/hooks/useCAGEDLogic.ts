@@ -2,10 +2,9 @@ import { useMemo } from 'react';
 import type { ChordQuality } from '@/shared/types/core';
 import type { CAGEDPosition, ScaleType } from '../types';
 import { CAGED_SHAPES_BY_QUALITY } from '../constants';
-import { CHROMATIC_VALUES } from '@/shared/constants/cagedShapes';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { getPentatonicIntervals, getScalePositions, isScaleNote } from '../utils/scaleNotes';
+import { getPentatonicIntervals, isScaleNote } from '../utils/scaleNotes';
 import { shapeFret } from '@/shared/utils/cagedPositions';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
 
@@ -22,28 +21,24 @@ import { createSplitColorStyle } from '@/shared/utils/splitColor';
  * @param cagedSequence - Array of shapes in CAGED sequence order for display
  *
  * @returns Object containing:
- *   - shapePositions: Calculated fret positions for each CAGED shape
  *   - getShapeFret: Function to get fret number for specific shape at string
  *   - getShapesAtPosition: Function to get overlapping shapes at fret position
  *   - createGradientStyle: Function to generate CSS for multiple overlapping shapes
  *   - isPentatonicNote: Function to check pentatonic scale membership
- *   - getPentatonicPositions: Array of all pentatonic note positions on fretboard
+ *   - isBlueNote, isScaleNote: Functions to check the blue note and the selected scale
  *   - getNoteNameAtFret: Function to get note name at specific string/fret
  *   - shouldShowNoteName: Function to check if note should be displayed (naturals only)
  *
  * @example
  * ```typescript
- * const { shapePositions, getShapeFret, createGradientStyle } = useCAGEDLogic(0, 'major', cagedSequence);
+ * const { getShapeFret, createGradientStyle } = useCAGEDLogic(0, 'major', cagedSequence);
  *
- * // Get the C shape fret on the high E string (string 0)
- * const fret = getShapeFret('C', 0, shapePositions['C']);
+ * // Get the C shape fret on the high E string (string 0), with the shape at fret 0
+ * const fret = getShapeFret('C', 0, 0);
  *
  * // Create gradient style for overlapping shapes
  * const style = createGradientStyle(['C', 'A']);
  * ```
- *
- * @performance Expensive calculations are memoized based on chord and quality changes.
- * Shape position calculations and pentatonic note filtering use useMemo for optimization.
  *
  * @musicTheory
  * The CAGED system uses 5 moveable chord shapes that can be positioned anywhere on the neck.
@@ -60,21 +55,6 @@ export function useCAGEDLogic(
 ) {
   // Get the appropriate shape data based on chord quality (major vs minor patterns)
   const shapeData = useMemo(() => CAGED_SHAPES_BY_QUALITY[chordQuality], [chordQuality]);
-
-  // Calculate fret positions for each CAGED shape relative to the selected chord
-  const shapePositions = useMemo(() => {
-    const positions: { [key: string]: number } = {};
-
-    // For each CAGED shape, calculate how many frets to move from its natural position
-    // to match the selected chord. Uses modular arithmetic to handle octave wrapping.
-    for (const [shapeKey, shapeRoot] of Object.entries(CHROMATIC_VALUES)) {
-      // Calculate chromatic distance: (target - origin + 12) % 12
-      // +12 ensures positive result, %12 wraps to single octave
-      positions[shapeKey] = (root - shapeRoot + 12) % 12;
-    }
-
-    return positions;
-  }, [root]);
 
   /**
    * Calculate the actual fret number for a CAGED shape at a specific string
@@ -143,28 +123,13 @@ export function useCAGEDLogic(
     };
   }, [root, selectedScale]);
 
-  // All scale positions across the fretboard
-  const allScalePositions = useMemo(() => {
-    const intervals = SCALE_DEFINITIONS[selectedScale].intervals;
-    return getScalePositions(root, intervals);
-  }, [root, selectedScale]);
-
-  // Use shared pentatonic positions utility
-  const allPentatonicPositions = useMemo(() => {
-    const intervals = getPentatonicIntervals(chordQuality);
-    return getScalePositions(root, intervals);
-  }, [root, chordQuality]);
-
   return {
-    shapePositions,
     getShapeFret,
     getShapesAtPosition,
     createGradientStyle,
     isPentatonicNote: isPentatonicNoteAtPosition,
-    getPentatonicPositions: allPentatonicPositions,
     isBlueNote: isBlueNoteAtPosition,
     isScaleNote: isScaleNoteAtPosition,
-    getScalePositions: allScalePositions,
     getNoteNameAtFret,
     shouldShowNoteName,
   };

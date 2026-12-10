@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getPentatonicIntervals, getScalePositions, isScaleNote } from './scaleNotes';
+import { getPentatonicIntervals, isScaleNote } from './scaleNotes';
 
 describe('scaleNotes', () => {
   describe('getPentatonicIntervals', () => {
@@ -106,51 +106,6 @@ describe('scaleNotes', () => {
       expect(isScaleNote(0, 15, rootNote, majorIntervals)).toBe(false);
       // High E string fret 21 = (4+21)%12 = 1 = C# -> in E major (E major has C#)
       expect(isScaleNote(0, 21, rootNote, majorIntervals)).toBe(true);
-    });
-  });
-
-  describe('getScalePositions', () => {
-    it('should return positions across all strings and frets', () => {
-      const rootNote = 0; // C
-      const majorIntervals = [0, 2, 4, 5, 7, 9, 11];
-
-      const positions = getScalePositions(rootNote, majorIntervals);
-
-      // Should have positions across all 6 strings
-      const strings = new Set(positions.map((p) => p.stringIndex));
-      expect(strings.size).toBe(6);
-
-      // Each position should be valid
-      for (const pos of positions) {
-        expect(pos.stringIndex).toBeGreaterThanOrEqual(0);
-        expect(pos.stringIndex).toBeLessThanOrEqual(5);
-        expect(pos.fretNumber).toBeGreaterThanOrEqual(0);
-        expect(pos.fretNumber).toBeLessThanOrEqual(21);
-      }
-    });
-
-    it('should return correct number of positions for a 7-note scale', () => {
-      const rootNote = 0;
-      const majorIntervals = [0, 2, 4, 5, 7, 9, 11];
-
-      const positions = getScalePositions(rootNote, majorIntervals);
-
-      // 7 notes per octave, 22 fret positions per string (0-21), 6 strings
-      // Each string covers ~1.83 octaves, so ~12-13 scale notes per string,
-      // giving roughly 70-80 total positions across the neck.
-      expect(positions.length).toBeGreaterThan(60);
-      expect(positions.length).toBeLessThan(90);
-    });
-
-    it('should only contain actual scale notes', () => {
-      const rootNote = 0;
-      const majorIntervals = [0, 2, 4, 5, 7, 9, 11];
-
-      const positions = getScalePositions(rootNote, majorIntervals);
-
-      for (const pos of positions) {
-        expect(isScaleNote(pos.stringIndex, pos.fretNumber, rootNote, majorIntervals)).toBe(true);
-      }
     });
   });
 });
