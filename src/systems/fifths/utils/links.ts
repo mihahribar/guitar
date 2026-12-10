@@ -7,6 +7,7 @@
  */
 
 import { pathForPage, type AppPage } from '@/app/navigation/pages';
+import { SEVENTH_QUALITIES } from '@/shared/constants/sevenths';
 import {
   chordName,
   noteParam,
@@ -26,7 +27,6 @@ interface ChordLink {
 
 /** The seventh chord on each degree of a major scale, as `/sevenths/?q=` values */
 const SEVENTHS = ['maj7', 'min7', 'min7', 'maj7', 'dom7', 'min7', 'min7b5'] as const;
-const SEVENTH_SUFFIX = { maj7: 'maj7', dom7: '7', min7: 'm7', min7b5: 'm7♭5' } as const;
 /** `/3nps/?modes=` values, by degree of the major scale */
 const MODES = [
   'ionian',
@@ -67,7 +67,7 @@ export function chordLinks(chord: DiatonicChord, key: MusicalKey): ChordLink[] {
     },
     {
       page: 'sevenths',
-      label: spellNote(chord.root) + SEVENTH_SUFFIX[seventh],
+      label: spellNote(chord.root) + SEVENTH_QUALITIES[seventh].short,
       pageName: '7ths',
       href: href('sevenths', { key: root, q: seventh }),
     },
