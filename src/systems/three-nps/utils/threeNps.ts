@@ -7,13 +7,19 @@ import {
   absoluteOpenPitches,
 } from '@/shared/utils/musicTheory';
 import { createSplitColorStyle } from '@/shared/utils/splitColor';
-import { MAJOR_SCALE_STEPS, MODES, NOTES_PER_STRING } from '../constants';
+import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
+import { MODES, NOTES_PER_STRING } from '../constants';
 import type { ModeDegree, NpsNote, NpsPattern, NpsScope } from '../types';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);
 /** Every mode degree, in scale order */
 export const ALL_DEGREES: readonly ModeDegree[] = [0, 1, 2, 3, 4, 5, 6];
+
+/** Pitch class of the note a mode starts on: degree `degree` of `root` major */
+export function modeRoot(root: number, degree: ModeDegree): number {
+  return (root + MAJOR_SCALE_STEPS[degree]) % OCTAVE;
+}
 
 /** Semitones from degree `degree` of the major scale to the next scale note */
 function stepAfter(degree: number): number {
@@ -76,7 +82,7 @@ export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
   const patterns: NpsPattern[] = [];
 
   for (const degree of ALL_DEGREES) {
-    const pitchClass = (root + MAJOR_SCALE_STEPS[degree]) % OCTAVE;
+    const pitchClass = modeRoot(root, degree);
     const firstFret = (pitchClass - STANDARD_TUNING[lowString] + OCTAVE) % OCTAVE;
 
     for (

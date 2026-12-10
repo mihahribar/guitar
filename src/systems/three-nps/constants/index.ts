@@ -1,8 +1,5 @@
 import type { ModeInfo, StringPair } from '../types';
 
-/** Semitone offsets of the major scale degrees */
-export const MAJOR_SCALE_STEPS = [0, 2, 4, 5, 7, 9, 11] as const;
-
 export const NOTES_PER_STRING = 3;
 
 /** Modes in degree order; each mode keeps the same colour in every view */

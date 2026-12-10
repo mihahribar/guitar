@@ -5,7 +5,8 @@ import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import type { StringIndex } from '@/shared/types/core';
 import { NOTE_NAMES, ROOT_OPTIONS } from '@/shared/utils/musicTheory';
-import { MAJOR_SCALE_STEPS, MODES, STRING_PAIRS } from '../constants';
+import { MODES, STRING_PAIRS } from '../constants';
+import { modeRoot } from '../utils/threeNps';
 import type { ModeDegree } from '../types';
 
 interface ThreeNpsNavigationProps {
@@ -78,7 +79,7 @@ function ThreeNpsNavigation({
         <PatternChips
           ariaLabel="Mode selector"
           chips={MODES.map((mode, index) => {
-            const startNote = NOTE_NAMES[(root + MAJOR_SCALE_STEPS[index]) % 12];
+            const startNote = NOTE_NAMES[modeRoot(root, index as ModeDegree)];
             return {
               id: mode.name,
               label: mode.short,

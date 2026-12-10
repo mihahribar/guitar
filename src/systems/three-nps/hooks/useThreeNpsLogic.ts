@@ -1,9 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { centerFret, coverageMap, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
-import { MAJOR_SCALE_STEPS } from '../constants';
 import type { ThreeNpsState } from '../types';
-import { buildSequence, createModeStyle, visiblePatterns } from '../utils/threeNps';
+import { buildSequence, createModeStyle, modeRoot, visiblePatterns } from '../utils/threeNps';
 import { getScope } from './useThreeNpsState';
 
 /**
@@ -38,8 +37,7 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
   /** One mode selected: mark its tonic (M). Several: no single tonic, mark the key root (R). */
   const soloDegree = degrees.length === 1 ? degrees[0] : undefined;
 
-  const markedPitchClass =
-    soloDegree === undefined ? root : (root + MAJOR_SCALE_STEPS[soloDegree]) % 12;
+  const markedPitchClass = soloDegree === undefined ? root : modeRoot(root, soloDegree);
 
   const isKeyNote = useCallback(
     (stringIndex: number, fret: number) =>

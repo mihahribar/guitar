@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { coverageMap, nearest } from '@/shared/utils/fretPositions';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
-import { MAJOR_SCALE_STEPS } from '../constants';
+import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
 import type { ModeDegree, NpsPattern } from '../types';
 import { buildPattern, buildSequence, createModeStyle, visiblePatterns } from './threeNps';
 import {

@@ -5,6 +5,7 @@
  * used to overlay scale notes on the fretboard alongside CAGED chord shapes.
  */
 
+import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
 import type { ChordQuality } from '@/shared/types/core';
 
 /**
@@ -42,7 +43,7 @@ interface ScaleDefinition {
  * - Modes are rotations of the major scale
  */
 export const SCALE_DEFINITIONS: Record<ScaleType, ScaleDefinition> = {
-  major: { name: 'Major (Ionian)', intervals: [0, 2, 4, 5, 7, 9, 11], category: 'major' },
+  major: { name: 'Major (Ionian)', intervals: MAJOR_SCALE_STEPS, category: 'major' },
   naturalMinor: { name: 'Natural Minor', intervals: [0, 2, 3, 5, 7, 8, 10], category: 'minor' },
   harmonicMinor: { name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11], category: 'minor' },
   melodicMinor: { name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11], category: 'minor' },

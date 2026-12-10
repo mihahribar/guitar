@@ -13,12 +13,15 @@ export const FRETBOARD_CONSTANTS = {
   CHROMATIC_OCTAVE: 12,
 } as const;
 
+/** Semitones above the tonic of each major scale degree, 1 to 7 */
+export const MAJOR_SCALE_STEPS = [0, 2, 4, 5, 7, 9, 11] as const;
+
 /**
  * Music theory intervals and scales
  */
 export const MUSIC_THEORY_CONSTANTS = {
-  /** Chromatic scale positions for natural notes only (no sharps/flats) */
-  NATURAL_NOTE_POSITIONS: [0, 2, 4, 5, 7, 9, 11] as const,
+  /** Chromatic scale positions for natural notes only (no sharps/flats): C major */
+  NATURAL_NOTE_POSITIONS: MAJOR_SCALE_STEPS,
 } as const;
 
 /**
