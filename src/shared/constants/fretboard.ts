@@ -17,12 +17,6 @@ export const FRETBOARD_CONSTANTS = {
  * Music theory intervals and scales
  */
 export const MUSIC_THEORY_CONSTANTS = {
-  /** Major triad intervals (Root, Major Third, Perfect Fifth) */
-  MAJOR_TRIAD_INTERVALS: [0, 4, 7] as const,
-
-  /** Minor triad intervals (Root, Minor Third, Perfect Fifth) */
-  MINOR_TRIAD_INTERVALS: [0, 3, 7] as const,
-
   /** Chromatic scale positions for natural notes only (no sharps/flats) */
   NATURAL_NOTE_POSITIONS: [0, 2, 4, 5, 7, 9, 11] as const,
 } as const;
