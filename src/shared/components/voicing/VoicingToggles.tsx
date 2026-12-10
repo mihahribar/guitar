@@ -49,9 +49,14 @@ export default function VoicingToggles<
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      shortcuts={[
+        { keys: ['0'], action: 'all inversions' },
+        { keys: ['Space'], action: 'whole neck' },
+        { keys: ['N'], action: 'note names' },
+      ]}
     >
       <div className="space-y-1">
-        <p className="font-medium">
+        <p className="font-medium text-gray-900 dark:text-gray-100">
           {soloInversion !== undefined ? (
             <span>
               <span
@@ -62,7 +67,7 @@ export default function VoicingToggles<
               {chordName}, {INVERSIONS[soloInversion].name.toLowerCase()} on {stringsLabel}
             </span>
           ) : (
-            <span className="text-indigo-600 dark:text-indigo-400">
+            <span>
               {inversions.length === INVERSIONS.length
                 ? 'All inversions'
                 : `${inversions.length} inversions`}{' '}
@@ -85,7 +90,6 @@ export default function VoicingToggles<
             ? `Every ${nouns.shape} of the selected inversions, all the way up the neck`
             : `One ${nouns.shape} per inversion and string set, ←→ walks them along the neck together`}
         </p>
-        <p className="text-xs">Press 0 for all inversions • Space for whole neck • N for notes</p>
       </div>
 
       <SelectionLegend

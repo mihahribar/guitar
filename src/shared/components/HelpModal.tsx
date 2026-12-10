@@ -43,9 +43,7 @@ export default function HelpModal({ isOpen, onClose, content }: HelpModalProps) 
 
         {content.tips && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-              Try it
-            </h3>
+            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Try it</h3>
             <ul className="space-y-1.5 text-sm text-gray-700 dark:text-gray-300 list-disc pl-5">
               {content.tips.map((tip) => (
                 <li key={tip}>{tip}</li>
@@ -56,18 +54,14 @@ export default function HelpModal({ isOpen, onClose, content }: HelpModalProps) 
 
         {content.reading.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-              Read more
-            </h3>
+            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Read more</h3>
             <ResourceList resources={content.reading} />
           </div>
         )}
 
         {content.videos.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-              Watch
-            </h3>
+            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Watch</h3>
             <ResourceList resources={content.videos} />
           </div>
         )}

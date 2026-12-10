@@ -15,7 +15,7 @@ interface ChordResultProps {
   onChoose: (name: string) => void;
 }
 
-const NAME_CLASS = 'text-4xl font-bold text-gray-900 dark:text-gray-100';
+const NAME_CLASS = 'text-4xl font-medium text-gray-900 dark:text-gray-100';
 const NOTE_CLASS = 'text-sm text-gray-600 dark:text-gray-400';
 
 function Heading({ recognition, active }: Omit<ChordResultProps, 'onChoose'>) {

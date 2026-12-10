@@ -49,13 +49,19 @@ function ArpeggiosToggles({
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      shortcuts={[
+        { keys: ['0'], action: 'all shapes' },
+        { keys: ['↑', '↓'], action: 'quality' },
+        { keys: ['Space'], action: 'whole neck' },
+        { keys: ['N'], action: 'note names' },
+      ]}
     >
       <div className="space-y-1">
-        <p className="font-medium">
+        <p className="font-medium text-gray-900 dark:text-gray-100">
           {chordName} arpeggio, {shapesLabel}
           {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
         </p>
-        <p>{tones.join(' • ')}</p>
+        <p>{tones.join(', ')}</p>
         <p className="text-xs">
           Every chord tone inside the CAGED shape's box, one fret either side. The box stays put
           when the type changes
@@ -64,9 +70,6 @@ function ArpeggiosToggles({
           {wholeNeck
             ? 'Every position of the selected shapes, all the way up the neck'
             : 'One position per selected shape. ←→ walks them along the neck together'}
-        </p>
-        <p className="text-xs">
-          Press 0 for all shapes • ↑↓ for the quality • Space for whole neck • N for notes
         </p>
       </div>
 

@@ -16,7 +16,7 @@ export function WholeNeckSwitch({
       label="Whole Neck"
       checked={checked}
       onToggle={onToggle}
-      color="indigo"
+      color="ink"
       ariaLabel={
         checked
           ? `Show the selected ${nouns} once, near the current position`

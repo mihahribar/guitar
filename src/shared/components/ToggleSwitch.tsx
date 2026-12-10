@@ -1,10 +1,10 @@
 import { memo, type ReactNode } from 'react';
 
-type ToggleSwitchColor = 'indigo' | 'green' | 'blue' | 'violet' | 'orange';
+type ToggleSwitchColor = 'ink' | 'green' | 'blue' | 'violet' | 'orange';
 
 // Full class names so Tailwind can detect them at build time
 const COLOR_CLASSES: Record<ToggleSwitchColor, { on: string; ring: string }> = {
-  indigo: { on: 'bg-indigo-600 dark:bg-indigo-500', ring: 'focus:ring-indigo-500' },
+  ink: { on: 'bg-gray-900 dark:bg-gray-300', ring: 'focus:ring-gray-500' },
   green: { on: 'bg-green-600 dark:bg-green-500', ring: 'focus:ring-green-500' },
   blue: { on: 'bg-blue-600 dark:bg-blue-500', ring: 'focus:ring-blue-500' },
   violet: { on: 'bg-violet-600 dark:bg-violet-500', ring: 'focus:ring-violet-500' },
@@ -18,12 +18,13 @@ interface ToggleSwitchProps {
   onToggle: () => void;
   color: ToggleSwitchColor;
   ariaLabel: string;
-  /** Rendered in place of the ON caption while checked (e.g. a related select) */
+  /** Shown right of the switch while checked (e.g. a related select) */
   children?: ReactNode;
 }
 
 /**
- * Pill-shaped on/off switch with a label and ON/OFF caption, shared across systems.
+ * Pill-shaped on/off switch with a label, shared across systems. Its colour is
+ * the colour of what it draws on the neck, or ink when it draws no colour.
  */
 function ToggleSwitch({ label, checked, onToggle, color, ariaLabel, children }: ToggleSwitchProps) {
   const classes = COLOR_CLASSES[color];
@@ -41,16 +42,12 @@ function ToggleSwitch({ label, checked, onToggle, color, ariaLabel, children }: 
         aria-label={ariaLabel}
       >
         <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
+          className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-900 transition-transform duration-200 ${
             checked ? 'translate-x-6' : 'translate-x-1'
           }`}
         />
       </button>
-      {checked && children ? (
-        children
-      ) : (
-        <span className="text-xs text-gray-500 dark:text-gray-400">{checked ? 'ON' : 'OFF'}</span>
-      )}
+      {checked && children}
     </div>
   );
 }

@@ -73,7 +73,6 @@ function ArpeggiosNavigation({
             }))}
             value={family}
             onChange={onFamilyChange}
-            accent="chords"
           />
 
           <SegmentedSwitch
@@ -87,7 +86,6 @@ function ArpeggiosNavigation({
             }))}
             value={quality}
             onChange={onQualityChange}
-            accent="quality"
           />
         </div>
 

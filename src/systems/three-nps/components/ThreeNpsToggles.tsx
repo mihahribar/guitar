@@ -61,9 +61,15 @@ function ThreeNpsToggles({
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      shortcuts={[
+        { keys: ['0'], action: 'all modes' },
+        { keys: ['Space'], action: 'whole neck' },
+        { keys: ['A'], action: 'all strings' },
+        { keys: ['N'], action: 'note names' },
+      ]}
     >
       <div className="space-y-1">
-        <p className="font-medium">
+        <p className="font-medium text-gray-900 dark:text-gray-100">
           {soloDegree !== undefined ? (
             <span>
               <span
@@ -74,7 +80,7 @@ function ThreeNpsToggles({
               {modeRootName(soloDegree)} {MODES[soloDegree].name}, {stringsLabel}
             </span>
           ) : (
-            <span className="text-indigo-600 dark:text-indigo-400">
+            <span>
               {allSelected ? 'All modes' : `${degrees.length} modes`} of {rootName} major,{' '}
               {stringsLabel}
             </span>
@@ -99,8 +105,7 @@ function ThreeNpsToggles({
         <p className="text-xs">
           {soloDegree !== undefined
             ? `M marks the ${modeRootName(soloDegree)} tonic`
-            : `R marks the ${rootName} root`}{' '}
-          • Press 0 for all modes • Space for whole neck • A for all strings • N for notes
+            : `R marks the ${rootName} root`}
         </p>
       </div>
 
