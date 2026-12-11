@@ -2,9 +2,14 @@ import type { ReactNode } from 'react';
 import { useHandedness } from '../hooks/handedness';
 import { navButtonClass } from './voicing/styles';
 
-const CHEVRON_PATHS = { left: 'M15 19l-7-7 7-7', right: 'M9 5l7 7-7 7' } as const;
+const CHEVRON_PATHS = {
+  left: 'M15 19l-7-7 7-7',
+  right: 'M9 5l7 7-7 7',
+  up: 'M5 15l7-7 7 7',
+  down: 'M19 9l-7 7-7-7',
+} as const;
 
-/** A small left or right arrow for a nav button */
+/** A small arrow for a nav button */
 export function Chevron({ direction }: { direction: keyof typeof CHEVRON_PATHS }) {
   return (
     <svg

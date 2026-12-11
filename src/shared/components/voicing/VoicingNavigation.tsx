@@ -116,14 +116,14 @@ export default function VoicingNavigation<
           onPrevious={onPrevious}
           onNext={onNext}
         >
-          <span>Tap inversions and string sets to stack them •</span>
+          <span>Tap inversions and string sets to stack them ·</span>
           <Kbd>1-{INVERSIONS.length}</Kbd>
           <span>to toggle,</span>
           <Kbd>⇧1-{INVERSIONS.length}</Kbd>
-          <span>for one •</span>
+          <span>for one ·</span>
           <span>walk the neck with</span>
           <Kbd>←→</Kbd>
-          <span>• shift strings with</span>
+          <span>· shift strings with</span>
           <Kbd>↑↓</Kbd>
         </PatternChips>
       </div>

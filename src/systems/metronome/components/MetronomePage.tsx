@@ -147,7 +147,7 @@ export default function MetronomePage() {
             <button
               type="button"
               onClick={metronome.tap}
-              className="w-28 py-3 rounded-xl font-semibold cursor-pointer bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-28 py-3 rounded-xl font-semibold cursor-pointer bg-white dark:bg-gray-900 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label="Tap tempo: tap in time to set the BPM"
             >
               Tap
@@ -199,7 +199,7 @@ export default function MetronomePage() {
                     aria-pressed={selected}
                     aria-label={option.name}
                     title={option.name}
-                    className={`p-1 rounded-lg border-2 transition-all flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    className={`p-1 rounded-lg border-2 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       selected
                         ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'

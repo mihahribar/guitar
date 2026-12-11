@@ -204,7 +204,7 @@ function ChordBox({
             dominantBaseline="central"
             className={
               inlay
-                ? 'fill-gray-900 dark:fill-gray-100 text-[13px] font-bold'
+                ? 'fill-gray-900 dark:fill-gray-100 text-[13px] font-semibold'
                 : 'fill-gray-500 dark:fill-gray-400 text-[12px]'
             }
           >

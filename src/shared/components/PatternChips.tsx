@@ -82,7 +82,7 @@ export default function PatternChips({
               ) : (
                 <>
                   <div className="leading-none">{chip.label}</div>
-                  <div className="absolute bottom-0.5 right-1 text-[9px] leading-none opacity-90 font-mono tabular-nums">
+                  <div className="absolute bottom-0.5 right-1 text-[11px] leading-none opacity-90 font-mono tabular-nums">
                     {chip.sublabel}
                   </div>
                 </>

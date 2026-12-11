@@ -55,7 +55,7 @@ function ThreeNpsToggles({
             label="All Strings"
             checked={allStrings}
             onToggle={onToggleAllStrings}
-            color="orange"
+            color="ink"
             ariaLabel={allStrings ? 'Show two strings' : 'Show all strings'}
           />
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
