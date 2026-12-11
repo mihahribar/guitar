@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
-import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import NeckStepper from '@/shared/components/NeckStepper';
 import { accidentals } from '@/shared/utils/accidentals';
@@ -43,14 +42,6 @@ function NotesNavigation({
               />
             </NeckStepper>
           </div>
-        </div>
-
-        <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-          <span>Tap any fret to pick its note ·</span>
-          <Kbd>←→</Kbd>
-          <span>to move a semitone ·</span>
-          <Kbd>N</Kbd>
-          <span>for note names</span>
         </div>
       </div>
     </div>

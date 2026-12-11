@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
-import Kbd from './Kbd';
+import ShortcutList, { type ShortcutGroup } from './ShortcutList';
 import Toolbar from './Toolbar';
-
-/** A keyboard shortcut listed in the details, as in `0` "all shapes" */
-interface PanelShortcut {
-  keys: readonly string[];
-  action: string;
-}
 
 /**
  * The toolbar joined to the bottom of a pattern page's fretboard, the line that
@@ -16,12 +10,16 @@ interface PanelShortcut {
  */
 export default function TogglesPanel({
   switches,
+  hint,
   shortcuts,
   caption,
   children,
 }: {
   switches: ReactNode;
-  shortcuts: readonly PanelShortcut[];
+  /** How the pattern chips work, as in "Tap positions to stack them." */
+  hint: string;
+  /** The page's keyboard shortcuts, in groups */
+  shortcuts: readonly ShortcutGroup[];
   /** What the neck shows, in one line */
   caption: ReactNode;
   /** The details: the selection summary and the colour legend */
@@ -35,19 +33,8 @@ export default function TogglesPanel({
       details={
         <>
           {children}
-          <ul
-            className="hidden md:flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500 dark:text-gray-400"
-            aria-label="Keyboard shortcuts"
-          >
-            {shortcuts.map(({ keys, action }) => (
-              <li key={action} className="flex items-center gap-1">
-                {keys.map((key) => (
-                  <Kbd key={key}>{key}</Kbd>
-                ))}
-                <span className="ml-0.5">{action}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{hint}</p>
+          <ShortcutList groups={shortcuts} />
         </>
       }
     >

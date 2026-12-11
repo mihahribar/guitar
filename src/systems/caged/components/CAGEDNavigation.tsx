@@ -2,7 +2,6 @@ import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { memo } from 'react';
 import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
-import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch, { type Segment } from '@/shared/components/SegmentedSwitch';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
@@ -82,14 +81,7 @@ function CAGEDNavigation({
           onPrevious={onPreviousPosition}
           onNext={onNextPosition}
           chipSizeClass="sm:w-10 h-10 text-sm"
-        >
-          <span>Tap positions to stack them ·</span>
-          <Kbd>1-9</Kbd>
-          <span>to toggle,</span>
-          <Kbd>⇧1-9</Kbd>
-          <span>for one · walk the neck with</span>
-          <Kbd>←→</Kbd>
-        </PatternChips>
+        />
       </div>
     </div>
   );

@@ -1,0 +1,72 @@
+import type { ReactNode, Ref } from 'react';
+import { toolbarButtonClass, toolbarStateClass } from './voicing/styles';
+
+/**
+ * The ⓘ button that opens a page's info overlay. The button and the overlay are
+ * separate so a toolbar can keep the button in its row and the overlay outside it;
+ * `useInfoOverlay` ties the two together.
+ */
+export function InfoButton({
+  open,
+  onToggle,
+  controls,
+  ref,
+  className = '',
+}: {
+  open: boolean;
+  onToggle: () => void;
+  /** The overlay's id */
+  controls: string;
+  ref: Ref<HTMLButtonElement>;
+  className?: string;
+}) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onToggle}
+      className={`${toolbarButtonClass} ${toolbarStateClass(open)} w-8 justify-center px-0 ${className}`}
+      aria-expanded={open}
+      aria-controls={controls}
+      aria-label={open ? 'Hide details' : 'Show details'}
+      title={open ? 'Hide details' : 'Show details'}
+    >
+      <svg
+        className="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </svg>
+    </button>
+  );
+}
+
+/** The details, floating above the nearest positioned ancestor and as wide as it */
+export function InfoOverlay({
+  open,
+  id,
+  ref,
+  children,
+}: {
+  open: boolean;
+  id: string;
+  ref: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      ref={ref}
+      id={id}
+      hidden={!open}
+      className="absolute right-0 bottom-full z-20 mb-2 w-full max-w-xl rounded-xl bg-white px-5 py-4 text-sm text-gray-600 shadow-lg ring-1 ring-gray-900/10 sm:text-center dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10"
+    >
+      {children}
+    </div>
+  );
+}

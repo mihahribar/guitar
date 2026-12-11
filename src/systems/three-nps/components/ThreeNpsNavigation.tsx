@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
-import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import type { StringIndex } from '@/shared/types/core';
@@ -97,21 +96,7 @@ function ThreeNpsNavigation({
           all={{ active: allSelected, onToggle: onToggleAllModes, noun: 'mode' }}
           onPrevious={onPrevious}
           onNext={onNext}
-        >
-          <span>Tap modes to stack them ·</span>
-          <Kbd>1-7</Kbd>
-          <span>to toggle,</span>
-          <Kbd>⇧1-7</Kbd>
-          <span>for one ·</span>
-          <span>walk the neck with</span>
-          <Kbd>←→</Kbd>
-          {!allStrings && (
-            <>
-              <span>· change strings with</span>
-              <Kbd>↑↓</Kbd>
-            </>
-          )}
-        </PatternChips>
+        />
       </div>
     </div>
   );

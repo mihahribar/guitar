@@ -61,11 +61,26 @@ function ThreeNpsToggles({
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      hint="Tap modes to stack them."
       shortcuts={[
-        { keys: ['0'], action: 'all modes' },
-        { keys: ['Space'], action: 'whole neck' },
-        { keys: ['A'], action: 'all strings' },
-        { keys: ['N'], action: 'note names' },
+        {
+          label: 'Modes',
+          shortcuts: [
+            { keys: ['1-7'], action: 'toggle a mode' },
+            { keys: ['⇧ click', '⇧1-7'], action: 'only that one' },
+            { keys: ['0'], action: 'all modes' },
+            { keys: ['←', '→'], action: 'walk the neck' },
+          ],
+        },
+        {
+          label: 'Strings and view',
+          shortcuts: [
+            ...(allStrings ? [] : [{ keys: ['↑', '↓'], action: 'change strings' }]),
+            { keys: ['A'], action: 'all strings' },
+            { keys: ['Space'], action: 'whole neck' },
+            { keys: ['N'], action: 'note names' },
+          ],
+        },
       ]}
       caption={
         <>

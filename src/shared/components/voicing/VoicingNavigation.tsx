@@ -1,5 +1,4 @@
 import PatternChips from '../PatternChips';
-import Kbd from '../Kbd';
 import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
@@ -122,17 +121,7 @@ export default function VoicingNavigation<
           all={{ active: allSelected, onToggle: onToggleAllInversions, noun: 'inversion' }}
           onPrevious={onPrevious}
           onNext={onNext}
-        >
-          <span>Tap inversions and string sets to stack them ·</span>
-          <Kbd>1-{INVERSIONS.length}</Kbd>
-          <span>to toggle,</span>
-          <Kbd>⇧1-{INVERSIONS.length}</Kbd>
-          <span>for one ·</span>
-          <span>walk the neck with</span>
-          <Kbd>←→</Kbd>
-          <span>· shift strings with</span>
-          <Kbd>↑↓</Kbd>
-        </PatternChips>
+        />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
+import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
@@ -12,6 +13,16 @@ import { useNotesState } from '../hooks/useNotesState';
 import { accidentals } from '@/shared/utils/accidentals';
 import { KEY_NAMES } from '@/shared/utils/keys';
 import NotesNavigation from './NotesNavigation';
+
+const SHORTCUTS: readonly ShortcutGroup[] = [
+  {
+    label: 'Note',
+    shortcuts: [
+      { keys: ['←', '→'], action: 'move a semitone' },
+      { keys: ['N'], action: 'note names' },
+    ],
+  },
+];
 
 const rootStyle = { backgroundColor: ROOT_COLOR };
 
@@ -66,7 +77,18 @@ export default function NotesPage() {
         ariaLabel={`Guitar fretboard showing every ${name}${showAllNotes ? ', with note names' : ''}`}
       />
 
-      <Toolbar label="View mode controls" joined>
+      <Toolbar
+        label="View mode controls"
+        joined
+        details={
+          <>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Tap any fret to pick its note.
+            </p>
+            <ShortcutList groups={SHORTCUTS} />
+          </>
+        }
+      >
         <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
       </Toolbar>
 

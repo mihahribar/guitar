@@ -148,11 +148,25 @@ function ViewModeToggles({
           </ToolbarToggle>
         </>
       }
+      hint="Tap positions to stack them."
       shortcuts={[
-        { keys: ['0', 'Space'], action: 'every position' },
-        { keys: ['S'], action: 'pentatonic' },
-        { keys: ['M'], action: 'scale' },
-        { keys: ['N'], action: 'note names' },
+        {
+          label: 'Positions',
+          shortcuts: [
+            { keys: ['1-9'], action: 'toggle a position' },
+            { keys: ['⇧ click', '⇧1-9'], action: 'only that one' },
+            { keys: ['0', 'Space'], action: 'every position' },
+            { keys: ['←', '→'], action: 'walk the neck' },
+          ],
+        },
+        {
+          label: 'View',
+          shortcuts: [
+            { keys: ['S'], action: 'pentatonic' },
+            { keys: ['M'], action: 'scale' },
+            { keys: ['N'], action: 'note names' },
+          ],
+        },
       ]}
       caption={
         <>

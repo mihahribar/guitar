@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react';
-import { useDetailsOpen } from '../hooks/detailsOpen';
-import { neckCardClass, toolbarButtonClass, toolbarStateClass } from './voicing/styles';
+import type { ReactNode } from 'react';
+import { InfoButton, InfoOverlay } from './InfoOverlay';
+import { useInfoOverlay } from '../hooks/infoOverlay';
+import { neckCardClass } from './voicing/styles';
 
 const barClass = 'flex flex-wrap items-center gap-1';
 
@@ -19,14 +20,14 @@ interface ToolbarProps {
   children: ReactNode;
   /** One line under the toolbar that is always shown, such as what the neck shows */
   caption?: ReactNode;
-  /** Shown under the caption while the info button is on */
+  /** Shown over the neck while the info button is on */
   details?: ReactNode;
 }
 
 /**
  * The on/off buttons of a page in one row, with an info button at the end that
- * opens the page's details. Whether the details are open is the player's choice
- * and is remembered across pages.
+ * opens the page's details in an overlay above it. Escape or a press outside
+ * closes the overlay.
  */
 export default function Toolbar({
   label,
@@ -35,36 +36,20 @@ export default function Toolbar({
   caption,
   details,
 }: ToolbarProps) {
-  const [open, toggleOpen] = useDetailsOpen();
-  const detailsId = useId();
+  const { open, toggle, buttonRef, overlayRef, id } = useInfoOverlay();
 
   return (
-    <div>
+    <div className="relative">
       <section className={joined ? joinedClass : looseClass} aria-label={label}>
         {children}
         {details && (
-          <button
-            type="button"
-            onClick={toggleOpen}
-            className={`${toolbarButtonClass} ${toolbarStateClass(open)} ml-auto w-8 justify-center px-0`}
-            aria-expanded={open}
-            aria-controls={detailsId}
-            aria-label={open ? 'Hide details' : 'Show details'}
-            title={open ? 'Hide details' : 'Show details'}
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5M12 8h.01" />
-            </svg>
-          </button>
+          <InfoButton
+            open={open}
+            onToggle={toggle}
+            controls={id}
+            ref={buttonRef}
+            className="ml-auto"
+          />
         )}
       </section>
 
@@ -75,13 +60,9 @@ export default function Toolbar({
       )}
 
       {details && (
-        <div
-          id={detailsId}
-          hidden={!open}
-          className="mt-3 rounded-xl bg-gray-50 px-5 py-4 text-sm text-gray-600 ring-1 ring-gray-900/5 sm:text-center dark:bg-gray-800/60 dark:text-gray-400 dark:ring-white/5"
-        >
+        <InfoOverlay open={open} id={id} ref={overlayRef}>
           {details}
-        </div>
+        </InfoOverlay>
       )}
     </div>
   );

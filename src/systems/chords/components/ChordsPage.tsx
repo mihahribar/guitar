@@ -10,7 +10,7 @@
 
 import { accidentals } from '@/shared/utils/accidentals';
 import ChordBox from './ChordBox';
-import Kbd from '@/shared/components/Kbd';
+import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import { Chevron } from '@/shared/components/NeckStepper';
 import SystemHelp from '@/shared/components/SystemHelp';
 import Toolbar from '@/shared/components/Toolbar';
@@ -31,32 +31,23 @@ const INSTRUCTIONS =
 
 const toolButton = `${toolbarButtonClass} ${toolbarStateClass(false)} disabled:opacity-40 disabled:pointer-events-none`;
 
-const SHORTCUTS = [
-  { keys: ['←', '→'], action: 'strings' },
-  { keys: ['↑', '↓'], action: 'frets' },
-  { keys: ['Enter'], action: 'place or mute' },
-  { keys: ['X'], action: 'mute' },
-  { keys: ['O'], action: 'open' },
+const SHORTCUTS: readonly ShortcutGroup[] = [
+  {
+    label: 'Move',
+    shortcuts: [
+      { keys: ['←', '→'], action: 'strings' },
+      { keys: ['↑', '↓'], action: 'frets' },
+    ],
+  },
+  {
+    label: 'Fret',
+    shortcuts: [
+      { keys: ['Enter'], action: 'place or mute' },
+      { keys: ['X'], action: 'mute' },
+      { keys: ['O'], action: 'open' },
+    ],
+  },
 ];
-
-/** The box's keyboard keys, as a list; desktop only, since a phone has no keys */
-function Shortcuts() {
-  return (
-    <ul
-      className="hidden md:flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500 dark:text-gray-400"
-      aria-label="Keyboard shortcuts in the chord box"
-    >
-      {SHORTCUTS.map(({ keys, action }) => (
-        <li key={action} className="flex items-center gap-1">
-          {keys.map((key) => (
-            <Kbd key={key}>{key}</Kbd>
-          ))}
-          <span className="ml-0.5">{action}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Divider() {
   return <span aria-hidden="true" className="mx-1 h-5 w-px bg-gray-900/10 dark:bg-white/10" />;
@@ -109,7 +100,7 @@ export default function ChordsPage() {
             details={
               <>
                 <p>{INSTRUCTIONS}</p>
-                <Shortcuts />
+                <ShortcutList groups={SHORTCUTS} />
               </>
             }
           >
