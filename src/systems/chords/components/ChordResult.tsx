@@ -44,12 +44,12 @@ function ChordResult({ recognition, active, onChoose }: ChordResultProps) {
   const readings = recognition.kind === 'chord' ? recognition.readings : [];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 text-center">
       <div aria-live="polite" className="min-h-12 space-y-1">
         <Heading recognition={recognition} active={active} />
       </div>
       {readings.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <span className={NOTE_CLASS}>Read as</span>
           {readings.map((reading) => (
             <button

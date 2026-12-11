@@ -15,9 +15,9 @@ export const CHORDS_HELP: HelpContent = {
   tips: [
     'Tap above the nut to switch a string between open (o) and muted (x).',
     'Tap a dot again to mute that string, or press Clear to mute them all and start a shape where you are on the neck.',
-    'Use Toward the nut and Up the neck to move along the neck. A dot outside the box shows its fret number at the edge.',
-    'Pick a root, a type and a bass note under Chord to see how a chord is played.',
-    'Press Higher or Lower to play the same chord in its next shape up or down the neck.',
+    'Use the up and down arrows in the toolbar to move the box along the neck. A dot outside the box shows its fret number at the edge.',
+    'Pick a root, a type and a bass note at the top to see how a chord is played.',
+    'Press the left and right arrows in the toolbar to play the same chord in its next shape down or up the neck. The count between them shows which shape you are on.',
     'Share the page to send a student the exact shape and name you picked.',
   ],
   reading: [
