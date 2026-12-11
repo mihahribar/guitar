@@ -1,12 +1,9 @@
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING } from '@/shared/utils/musicTheory';
-import {
-  CAGED_SHAPES_BY_QUALITY,
-  CAGED_TO_PENTATONIC_BOX,
-  PENTATONIC_BOX_PATTERNS,
-} from '../constants';
+import { CAGED_TO_PENTATONIC_BOX, PENTATONIC_BOX_PATTERNS } from '../constants';
 import type { CAGEDPosition, ChordQuality } from '../types';
 
 /** Inclusive fret range of one pentatonic box */

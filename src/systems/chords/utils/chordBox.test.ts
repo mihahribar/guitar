@@ -7,7 +7,7 @@ import {
   tapCell,
   tapNut,
 } from './chordBox';
-import type { ChordShape } from '../types/chordBox';
+import type { ChordShape } from '@/shared/types/chordShape';
 
 // Index 0 = high E. C major, x32010 written low to high
 const C: ChordShape = [0, 1, 0, 2, 3, null];

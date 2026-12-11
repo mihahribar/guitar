@@ -196,6 +196,18 @@ describe('progression links', () => {
     expect(decode(query)).toEqual(state);
   });
 
+  it('writes full chords as chords=full, with no string set, and keeps the position', () => {
+    const triads = run(initialProgression(), { type: 'SET_PROGRESSION', payload: [1, 4, 5] });
+    const atEight = run({ ...triads, startFret: 8 }, { type: 'SET_FAMILY', payload: 'chords' });
+    // Switching from triads lands on the full C nearest where the triad was: the E shape at 8
+    expect(atEight.startFret).toBe(8);
+    const query = encode(atEight);
+    expect(query).toBe('chords=full&prog=1-4-5&at=8');
+    expect(decode(query)).toEqual(atEight);
+    // A string set from another family falls back to the only one full chords have
+    expect(decode('chords=full&set=dgb').stringSet).toBe('all');
+  });
+
   it('writes a minor key as q=minor, spelled as minor keys are', () => {
     const state = run(
       initialProgression(8),

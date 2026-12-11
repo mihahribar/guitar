@@ -15,19 +15,15 @@ import {
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_FIFTHS, noteParam, notePosition } from '@/shared/utils/keys';
-import type { ChordShape, StringLabel } from '../types/chordBox';
-import { CHORD_TYPES, GENERIC_INTERVAL_LABELS, INTERVAL_NAMES } from '../constants/chordTypes';
-import type { ChordType } from '../constants/chordTypes';
+import type { ChordShape, ChordSpec } from '@/shared/types/chordShape';
+import type { StringLabel } from '../types/chordBox';
+import {
+  CHORD_TYPES,
+  GENERIC_INTERVAL_LABELS,
+  INTERVAL_NAMES,
+} from '@/shared/constants/chordTypes';
 
 type Labels = readonly (StringLabel | null)[];
-
-/** A chord by name alone: its root, type and bass note, all pitch classes */
-export interface ChordSpec {
-  root: number;
-  type: ChordType;
-  /** Equals `root` unless the chord is a slash chord */
-  bass: number;
-}
 
 /** One way to name the shape */
 export interface Reading extends ChordSpec {

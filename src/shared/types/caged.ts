@@ -2,7 +2,7 @@
  * CAGED shape types, shared by the CAGED page and the arpeggio positions.
  */
 
-import type { ChordType, MusicShape } from './core';
+import type { ChordType, MusicShape, ShapesByQuality } from './core';
 
 /**
  * Individual CAGED chord shape definition
@@ -19,6 +19,14 @@ interface CAGEDShape extends MusicShape {
  */
 export interface CAGEDShapeData {
   [key: string]: CAGEDShape;
+}
+
+/**
+ * CAGED shapes organized by chord quality (major/minor)
+ */
+export interface CAGEDShapesByQuality extends ShapesByQuality {
+  major: CAGEDShapeData;
+  minor: CAGEDShapeData;
 }
 
 /**

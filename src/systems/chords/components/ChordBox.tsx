@@ -21,7 +21,8 @@ import { memo, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { UI_CONSTANTS } from '@/shared/constants/fretboard';
 import { useHandedness } from '@/shared/hooks/handedness';
-import type { ChordShape, StringLabel } from '../types/chordBox';
+import type { ChordShape } from '@/shared/types/chordShape';
+import type { StringLabel } from '../types/chordBox';
 import {
   BOX_FRETS,
   columnOf,

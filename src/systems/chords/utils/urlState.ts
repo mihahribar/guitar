@@ -10,7 +10,7 @@
 
 import { withoutDefaults } from '@/shared/utils/urlParams';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import type { ChordShape, FretState } from '../types/chordBox';
+import type { ChordShape, FretState } from '@/shared/types/chordShape';
 import { STRING_COUNT } from './chordBox';
 
 interface ChordsSettings {

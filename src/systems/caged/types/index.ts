@@ -5,22 +5,12 @@
  * and extend the shared core types for CAGED-specific functionality.
  */
 
-import type { ChordQuality, ShapesByQuality } from '@/shared/types/core';
-import type { CAGEDPosition, CAGEDShapeData } from '@/shared/types/caged';
+import type { ChordQuality } from '@/shared/types/core';
+import type { CAGEDPosition } from '@/shared/types/caged';
 import type { ScaleType } from '../constants/scales';
 
 // Re-export shared types for CAGED system use
-export type { ChordQuality, ScaleType, CAGEDPosition, CAGEDShapeData };
-
-/**
- * CAGED shapes organized by chord quality (major/minor)
- */
-export interface CAGEDShapesByQuality extends ShapesByQuality {
-  /** Major chord shape patterns */
-  major: CAGEDShapeData;
-  /** Minor chord shape patterns */
-  minor: CAGEDShapeData;
-}
+export type { ChordQuality, ScaleType, CAGEDPosition };
 
 /**
  * Pentatonic box pattern definition

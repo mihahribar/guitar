@@ -6,10 +6,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { fittingWindowStart } from '../utils/chordBox';
-import type { ChordShape } from '../types/chordBox';
+import type { ChordShape, ChordSpec } from '@/shared/types/chordShape';
 import { chordName, recognise } from '../utils/recognise';
-import type { ChordSpec } from '../utils/recognise';
-import { findVoicings, nearestVoicing, shapePosition } from '../utils/voicings';
+import { findVoicings, nearestShape, shapePosition } from '@/shared/utils/chordShapes';
 import { decodeChords, encodeChords } from '../utils/urlState';
 
 /**
@@ -67,7 +66,7 @@ export function useChords() {
 
   const pick = useCallback(
     (spec: ChordSpec): boolean => {
-      const voicing = nearestVoicing(findVoicings(spec), windowStart);
+      const voicing = nearestShape(findVoicings(spec), windowStart);
       if (!voicing) return false;
       load(voicing, chordName(spec.root, spec.type.suffix, spec.bass));
       return true;

@@ -5,7 +5,7 @@ import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Degree, Family } from '../types';
 import { chordInKey, PRESETS } from './harmony';
 import { nearestVoicing } from '@/shared/utils/voicings';
-import { moveCost, voiceLeadLoop } from './voiceLeading';
+import { moveCost, positionMove, voiceLeadLoop } from './voiceLeading';
 
 function sequencesFor(
   key: number,
@@ -19,17 +19,23 @@ function sequencesFor(
   );
 }
 
+type Cost = (a: Voicing, b: Voicing) => number;
+
 /** Total move around the loop, last chord back to the first included */
-function loopCost(path: readonly Voicing[]): number {
-  return path.reduce((sum, voicing, i) => sum + moveCost(voicing, path[(i + 1) % path.length]), 0);
+function loopCost(path: readonly Voicing[], cost: Cost = moveCost): number {
+  return path.reduce((sum, voicing, i) => sum + cost(voicing, path[(i + 1) % path.length]), 0);
 }
 
 /** The cheapest loop cost over every path, found by trying them all */
-function bruteForceCost(sequences: readonly (readonly Voicing[])[], start: Voicing): number {
+function bruteForceCost(
+  sequences: readonly (readonly Voicing[])[],
+  start: Voicing,
+  cost: Cost
+): number {
   let best = Infinity;
   const walk = (path: Voicing[]) => {
     if (path.length === sequences.length) {
-      best = Math.min(best, loopCost(path));
+      best = Math.min(best, loopCost(path, cost));
       return;
     }
     for (const voicing of sequences[path.length]) walk([...path, voicing]);
@@ -81,12 +87,13 @@ describe('voiceLeadLoop', () => {
     '$preset.label in key $key $mode, $family on $set: every start finds the cheapest loop',
     ({ family, set, key, mode, preset }) => {
       const sequences = sequencesFor(key, preset.degrees, family, set, mode);
+      const cost = FAMILIES[family].moveCost;
       for (const start of sequences[0]) {
-        const path = voiceLeadLoop(sequences, start);
+        const path = voiceLeadLoop(sequences, start, cost);
         expect(path).toHaveLength(preset.degrees.length);
         expect(path[0]).toBe(start);
         path.forEach((voicing, i) => expect(sequences[i]).toContain(voicing));
-        expect(loopCost(path)).toBe(bruteForceCost(sequences, start));
+        expect(loopCost(path, cost)).toBe(bruteForceCost(sequences, start, cost));
       }
     }
   );
@@ -123,5 +130,23 @@ describe('voiceLeadLoop', () => {
       [5, 5, 5],
     ]);
     expect(loopCost(path)).toBe(4 + 3 + 7);
+  });
+
+  it('plays I-IV-V in C as full chords at the nut from the open C', () => {
+    // Low E first: C x32010, F 10321x (F A F A C), G 320003, all open position
+    const sequences = sequencesFor(0, [1, 4, 5], 'chords', 'all');
+    const path = voiceLeadLoop(sequences, sequences[0][0], positionMove);
+    const lowEFirst = (voicing: Voicing) =>
+      [5, 4, 3, 2, 1, 0]
+        .map((s) => voicing.notes.find((note) => note.stringIndex === s)?.fret ?? 'x')
+        .join('');
+    expect(path.map(lowEFirst)).toEqual(['x32010', '10321x', '320003']);
+  });
+
+  it('plays I-IV-V in C as full chords around the 8th fret from the E-shape C', () => {
+    const sequences = sequencesFor(0, [1, 4, 5], 'chords', 'all');
+    const start = nearestVoicing(sequences[0], 8)!;
+    const path = voiceLeadLoop(sequences, start, positionMove);
+    expect(path.map((voicing) => voicing.position)).toEqual([8, 8, 7]);
   });
 });
