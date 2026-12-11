@@ -23,7 +23,7 @@ export default function SystemHelp({ content }: SystemHelpProps) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="font-medium text-blue-600 dark:text-blue-400 hover:underline focus:underline focus:outline-none cursor-pointer"
+          className="font-medium text-gray-900 underline decoration-gray-900/30 underline-offset-4 hover:decoration-gray-900 focus:outline-none focus-visible:decoration-2 dark:text-gray-100 dark:decoration-white/30 dark:hover:decoration-white cursor-pointer"
         >
           What is this? <span aria-hidden="true">&rarr;</span>
         </button>
