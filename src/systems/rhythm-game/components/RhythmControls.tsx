@@ -6,10 +6,27 @@
 
 import React, { useState } from 'react';
 import Toolbar from '@/shared/components/Toolbar';
-import Kbd from '@/shared/components/Kbd';
+import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { clampBpm, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { ALL_PATTERNS } from '../constants';
+
+const SHORTCUTS: readonly ShortcutGroup[] = [
+  {
+    label: 'Playback',
+    shortcuts: [
+      { keys: ['Space'], action: 'start or stop' },
+      { keys: ['R'], action: 'randomize' },
+    ],
+  },
+  {
+    label: 'Tempo',
+    shortcuts: [
+      { keys: ['↑', '↓'], action: 'by 1 BPM' },
+      { keys: ['⇧↑', '⇧↓'], action: 'by 10 BPM' },
+    ],
+  },
+];
 
 interface RhythmControlsProps {
   /** Whether the game is currently playing */
@@ -251,6 +268,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
             <p>Set your tempo with the BPM input, then click Start to begin.</p>
             <p>Enable "Play Notes" to hear the subdivision notes for each pattern.</p>
             <p>Enable "Play Metronome" to hear a click on each beat.</p>
+            <ShortcutList groups={SHORTCUTS} />
           </div>
         }
       >
@@ -276,17 +294,6 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
           ariaLabel="Play a click on each beat"
         />
       </Toolbar>
-
-      <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
-        <Kbd>Space</Kbd>
-        <span>to start or stop ·</span>
-        <Kbd>↑↓</Kbd>
-        <span>to change tempo,</span>
-        <Kbd>⇧↑↓</Kbd>
-        <span>by 10 ·</span>
-        <Kbd>R</Kbd>
-        <span>to randomize</span>
-      </div>
     </div>
   );
 };

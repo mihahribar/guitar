@@ -3,8 +3,10 @@
  */
 
 import type { CSSProperties } from 'react';
-import Kbd from '@/shared/components/Kbd';
+import { InfoButton, InfoOverlay } from '@/shared/components/InfoOverlay';
+import { useInfoOverlay } from '@/shared/hooks/infoOverlay';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
+import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
@@ -15,6 +17,23 @@ import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { formatTimer, tempoMarking } from '../utils/metronome';
 
 const { MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
+const SHORTCUTS: readonly ShortcutGroup[] = [
+  {
+    label: 'Playback',
+    shortcuts: [
+      { keys: ['Space'], action: 'start or stop' },
+      { keys: ['T'], action: 'tap the tempo' },
+    ],
+  },
+  {
+    label: 'Tempo',
+    shortcuts: [
+      { keys: ['↑', '↓'], action: 'by 1 BPM' },
+      { keys: ['⇧↑', '⇧↓'], action: 'by 10 BPM' },
+    ],
+  },
+];
+
 const BEATS = Array.from({ length: MAX_BEATS }, (_, i) => i);
 
 const stepButton =
@@ -69,6 +88,13 @@ export default function MetronomePage() {
     onLetter: metronome.tap,
   });
 
+  const {
+    open: infoOpen,
+    toggle: toggleInfo,
+    buttonRef: infoButtonRef,
+    overlayRef: infoOverlayRef,
+    id: infoId,
+  } = useInfoOverlay();
   const timerMinutes = Math.floor(timerSeconds / 60);
   const timerRest = timerSeconds % 60;
 
@@ -203,8 +229,9 @@ export default function MetronomePage() {
             </button>
           </div>
 
-          {/* The timer is one control: the on/off button, and the time beside it while on */}
-          <div className="flex justify-center">
+          {/* The timer is one control: the on/off button, and the time beside it while on.
+              The info button sits at the end of its row, with the overlay above the row. */}
+          <div className="relative flex justify-center">
             <div
               className={`inline-flex h-8 items-center rounded-lg text-sm transition-colors ${
                 timerEnabled ? raisedStep : ''
@@ -261,6 +288,19 @@ export default function MetronomePage() {
                 </span>
               )}
             </div>
+            <InfoButton
+              open={infoOpen}
+              onToggle={toggleInfo}
+              controls={infoId}
+              ref={infoButtonRef}
+              className="absolute right-0 top-0"
+            />
+            <InfoOverlay open={infoOpen} id={infoId} ref={infoOverlayRef}>
+              <p>
+                Tap the first light to stress the first beat, and − or + to change the bar length.
+              </p>
+              <ShortcutList groups={SHORTCUTS} />
+            </InfoOverlay>
           </div>
 
           {timeLeft !== null && (
@@ -300,11 +340,6 @@ export default function MetronomePage() {
             })}
           </div>
         </fieldset>
-
-        <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
-          <Kbd>Space</Kbd> start or stop · <Kbd>↑</Kbd> <Kbd>↓</Kbd> tempo (<Kbd>⇧</Kbd> by 10) ·{' '}
-          <Kbd>T</Kbd> tap
-        </p>
 
         <SystemHelp content={METRONOME_HELP} />
       </div>

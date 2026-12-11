@@ -49,10 +49,25 @@ export default function VoicingToggles<
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      hint="Tap inversions and string sets to stack them."
       shortcuts={[
-        { keys: ['0'], action: 'all inversions' },
-        { keys: ['Space'], action: 'whole neck' },
-        { keys: ['N'], action: 'note names' },
+        {
+          label: 'Inversions',
+          shortcuts: [
+            { keys: [`1-${INVERSIONS.length}`], action: 'toggle an inversion' },
+            { keys: ['⇧ click', `⇧1-${INVERSIONS.length}`], action: 'only that one' },
+            { keys: ['0'], action: 'all inversions' },
+            { keys: ['←', '→'], action: 'walk the neck' },
+          ],
+        },
+        {
+          label: 'Strings and view',
+          shortcuts: [
+            { keys: ['↑', '↓'], action: 'shift strings' },
+            { keys: ['Space'], action: 'whole neck' },
+            { keys: ['N'], action: 'note names' },
+          ],
+        },
       ]}
       caption={
         <>

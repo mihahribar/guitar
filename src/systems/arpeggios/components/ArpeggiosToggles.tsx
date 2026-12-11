@@ -49,11 +49,25 @@ function ArpeggiosToggles({
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
         </>
       }
+      hint="Tap shapes to stack them."
       shortcuts={[
-        { keys: ['0'], action: 'all shapes' },
-        { keys: ['↑', '↓'], action: 'quality' },
-        { keys: ['Space'], action: 'whole neck' },
-        { keys: ['N'], action: 'note names' },
+        {
+          label: 'Shapes',
+          shortcuts: [
+            { keys: ['1-5'], action: 'toggle a shape' },
+            { keys: ['⇧ click', '⇧1-5'], action: 'only that one' },
+            { keys: ['0'], action: 'all shapes' },
+            { keys: ['←', '→'], action: 'walk the neck' },
+          ],
+        },
+        {
+          label: 'Chord and view',
+          shortcuts: [
+            { keys: ['↑', '↓'], action: 'quality' },
+            { keys: ['Space'], action: 'whole neck' },
+            { keys: ['N'], action: 'note names' },
+          ],
+        },
       ]}
       caption={
         <>

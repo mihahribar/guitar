@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import NeckStepper from './NeckStepper';
 
 interface PatternChip {
@@ -24,8 +23,6 @@ interface PatternChipsProps {
   onNext: () => void;
   /** Size and text classes of a chip from sm up; on a phone a chip fills its grid column */
   chipSizeClass?: string;
-  /** The hint line under the chips */
-  children?: ReactNode;
 }
 
 const chipClass =
@@ -49,7 +46,6 @@ export default function PatternChips({
   onPrevious,
   onNext,
   chipSizeClass = 'sm:w-11 h-11 text-xs',
-  children,
 }: PatternChipsProps) {
   const activeCount = chips.filter((chip) => chip.active).length;
   const allNouns = all ? `${all.noun}s` : '';
@@ -116,11 +112,6 @@ export default function PatternChips({
           )}
         </div>
       </NeckStepper>
-      {children && (
-        <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
-          {children}
-        </div>
-      )}
     </div>
   );
 }

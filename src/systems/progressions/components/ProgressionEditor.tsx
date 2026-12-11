@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import PillSelect from '@/shared/components/PillSelect';
+import { useDismiss } from '@/shared/hooks/dismiss';
 import {
   fieldClass,
   fieldLabelClass,
@@ -157,25 +158,6 @@ function useChipDrag(onMove: (from: number, to: number) => void) {
   return { dragging, bind };
 }
 
-/** Calls `close` on Escape or on a press outside `ref` while `open` */
-function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, close: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, ref, close]);
-}
-
 /** The chips: plain to step through, or with a grip and an × each while editing */
 function Chips({ state, actions, chords, editing }: EditorProps & { editing: boolean }) {
   const { dragging, bind } = useChipDrag(actions.moveChord);
@@ -318,7 +300,7 @@ export default function ProgressionEditor({ state, actions, chords }: EditorProp
   const [editing, setEditing] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setEditing(false), []);
-  useDismiss(editing, row, close);
+  useDismiss(editing, [row], close);
 
   return (
     <div ref={row} className="relative mt-6 mb-6 sm:flex sm:justify-center">
