@@ -80,7 +80,7 @@ export function InfoOverlay({
       ref={ref}
       id={id}
       hidden={!open}
-      className="absolute right-0 bottom-full z-20 mb-2 w-full max-w-xl rounded-xl bg-white px-5 py-4 text-sm text-gray-600 shadow-lg ring-1 ring-gray-900/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10"
+      className="absolute right-0 bottom-full z-20 mb-2 w-full max-w-xl overflow-y-auto rounded-xl bg-white px-5 py-4 text-sm text-gray-600 shadow-lg ring-1 ring-gray-900/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10"
     >
       {children}
     </div>

@@ -2,16 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { patternRows } from './neckLegend';
 
 describe('patternRows', () => {
-  it('names one pattern without a shared note', () => {
-    const rows = patternRows([{ name: 'C shape', color: '#f00' }]);
+  it('names a single pattern on its own row', () => {
+    const rows = patternRows('Shapes', [{ name: 'C shape', color: '#f00' }]);
     expect(rows.map((row) => row.name)).toEqual(['C shape']);
   });
 
-  it('adds the shared note once two patterns are selected', () => {
-    const rows = patternRows([
+  it('puts several patterns on one row, then the shared note', () => {
+    const rows = patternRows('Shapes', [
       { name: 'C shape', color: '#f00' },
       { name: 'A shape', color: '#0f0' },
+      { name: 'G shape', color: '#00f' },
     ]);
-    expect(rows.map((row) => row.name)).toEqual(['C shape', 'A shape', 'Shared note']);
+    expect(rows.map((row) => row.name)).toEqual(['Shapes', 'Shared note']);
   });
 });

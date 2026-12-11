@@ -54,6 +54,7 @@ function ArpeggiosToggles({
       text: NOTE_NAMES[(root + interval) % 12],
     })),
     ...patternRows(
+      'Shapes',
       shapes.map((shape) => ({ name: `${shape} shape`, color: CAGED_SHAPE_DATA[shape].color }))
     ),
     ...(showAllNotes ? [NOTE_NAME_ROW] : []),

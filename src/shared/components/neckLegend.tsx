@@ -8,20 +8,45 @@ export const NOTE_NAME_ROW: LegendRow = {
   text: 'on a fret the pattern does not use',
 };
 
-/** One row per selected pattern in its colour, then the split dot when patterns share notes */
-export function patternRows(patterns: readonly { name: string; color: string }[]): LegendRow[] {
-  const rows: LegendRow[] = patterns.map(({ name, color }) => ({
-    key: `pattern-${name}`,
-    mark: <NoteMark colors={[color]} />,
-    name,
-  }));
-  if (patterns.length > 1) {
-    rows.push({
+/**
+ * The selected patterns' colours: one row for a single pattern, or one row of
+ * colour chips for several, so the overlay keeps its height however many are
+ * selected, then the split dot for notes they share. `heading` names them, as
+ * in "Shapes".
+ */
+export function patternRows(
+  heading: string,
+  patterns: readonly { name: string; color: string }[]
+): LegendRow[] {
+  if (patterns.length === 1) {
+    const [{ name, color }] = patterns;
+    return [{ key: 'pattern', mark: <NoteMark colors={[color]} />, name }];
+  }
+  return [
+    {
+      key: 'patterns',
+      mark: null,
+      name: heading,
+      text: (
+        <span className="inline-flex flex-wrap gap-x-3 gap-y-1 align-top">
+          {patterns.map(({ name, color }) => (
+            <span key={name} className="inline-flex items-center gap-1">
+              <span
+                className="inline-block w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: color }}
+                aria-hidden="true"
+              />
+              {name}
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    {
       key: 'shared',
       mark: <NoteMark colors={patterns.slice(0, 2).map(({ color }) => color)} />,
       name: 'Shared note',
-      text: 'one stripe per pattern that has it',
-    });
-  }
-  return rows;
+      text: 'one stripe per pattern',
+    },
+  ];
 }

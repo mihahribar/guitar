@@ -1,4 +1,4 @@
-import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
+import { CAGED_SHAPES_BY_QUALITY, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { memo } from 'react';
 import type { CAGEDPosition, ChordQuality, ScaleType } from '../types';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
@@ -79,13 +79,20 @@ function ViewModeToggles({
       key: 'open',
       mark: <NoteMark colors={[firstColor]} label="E" />,
       name: 'Open string',
-      text: 'played unfretted, named by its letter',
+      text: 'named by its letter',
     },
     ...patternRows(
-      selectedEntries.map((entry) => ({
-        name: `${entry.shape} shape, fret ${entry.basePosition}`,
-        color: shapeColor(entry),
-      }))
+      'Shapes',
+      // Every position repeats the five shapes, so name each shape once
+      showAllShapes
+        ? FULL_CAGED_SEQUENCE.map((shape) => ({
+            name: `${shape} shape`,
+            color: CAGED_SHAPES_BY_QUALITY[chordQuality][shape].color,
+          }))
+        : selectedEntries.map((entry) => ({
+            name: `${entry.shape} shape, fret ${entry.basePosition}`,
+            color: shapeColor(entry),
+          }))
     ),
     ...(showPentatonic
       ? [
@@ -99,7 +106,7 @@ function ViewModeToggles({
             key: 'pent-tone',
             mark: <NoteMark colors={[firstColor]} ring="pent" />,
             name: 'Chord tone',
-            text: 'in the pentatonic, green ring',
+            text: 'in the pentatonic too',
           },
         ]
       : []),
@@ -264,7 +271,7 @@ function ViewModeToggles({
       <InfoDetails
         legend={legend}
         controls={[
-          { name: 'Show All Shapes', on: showAllShapes, text: 'All five shapes, up the neck.' },
+          { name: 'Show All Shapes', on: showAllShapes, text: 'All five shapes.' },
           { name: 'Pentatonic Scale', on: showPentatonic, text: 'Its box, in green.' },
           {
             name: 'Blues',

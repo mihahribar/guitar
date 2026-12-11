@@ -72,9 +72,10 @@ function ThreeNpsToggles({
       key: 'open',
       mark: <NoteMark colors={[firstColor]} label="E" />,
       name: 'Open string',
-      text: 'played unfretted, named by its letter',
+      text: 'named by its letter',
     },
     ...patternRows(
+      'Modes',
       degrees.map((degree) => ({
         name: `${modeRootName(degree)} ${MODES[degree].name}`,
         color: MODES[degree].color,

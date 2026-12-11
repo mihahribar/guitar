@@ -58,6 +58,7 @@ export default function VoicingToggles<
       text: NOTE_NAMES[(root + interval) % 12],
     })),
     ...patternRows(
+      'Inversions',
       inversions.map((inversion) => ({
         name: INVERSIONS[inversion].name,
         color: INVERSIONS[inversion].color,

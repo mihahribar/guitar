@@ -77,7 +77,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="text-left">
       <h3 className="text-xs font-medium text-gray-900 dark:text-gray-100">{title}</h3>
-      <dl className="mt-3 grid grid-cols-[1.25rem_1fr] items-center gap-x-3 gap-y-2 text-xs">
+      <dl className="mt-3 grid grid-cols-[1.25rem_1fr] items-center gap-x-3 gap-y-1.5 text-xs">
         {children}
       </dl>
     </section>
