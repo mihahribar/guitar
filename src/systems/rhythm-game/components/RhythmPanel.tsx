@@ -7,7 +7,7 @@
 
 import React from 'react';
 import type { RhythmPanelProps } from '../types';
-import { getPatternNameOnBeat } from '../utils/rhythmUtils';
+import { getBeatCount, getPatternNameOnBeat } from '../utils/rhythmUtils';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 
 /**
@@ -23,6 +23,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
   // Panel beat number (1-indexed for display)
   const beatNumber = panelIndex + 1;
   const name = getPatternNameOnBeat(pattern, beatNumber);
+  const count = getBeatCount(pattern, beatNumber);
 
   return (
     <button
@@ -50,6 +51,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
       // Opens the pattern picker. The playing beat is shown, not announced:
       // it changes several times a second
       aria-haspopup="dialog"
+      title={name}
     >
       {/* Beat number indicator */}
       <span
@@ -72,16 +74,21 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
         <NotationDisplay pattern={pattern} />
       </div>
 
-      {/* Pattern name tooltip on hover */}
+      {/* How to count the beat out loud; rested syllables are faded, not dropped */}
       <span
+        aria-hidden="true"
         className={`
-          absolute bottom-2 left-1/2 -translate-x-1/2
-          text-[11px] sm:text-xs
-          truncate max-w-[90%]
-          ${isActive ? 'text-blue-600 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400'}
+          absolute bottom-2 inset-x-0
+          flex justify-center gap-1.5
+          text-xs sm:text-sm font-medium
+          ${isActive ? 'text-blue-700 dark:text-blue-200' : 'text-gray-600 dark:text-gray-300'}
         `}
       >
-        {name}
+        {count.map(({ syllable, played }, index) => (
+          <span key={index} className={played ? '' : 'opacity-35'}>
+            {syllable}
+          </span>
+        ))}
       </span>
     </button>
   );

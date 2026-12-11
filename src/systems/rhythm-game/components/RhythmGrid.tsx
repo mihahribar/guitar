@@ -1,7 +1,8 @@
 /**
  * Rhythm Grid Component
  *
- * 2x2 grid container for rhythm panels.
+ * One panel per beat of the bar: a single row up to four beats on wider
+ * screens, two rows past that, and two columns on phones.
  * Manages which panel is currently active based on beat.
  */
 
@@ -11,8 +12,8 @@ import { RhythmPanel } from './RhythmPanel';
 
 interface RhythmGridProps {
   /** Patterns for each panel */
-  panels: [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
-  /** Current active beat (0-3) or null */
+  panels: RhythmPattern[];
+  /** Current active beat, from 0, or null */
   currentBeat: BeatIndex | null;
   /** Panels random change swapped that have not been played yet */
   changedPanels: PanelIndex[];
@@ -22,8 +23,11 @@ interface RhythmGridProps {
   onPanelClick: (panelIndex: PanelIndex) => void;
 }
 
+/** Columns on wider screens: one row up to four beats, then two even-ish rows */
+const columnsFor = (beatCount: number) => (beatCount <= 4 ? beatCount : Math.ceil(beatCount / 2));
+
 /**
- * 2x2 grid of rhythm panels
+ * Grid of rhythm panels, one per beat
  */
 export const RhythmGrid: React.FC<RhythmGridProps> = ({
   panels,
@@ -32,21 +36,35 @@ export const RhythmGrid: React.FC<RhythmGridProps> = ({
   bpm,
   onPanelClick,
 }) => {
+  const columns = columnsFor(panels.length);
   return (
     <div
-      className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-lg mx-auto"
-      style={{ '--beat': `${60 / bpm}s` } as React.CSSProperties}
+      className="
+        grid gap-3 w-full mx-auto
+        grid-cols-[repeat(var(--phone-columns),minmax(0,1fr))]
+        sm:grid-cols-[repeat(var(--columns),minmax(0,1fr))]
+      "
+      style={
+        {
+          '--beat': `${60 / bpm}s`,
+          '--columns': columns,
+          // Three fit across a phone; past that two columns keep the notes readable
+          '--phone-columns': panels.length === 3 ? 3 : 2,
+          // Panels stay the size of a four-beat row, so a short bar does not balloon
+          maxWidth: `${columns * 10.5}rem`,
+        } as React.CSSProperties
+      }
       role="group"
-      aria-label="Rhythm pattern grid - 4 beats"
+      aria-label={`Rhythm pattern grid - ${panels.length} beats`}
     >
       {panels.map((pattern, index) => (
         <RhythmPanel
           key={index}
           pattern={pattern}
           isActive={currentBeat === index}
-          isChanged={changedPanels.includes(index as PanelIndex)}
-          panelIndex={index as PanelIndex}
-          onSelectPattern={() => onPanelClick(index as PanelIndex)}
+          isChanged={changedPanels.includes(index)}
+          panelIndex={index}
+          onSelectPattern={() => onPanelClick(index)}
         />
       ))}
     </div>

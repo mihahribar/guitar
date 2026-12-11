@@ -1,11 +1,11 @@
 /**
- * Pure metronome logic: which clicks a beat plays, tap tempo, tempo names and
- * the timer readout. Kept out of the hooks so it can be tested directly.
+ * Pure metronome logic: which clicks a beat plays, tap tempo and the timer
+ * readout. Tempo names are in `@/shared/utils/tempo`. Kept out of the hooks so it can be tested directly.
  */
 
 import type { RhythmPattern } from '@/shared/types/rhythm';
 import { clampBpm } from '@/shared/utils/tempo';
-import { CLICK_SOUNDS, METRONOME_CONSTANTS, TEMPO_MARKINGS } from '../constants';
+import { CLICK_SOUNDS, METRONOME_CONSTANTS } from '../constants';
 
 type ClickKind = keyof typeof CLICK_SOUNDS;
 
@@ -47,12 +47,6 @@ export function tapTempo(taps: readonly number[]): number | undefined {
   const averageGap = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
   return clampBpm(60000 / averageGap);
 }
-
-export const tempoMarking = (bpm: number): string =>
-  (
-    TEMPO_MARKINGS.find((marking) => bpm <= marking.maxBpm) ??
-    TEMPO_MARKINGS[TEMPO_MARKINGS.length - 1]
-  ).name;
 
 /** `m:ss`, rounding partial seconds up so the readout reaches 0:00 only at the end */
 export function formatTimer(seconds: number): string {

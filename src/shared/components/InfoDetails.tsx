@@ -11,7 +11,8 @@ export interface LegendRow {
 
 /**
  * One control and what it does. A switch passes `on`, drawn as a filled or
- * empty dot; a button passes its own `mark`, or none.
+ * empty dot unless it passes its own `mark`, such as the icon it shows; a
+ * button passes its `mark`, or none.
  */
 interface ControlRow {
   name: string;
@@ -141,7 +142,7 @@ export default function InfoDetails({
           {controls.map(({ name, on, text, mark }) => (
             <div key={name} className="contents">
               <dt className="flex justify-center">
-                {on === undefined ? mark : <StateDot on={on} />}
+                {mark ?? (on !== undefined && <StateDot on={on} />)}
               </dt>
               <dd className="text-gray-600 dark:text-gray-300">
                 <span className={nameClass}>{name}</span>

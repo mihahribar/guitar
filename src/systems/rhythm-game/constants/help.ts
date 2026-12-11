@@ -13,6 +13,7 @@ export const RHYTHM_HELP: HelpContent = {
   tips: [
     'Start slower than feels necessary. Clean and slow beats fast and sloppy.',
     'Click any panel to swap in a different pattern for that beat.',
+    'Click the time signature above the panels to change how many beats the bar has, from 2 to 8: three for a waltz in 3/4, six for 6/4. Click ♩ = to change the tempo.',
     'Turn on Random Change to keep yourself reading instead of memorising. Each bar one beat swaps two beats before you reach it, and its panel flashes.',
     'Use the arrow next to Randomize to narrow what Randomize and Random Change pick from, say eighths and triplets only.',
   ],

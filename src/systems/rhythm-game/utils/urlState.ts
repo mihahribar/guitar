@@ -2,21 +2,20 @@
  * Rhythm game settings in the URL query string
  *
  * `bpm=80&panels=quarter,two-eighths,triplet,quarter&pool=quarter,triplet&random=1`;
- * settings that match the defaults are left out. Pattern ids are part of the
+ * settings that match the defaults are left out. `panels` holds one id per beat,
+ * so its length is the length of the bar. Pattern ids are part of the
  * link format, so renaming one breaks links already shared.
  */
 
 import { parseFlag, parseInteger, parseList, withoutDefaults } from '@/shared/utils/urlParams';
 import { DEFAULT_BPM, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
-import { ALL_PATTERNS, DEFAULT_PANELS } from '../constants';
+import { ALL_PATTERNS, DEFAULT_PANELS, DEFAULT_PATTERN, RHYTHM_GAME_CONSTANTS } from '../constants';
 import type { RhythmPattern } from '../types';
-
-type Panels = [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
 
 /** What a link to the rhythm page holds; playback itself always starts stopped */
 interface RhythmSettings {
   bpm: number;
-  panels: Panels;
+  panels: RhythmPattern[];
   randomChangeMode: boolean;
   playAudio: boolean;
   playMetronome: boolean;
@@ -70,11 +69,18 @@ export function encodeRhythm(settings: RhythmSettings): URLSearchParams {
 /** Settings from a link; anything missing or unrecognised keeps its default */
 export function decodeRhythm(params: URLSearchParams): RhythmSettings {
   const defaults = DEFAULT_RHYTHM_SETTINGS;
-  // Panels keep their place, so an unknown id only resets its own panel
+  // One id per beat; a list too short or too long for a bar keeps the default length
+  const { MIN_BEATS, MAX_BEATS } = RHYTHM_GAME_CONSTANTS;
   const panelIds = params.get('panels')?.split(',') ?? [];
-  const panels = defaults.panels.map(
-    (fallback, index) => findPattern(panelIds[index]?.trim() ?? '') ?? fallback
-  ) as Panels;
+  const beatCount =
+    panelIds.length >= MIN_BEATS && panelIds.length <= MAX_BEATS
+      ? panelIds.length
+      : defaults.panels.length;
+  // Panels keep their place, so an unknown id only resets its own panel
+  const panels = Array.from(
+    { length: beatCount },
+    (_, index) => findPattern(panelIds[index]?.trim() ?? '') ?? DEFAULT_PATTERN
+  );
   const pool = params.get('pool');
   const randomPool =
     pool === 'none'

@@ -14,7 +14,8 @@ import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 import { METRONOME_CONSTANTS, SUBDIVISIONS } from '../constants';
 import { useMetronome } from '../hooks/useMetronome';
 import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
-import { formatTimer, tempoMarking } from '../utils/metronome';
+import { formatTimer } from '../utils/metronome';
+import { tempoMarking } from '@/shared/utils/tempo';
 
 const { MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
 const SHORTCUTS: readonly ShortcutGroup[] = [

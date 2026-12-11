@@ -14,8 +14,12 @@ export * from './patterns';
  * Core rhythm game constants
  */
 export const RHYTHM_GAME_CONSTANTS = {
-  /** Beats per measure (4/4 time) */
+  /** Beats in a bar unless a link says otherwise (4/4 time) */
   BEATS_PER_MEASURE: 4,
+  /** Fewest beats a bar can have; random change needs one beat of warning */
+  MIN_BEATS: 2,
+  /** Most beats a bar can have */
+  MAX_BEATS: 8,
   /** Beats of warning random change gives before the swapped panel plays */
   RANDOM_CHANGE_LEAD_BEATS: 2,
 } as const;
@@ -26,15 +30,11 @@ export const RHYTHM_GAME_CONSTANTS = {
 export const DEFAULT_PATTERN: RhythmPattern = QUARTER_PATTERNS[0];
 
 /**
- * Default patterns for initial state
- * Each panel starts with a quarter note
+ * Default patterns for initial state: a bar of 4/4, each beat a quarter note
  */
-export const DEFAULT_PANELS: [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern] = [
-  DEFAULT_PATTERN,
-  DEFAULT_PATTERN,
-  DEFAULT_PATTERN,
-  DEFAULT_PATTERN,
-];
+export const DEFAULT_PANELS: RhythmPattern[] = Array(RHYTHM_GAME_CONSTANTS.BEATS_PER_MEASURE).fill(
+  DEFAULT_PATTERN
+);
 
 /**
  * Category display names for UI

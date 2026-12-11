@@ -10,7 +10,7 @@ import type { PanelIndex } from '../types';
 import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { useRhythmGame } from '../hooks';
 import { RhythmGrid } from './RhythmGrid';
-import { RhythmControls } from './RhythmControls';
+import { RhythmLayout } from './RhythmLayout';
 import { PatternSelector } from './PatternSelector';
 
 /**
@@ -23,6 +23,7 @@ const RhythmPage: React.FC = () => {
     changedPanels,
     isPlaying,
     currentBeat,
+    countIn,
     randomChangeMode,
     randomPool,
     playAudio,
@@ -31,6 +32,7 @@ const RhythmPage: React.FC = () => {
     togglePlay,
     setPattern,
     randomizeAll,
+    changeBeatCount,
     setRandomChangeMode,
     updateRandomPool,
     setPlayAudio,
@@ -93,41 +95,36 @@ const RhythmPage: React.FC = () => {
   return (
     <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <p className="mb-8 text-center text-sm text-gray-600 dark:text-gray-400">
-          Click panels to change patterns, then start to practice
-        </p>
-
-        {/* Main content */}
-        <main className="space-y-8">
-          {/* Rhythm grid */}
-          <section aria-label="Rhythm grid">
-            <RhythmGrid
-              panels={panels}
-              currentBeat={currentBeat}
-              changedPanels={changedPanels}
-              bpm={bpm}
-              onPanelClick={handlePanelClick}
-            />
-          </section>
-
-          {/* Controls */}
-          <section aria-label="Controls">
-            <RhythmControls
-              isPlaying={isPlaying}
-              bpm={bpm}
-              randomChangeMode={randomChangeMode}
-              randomPoolSize={randomPool.length}
-              playAudio={playAudio}
-              playMetronome={playMetronome}
-              onTogglePlay={togglePlay}
-              onRandomizeAll={randomizeAll}
-              onSetRandomChangeMode={setRandomChangeMode}
-              onOpenRandomPool={() => setPoolOpen(true)}
-              onSetPlayAudio={setPlayAudio}
-              onSetPlayMetronome={setPlayMetronome}
-              onSetBpm={setBpm}
-            />
-          </section>
+        <main>
+          <RhythmLayout
+            countIn={countIn}
+            grid={
+              <RhythmGrid
+                panels={panels}
+                currentBeat={currentBeat}
+                changedPanels={changedPanels}
+                bpm={bpm}
+                onPanelClick={handlePanelClick}
+              />
+            }
+            controls={{
+              isPlaying,
+              bpm,
+              beatCount: panels.length,
+              randomChangeMode,
+              randomPoolSize: randomPool.length,
+              playAudio,
+              playMetronome,
+              onTogglePlay: togglePlay,
+              onRandomizeAll: randomizeAll,
+              onChangeBeatCount: changeBeatCount,
+              onSetRandomChangeMode: setRandomChangeMode,
+              onOpenRandomPool: () => setPoolOpen(true),
+              onSetPlayAudio: setPlayAudio,
+              onSetPlayMetronome: setPlayMetronome,
+              onSetBpm: setBpm,
+            }}
+          />
         </main>
       </div>
 
