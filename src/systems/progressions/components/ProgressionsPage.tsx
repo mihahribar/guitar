@@ -1,8 +1,6 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
-import Toolbar from '@/shared/components/Toolbar';
-import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { PROGRESSIONS_HELP } from '../constants/help';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
@@ -11,7 +9,8 @@ import { useProgressionState } from '../hooks/useProgressionState';
 import ProgressionCaption from './ProgressionCaption';
 import { KEY_NAMES } from '@/shared/utils/keys';
 import ProgressionControls from './ProgressionControls';
-import ProgressionStrip from './ProgressionStrip';
+import ProgressionEditor from './ProgressionEditor';
+import ProgressionToolbar from './ProgressionToolbar';
 
 const never = () => false;
 
@@ -45,7 +44,7 @@ export default function ProgressionsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
       <ProgressionControls state={state} actions={actions} />
-      <ProgressionStrip chords={chords} step={state.step} actions={actions} />
+      <ProgressionEditor state={state} actions={actions} chords={chords} />
 
       {isDraft && (
         <p className="text-center text-sm text-gray-600 dark:text-gray-400 mb-4" role="status">
@@ -67,9 +66,9 @@ export default function ProgressionsPage() {
         scrollToFret={scrollToFret}
       />
 
-      <Toolbar
-        label="View mode controls"
-        joined
+      <ProgressionToolbar
+        state={state}
+        actions={actions}
         caption={
           <ProgressionCaption
             keyName={keyName}
@@ -78,7 +77,7 @@ export default function ProgressionsPage() {
             inversions={inversions}
           />
         }
-        details={
+        legend={
           isDraft ? undefined : (
             <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
               <span className="flex items-center gap-1.5">
@@ -103,9 +102,7 @@ export default function ProgressionsPage() {
             </p>
           )
         }
-      >
-        <AllNotesSwitch checked={state.showAllNotes} onToggle={actions.toggleAllNotes} />
-      </Toolbar>
+      />
 
       <SystemHelp content={PROGRESSIONS_HELP} />
     </div>

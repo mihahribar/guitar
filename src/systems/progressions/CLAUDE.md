@@ -8,7 +8,8 @@
 - **Voice leading** (`utils/voiceLeading.ts`): the first chord is fixed at `startFret`. A dynamic-programming pass picks the other voicings to minimise the total move around the loop, last chord back to the first included. Ties go to the path nearer the first chord, then the lower voicing, so a link always gives the same path. Tests compare it with a brute-force search
 - **No two voicings on one set share a position** (checked for every root, quality and set), so `at` names one voicing exactly
 - **Display**: the current chord in solid dots coloured by inversion, the next chord as dashed ghosts, and a ring on a note the next chord keeps. `getDotDescription` tells a screen reader which is which
-- **Drafts**: the builder allows 0 or 1 chords while editing. They are drawn but left out of the link
+- **Editing** (`ProgressionEditor`): the preset menu, the chords and Edit share one row. Edit puts a grip (drag, or arrow keys on the focused grip) and an × on each chord and opens the key's chords over the neck. Moving or removing a chord keeps the chord on the neck shown (`MOVE_CHORD`, `REMOVE_AT`)
+- **Drafts**: editing allows 0 or 1 chords. They are drawn but left out of the link
 - **Link params are a public format** (`key q chords prog set at notes`): `q=minor` matches CAGED's param, and `key` is written in the mode's spelling (`key=G%23&q=minor`) but read in either: `set` reuses the Triads chip labels and the 7ths ids. Keep old names working if one has to change. `prog` keeps repeats (I-I-IV-V), so it does not use the shared `parseList`, which removes duplicates
 - **String index 0 is the high E** (matches `STANDARD_TUNING`/`STRING_NAMES`)
 
