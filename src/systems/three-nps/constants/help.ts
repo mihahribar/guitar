@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const THREE_NPS_HELP: HelpContent = {
   title: 'Three notes per string',
-  teaser: 'New to 3NPS?',
   paragraphs: [
     'Three notes per string is a way of laying out a scale so that every string gets exactly three notes. No string has two, none has four. That evenness is the whole point: your picking hand falls into a steady pattern, and you never have to shift position in the middle of a string.',
     'Start the major scale on a different degree each time and you get seven patterns, one per mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian. They are all the same seven notes, just entered at a different door. Chain them together and they carry you from the nut to the top of the neck.',

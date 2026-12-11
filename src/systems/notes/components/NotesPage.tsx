@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { ROOT_COLOR } from '@/shared/components/voicing/styles';
 import Toolbar from '@/shared/components/Toolbar';
-import { NOTES_HELP } from '../constants';
+import InfoDetails, { NoteMark } from '@/shared/components/InfoDetails';
+import { NOTE_NAME_ROW } from '@/shared/components/neckLegend';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
 import { accidentals } from '@/shared/utils/accidentals';
@@ -20,6 +20,7 @@ const SHORTCUTS: readonly ShortcutGroup[] = [
     shortcuts: [
       { keys: ['←', '→'], action: 'move a semitone' },
       { keys: ['N'], action: 'note names' },
+      { keys: ['click'], action: 'pick the note on a fret' },
     ],
   },
 ];
@@ -82,17 +83,25 @@ export default function NotesPage() {
         joined
         details={
           <>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Tap any fret to pick its note.
-            </p>
+            <InfoDetails
+              legend={[
+                {
+                  key: 'note',
+                  mark: <NoteMark colors={[ROOT_COLOR]} label={name} ring="key" />,
+                  name,
+                  text: 'every place it sits on the neck',
+                },
+                ...(showAllNotes ? [NOTE_NAME_ROW] : []),
+              ]}
+              controls={[{ name: 'All Notes', on: showAllNotes, text: 'Every note name.' }]}
+              notes={['Tap any fret to pick its note.']}
+            />
             <ShortcutList groups={SHORTCUTS} />
           </>
         }
       >
         <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
       </Toolbar>
-
-      <SystemHelp content={NOTES_HELP} />
     </div>
   );
 }

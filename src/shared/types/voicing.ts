@@ -3,7 +3,6 @@
  */
 
 import type { StringIndex } from './core';
-import type { HelpContent } from './help';
 
 /** Where a voicing sits: its strings and the order its chord tones stack in */
 export interface VoicingLayout {
@@ -125,5 +124,4 @@ export interface VoicingSystem<Q extends string, I extends number, S extends str
   chordName: (root: number, quality: Q) => string;
   /** Wording: chord ("major triad"), shape ("every triad") and the quality group's aria label */
   nouns: { chord: string; shape: string; qualityGroup: string };
-  help: HelpContent;
 }

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitches';
-import SelectionLegend from '@/shared/components/SelectionLegend';
+import InfoDetails, { NoteMark, type LegendRow } from '@/shared/components/InfoDetails';
+import { NOTE_NAME_ROW, patternRows } from '@/shared/components/neckLegend';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import type { ChordType } from '@/shared/types/core';
 import { NOTE_NAMES } from '@/shared/utils/musicTheory';
@@ -30,9 +31,6 @@ function ArpeggiosToggles({
 }: ArpeggiosTogglesProps) {
   const chord = ARPEGGIO_TYPES[quality];
   const chordName = arpeggioChordName(root, quality);
-  const tones = chord.intervals.map(
-    (interval, i) => `${chord.toneLabels[i]} ${NOTE_NAMES[(root + interval) % 12]}`
-  );
   const allSelected = shapes.length === FULL_CAGED_SEQUENCE.length;
   const shapesLabel =
     shapes.length === 1
@@ -40,6 +38,26 @@ function ArpeggiosToggles({
       : allSelected
         ? 'all shapes'
         : `${shapes.join(', ')} shapes`;
+  const firstColor = CAGED_SHAPE_DATA[shapes[0]].color;
+
+  const legend: LegendRow[] = [
+    ...chord.intervals.map((interval, i) => ({
+      key: `tone-${i}`,
+      mark: (
+        <NoteMark
+          colors={[firstColor]}
+          label={chord.toneLabels[i]}
+          ring={i === 0 ? ('key' as const) : undefined}
+        />
+      ),
+      name: i === 0 ? 'Root' : `The ${chord.toneLabels[i]}`,
+      text: NOTE_NAMES[(root + interval) % 12],
+    })),
+    ...patternRows(
+      shapes.map((shape) => ({ name: `${shape} shape`, color: CAGED_SHAPE_DATA[shape].color }))
+    ),
+    ...(showAllNotes ? [NOTE_NAME_ROW] : []),
+  ];
 
   return (
     <TogglesPanel
@@ -54,6 +72,7 @@ function ArpeggiosToggles({
         {
           label: 'Shapes',
           shortcuts: [
+            { keys: ['click'], action: 'stack a shape' },
             { keys: ['1-5'], action: 'toggle a shape' },
             { keys: ['⇧ click', '⇧1-5'], action: 'only that one' },
             { keys: ['0'], action: 'all shapes' },
@@ -83,27 +102,19 @@ function ArpeggiosToggles({
         </>
       }
     >
-      <div className="space-y-1">
-        <p>{tones.join(', ')}</p>
-        <p className="text-xs">
-          Every chord tone inside the CAGED shape's box, one fret either side. The box stays put
-          when the type changes
-        </p>
-        <p className="text-xs">
-          {wholeNeck
-            ? 'Every position of the selected shapes, all the way up the neck'
-            : 'One position per selected shape. ←→ walks them along the neck together'}
-        </p>
-      </div>
-
-      <SelectionLegend
-        items={shapes.map((shape) => ({
-          key: shape,
-          color: CAGED_SHAPE_DATA[shape].color,
-          label: `${shape} shape`,
-        }))}
-        ariaLabel="Selected shape colours"
-        nouns="shapes"
+      <InfoDetails
+        legend={legend}
+        notes={[
+          "Every chord tone inside the CAGED shape's box, one fret either side. The box stays put when the type changes.",
+        ]}
+        controls={[
+          {
+            name: 'Whole Neck',
+            on: wholeNeck,
+            text: 'Every position of the selected shapes, up the neck.',
+          },
+          { name: 'All Notes', on: showAllNotes, text: 'Every note name.' },
+        ]}
       />
     </TogglesPanel>
   );

@@ -8,7 +8,6 @@ import {
   STRING_SETS,
   STRING_SET_ORDER,
 } from '@/shared/constants/sevenths';
-import { SEVENTHS_HELP } from './constants/help';
 import type { Inversion, SeventhQuality, StringSetId } from '@/shared/types/sevenths';
 import { ALL_INVERSIONS, buildSequence, mutedStrings } from '@/shared/utils/sevenths';
 
@@ -62,5 +61,4 @@ export const SEVENTHS: VoicingSystem<SeventhQuality, Inversion, StringSetId> = {
     ),
   chordName: (root, quality) => `${NOTE_NAMES[root]}${SEVENTH_QUALITIES[quality].short}`,
   nouns: { chord: 'chord', shape: 'voicing', qualityGroup: 'Seventh chord quality selector' },
-  help: SEVENTHS_HELP,
 };

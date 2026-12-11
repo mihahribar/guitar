@@ -3,7 +3,6 @@ import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared
 import { NOTE_NAMES } from '@/shared/utils/musicTheory';
 import { createVoicingSelection } from '@/shared/utils/voicingSelection';
 import { INVERSIONS, QUALITY_ORDER, STRING_SETS, TRIAD_QUALITIES } from '@/shared/constants/triads';
-import { TRIADS_HELP } from './constants/help';
 import type { Inversion, TriadQuality } from '@/shared/types/triads';
 import { ALL_INVERSIONS, buildSequence } from '@/shared/utils/triads';
 
@@ -50,5 +49,4 @@ export const TRIADS: VoicingSystem<TriadQuality, Inversion, StringIndex> = {
   chordName: (root, quality) =>
     `${NOTE_NAMES[root]} ${TRIAD_QUALITIES[quality].name.toLowerCase()}`,
   nouns: { chord: 'triad', shape: 'triad', qualityGroup: 'Triad quality selector' },
-  help: TRIADS_HELP,
 };

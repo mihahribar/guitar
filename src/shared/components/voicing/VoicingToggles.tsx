@@ -1,5 +1,7 @@
 import { AllNotesSwitch, WholeNeckSwitch } from '../ViewSwitches';
-import SelectionLegend from '../SelectionLegend';
+import InfoDetails, { NoteMark, type LegendRow } from '../InfoDetails';
+import { NOTE_NAME_ROW, patternRows } from '../neckLegend';
+import { NOTE_NAMES } from '../../utils/musicTheory';
 import type { VoicingSystem } from '../../types/voicing';
 import TogglesPanel from '../TogglesPanel';
 
@@ -39,7 +41,30 @@ export default function VoicingToggles<
     .map((set) => set.summary);
   const stringsLabel = `${setLabels.length === 1 ? 'strings' : 'string sets'} ${setLabels.join(', ')}`;
   const soloInversion = inversions.length === 1 ? inversions[0] : undefined;
-  const otherTones = system.qualities[quality].toneLabels.slice(1);
+  const chord = system.qualities[quality];
+  const firstColor = INVERSIONS[inversions[0]].color;
+
+  const legend: LegendRow[] = [
+    ...chord.intervals.map((interval, i) => ({
+      key: `tone-${i}`,
+      mark: (
+        <NoteMark
+          colors={[firstColor]}
+          label={chord.toneLabels[i]}
+          ring={i === 0 ? ('key' as const) : undefined}
+        />
+      ),
+      name: i === 0 ? 'Root' : `The ${chord.toneLabels[i]}`,
+      text: NOTE_NAMES[(root + interval) % 12],
+    })),
+    ...patternRows(
+      inversions.map((inversion) => ({
+        name: INVERSIONS[inversion].name,
+        color: INVERSIONS[inversion].color,
+      }))
+    ),
+    ...(showAllNotes ? [NOTE_NAME_ROW] : []),
+  ];
 
   return (
     <TogglesPanel
@@ -54,6 +79,7 @@ export default function VoicingToggles<
         {
           label: 'Inversions',
           shortcuts: [
+            { keys: ['click'], action: 'stack an inversion or string set' },
             { keys: [`1-${INVERSIONS.length}`], action: 'toggle an inversion' },
             { keys: ['⇧ click', `⇧1-${INVERSIONS.length}`], action: 'only that one' },
             { keys: ['0'], action: 'all inversions' },
@@ -92,31 +118,17 @@ export default function VoicingToggles<
         </>
       }
     >
-      <div className="space-y-1">
-        <p>
-          Dots show the chord tone: R is the root, then the {otherTones.slice(0, -1).join(', ')} and{' '}
-          {otherTones[otherTones.length - 1]}
-        </p>
-        {system.stringSetNotes(stringSets).map((note) => (
-          <p key={note} className="text-xs">
-            {note}
-          </p>
-        ))}
-        <p className="text-xs">
-          {wholeNeck
-            ? `Every ${nouns.shape} of the selected inversions, all the way up the neck`
-            : `One ${nouns.shape} per inversion and string set, ←→ walks them along the neck together`}
-        </p>
-      </div>
-
-      <SelectionLegend
-        items={inversions.map((inversion) => ({
-          key: inversion,
-          color: INVERSIONS[inversion].color,
-          label: INVERSIONS[inversion].name,
-        }))}
-        ariaLabel="Selected inversion colours"
-        nouns={`${nouns.shape}s`}
+      <InfoDetails
+        legend={legend}
+        notes={system.stringSetNotes(stringSets)}
+        controls={[
+          {
+            name: 'Whole Neck',
+            on: wholeNeck,
+            text: `Every ${nouns.shape} of the selected inversions, up the neck.`,
+          },
+          { name: 'All Notes', on: showAllNotes, text: 'Every note name.' },
+        ]}
       />
     </TogglesPanel>
   );

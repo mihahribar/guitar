@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const NOTES_HELP: HelpContent = {
   title: 'Notes on the neck',
-  teaser: 'New to the note map?',
   paragraphs: [
     'Every fret on the neck is one of twelve notes, and each note turns up in several places. This page shows every place one note sits, so you can learn the neck the way you would learn a map: find all the Cs first, then the notes around them.',
     'Pick a note from the menu, or tap any fret to see every other place that note appears.',

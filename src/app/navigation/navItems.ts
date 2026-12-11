@@ -108,9 +108,13 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Label of the page, for the mobile top bar */
-export function labelForPage(page: AppPage): string {
-  return NAV_GROUPS.flatMap((group) => group.items).find((item) => item.page === page)!.label;
+/** The page's group heading and label, for the title above every page */
+export function titleForPage(page: AppPage): { group: string; label: string } {
+  for (const { heading, items } of NAV_GROUPS) {
+    const item = items.find((entry) => entry.page === page);
+    if (item) return { group: heading, label: item.label };
+  }
+  throw new Error(`${page} is missing from NAV_GROUPS`);
 }
 
 /** Below this width the sidebar starts collapsed, leaving the fretboard more room */

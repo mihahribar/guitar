@@ -16,13 +16,14 @@ export default function TogglesPanel({
   children,
 }: {
   switches: ReactNode;
-  /** How the pattern chips work, as in "Tap positions to stack them." */
+  /** How the pattern chips work, as in "Tap positions to stack them." Phones only: the
+      shortcut list, hidden on a phone, gives the same as a click row */
   hint: string;
   /** The page's keyboard shortcuts, in groups */
   shortcuts: readonly ShortcutGroup[];
   /** What the neck shows, in one line */
   caption: ReactNode;
-  /** The details: the selection summary and the colour legend */
+  /** The details above the shortcuts: an `InfoDetails` */
   children: ReactNode;
 }) {
   return (
@@ -33,7 +34,9 @@ export default function TogglesPanel({
       details={
         <>
           {children}
-          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{hint}</p>
+          <p className="mt-3 text-left text-xs text-gray-500 md:hidden dark:text-gray-400">
+            {hint}
+          </p>
           <ShortcutList groups={shortcuts} />
         </>
       }

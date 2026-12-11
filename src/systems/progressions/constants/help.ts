@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const PROGRESSIONS_HELP: HelpContent = {
   title: 'Chords in a key',
-  teaser: 'New to chord progressions?',
   paragraphs: [
     'Stack every note of the major scale in thirds and you get the seven chords of the key: I, ii, iii, IV, V, vi and vii°. Capital numerals are major chords, small ones minor, and vii° is diminished. Add one more third and they become Imaj7, ii7, iii7, IVmaj7, V7, vi7 and viiø7. Songs are built from these chords, and the numerals let you play the same progression in any key.',
     'A minor key gives i, ii°, III, iv, V, VI and VII. Its V is major, not minor: songs in minor raise the 7th note of the scale so V pulls home to i, which turns Em into E in A minor. As seventh chords they are i7, iiø7, IIImaj7, iv7, V7, VImaj7 and VII7.',

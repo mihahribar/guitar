@@ -25,27 +25,43 @@ export function InfoButton({
       ref={ref}
       type="button"
       onClick={onToggle}
-      className={`${toolbarButtonClass} ${toolbarStateClass(open)} w-8 justify-center px-0 ${className}`}
+      className={`${infoButtonClass} ${toolbarStateClass(open)} ${className}`}
       aria-expanded={open}
       aria-controls={controls}
       aria-label={open ? 'Hide details' : 'Show details'}
       title={open ? 'Hide details' : 'Show details'}
     >
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 11v5M12 8h.01" />
-      </svg>
+      <InfoIcon />
     </button>
   );
 }
+
+/** The ⓘ drawn in strokes, sized by `className` */
+export function InfoIcon({
+  className = 'h-5 w-5 shrink-0',
+  strokeWidth = 1.5,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </svg>
+  );
+}
+
+/** Classes of an ⓘ button: a square toolbar button */
+export const infoButtonClass = `${toolbarButtonClass} w-8 justify-center px-0`;
 
 /** The details, floating above the nearest positioned ancestor and as wide as it */
 export function InfoOverlay({
@@ -64,7 +80,7 @@ export function InfoOverlay({
       ref={ref}
       id={id}
       hidden={!open}
-      className="absolute right-0 bottom-full z-20 mb-2 w-full max-w-xl rounded-xl bg-white px-5 py-4 text-sm text-gray-600 shadow-lg ring-1 ring-gray-900/10 sm:text-center dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10"
+      className="absolute right-0 bottom-full z-20 mb-2 w-full max-w-xl rounded-xl bg-white px-5 py-4 text-sm text-gray-600 shadow-lg ring-1 ring-gray-900/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10"
     >
       {children}
     </div>

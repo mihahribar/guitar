@@ -6,10 +6,8 @@ import { useCAGEDState } from '../hooks/useCAGEDState';
 import CAGEDNavigation from './CAGEDNavigation';
 import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { NOTE_NAMES, getNoteAtFret } from '@/shared/utils/musicTheory';
-import { CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
 import {
   isInRanges,
@@ -252,8 +250,6 @@ export default function CAGEDVisualizer() {
         onToggleShowScale={actions.toggleShowScale}
         onSetScaleType={actions.setScaleType}
       />
-
-      <SystemHelp content={CAGED_HELP} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import { Chevron } from '@/shared/components/NeckStepper';
 import Toolbar from '@/shared/components/Toolbar';
+import InfoDetails, { type LegendRow } from '@/shared/components/InfoDetails';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 import { useHandedness } from '@/shared/hooks/handedness';
@@ -42,8 +43,8 @@ export default function ProgressionToolbar({
   state: ProgressionState;
   actions: ProgressionActions;
   caption: ReactNode;
-  /** The dot legend, or nothing while the progression is a draft */
-  legend: ReactNode;
+  /** What the dots mean, or nothing while the progression is a draft */
+  legend?: readonly LegendRow[];
 }) {
   const { leftHanded } = useHandedness();
   const down = { onClick: actions.firstPrevious, label: 'Move the first chord down the neck' };
@@ -57,7 +58,17 @@ export default function ProgressionToolbar({
       caption={caption}
       details={
         <>
-          {legend}
+          <InfoDetails
+            legend={legend}
+            controls={[
+              { name: 'All Notes', on: state.showAllNotes, text: 'Every note name.' },
+              {
+                name: 'Start position',
+                mark: <Chevron direction="right" />,
+                text: 'Move the first chord along the neck. The rest follow it.',
+              },
+            ]}
+          />
           <ShortcutList groups={SHORTCUTS} />
         </>
       }

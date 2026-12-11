@@ -7,9 +7,6 @@
 
 import React, { useCallback, useState } from 'react';
 import type { PanelIndex } from '../types';
-import { PageTitle } from '@/shared/components/PageLayout';
-import SystemHelp from '@/shared/components/SystemHelp';
-import { RHYTHM_HELP } from '../constants';
 import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { useRhythmGame } from '../hooks';
 import { RhythmGrid } from './RhythmGrid';
@@ -96,9 +93,9 @@ const RhythmPage: React.FC = () => {
   return (
     <div className="py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <PageTitle title="Rhythm">
+        <p className="mb-8 text-center text-sm text-gray-600 dark:text-gray-400">
           Click panels to change patterns, then start to practice
-        </PageTitle>
+        </p>
 
         {/* Main content */}
         <main className="space-y-8">
@@ -132,8 +129,6 @@ const RhythmPage: React.FC = () => {
             />
           </section>
         </main>
-
-        <SystemHelp content={RHYTHM_HELP} />
       </div>
 
       {/* Pattern selector modal */}

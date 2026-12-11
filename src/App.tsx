@@ -3,6 +3,7 @@ import CAGEDVisualizer from '@/systems/caged/components/CAGEDVisualizer';
 import { LoadingFallback } from './app/LoadingFallback';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import AppNavigation from './app/navigation/AppNavigation';
+import PageHeading from './app/navigation/PageHeading';
 import { useNavigation } from './app/navigation/navigationContext';
 import type { AppPage } from './app/navigation/pages';
 import { NavigationProvider } from './app/navigation/NavigationProvider';
@@ -74,6 +75,10 @@ function AppContent() {
 
       {/* min-w-0 lets wide content scroll inside main instead of pushing past the sidebar */}
       <main className="flex-1 min-w-0">
+        {/* Desktop: page header, level with the sidebar's logo row; mobile has its top bar */}
+        <header className="hidden md:flex items-center h-14 px-6 border-b border-gray-200 dark:border-gray-700">
+          <PageHeading />
+        </header>
         <ErrorBoundary key={currentPage} componentName={page.name}>
           <Suspense fallback={<LoadingFallback message={page.loading} />}>
             <page.Component />
