@@ -2,6 +2,18 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Safari tints the status bar, the toolbar and overscroll from the document background,
+   so the page colour lives here and not only on the app wrapper */
+html {
+  background-color: --theme(--color-white);
+  color-scheme: light;
+}
+
+html.dark {
+  background-color: --theme(--color-gray-900);
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   font-family:
