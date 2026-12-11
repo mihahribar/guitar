@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fretboard Lab</title>
+    <script>
+      // Apply the theme before first paint, so a dark-mode page does not flash white.
+      // ThemeProvider reads __INITIAL_THEME__ and keeps the class in step afterwards.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('guitar-app-theme');
+        } catch (e) {
+          // Storage is blocked in some private windows
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        window.__INITIAL_THEME__ = theme;
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

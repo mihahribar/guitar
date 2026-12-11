@@ -69,7 +69,7 @@ function AppContent() {
   const page = PAGES[currentPage];
 
   return (
-    <div className="min-h-screen md:flex bg-white dark:bg-gray-900 transition-colors duration-200">
+    <div className="min-h-screen md:flex">
       <AppNavigation />
 
       {/* min-w-0 lets wide content scroll inside main instead of pushing past the sidebar */}
