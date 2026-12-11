@@ -101,7 +101,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
   };
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-4">
+    <div className="w-full max-w-lg mx-auto space-y-4">
       {/* Main action buttons */}
       <div className="flex gap-3 items-center">
         {/* BPM input with inline label */}
