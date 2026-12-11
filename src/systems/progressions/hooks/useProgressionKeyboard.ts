@@ -12,6 +12,7 @@ import type { ProgressionActions } from './useProgressionState';
  * - Shift+Arrow Left/Right: move the first chord down/up the neck, swapped when
  *   left-handed so the arrow matches the mirrored screen
  * - Arrow Up/Down: move to the string set toward the high/low strings
+ * - N: toggle note names on the whole fretboard
  */
 export function useProgressionKeyboard(actions: ProgressionActions) {
   const { leftHanded } = useHandedness();
@@ -28,6 +29,8 @@ export function useProgressionKeyboard(actions: ProgressionActions) {
           : { ArrowLeft: actions.previousChord, ArrowRight: actions.nextChord }),
         ArrowUp: actions.setsUp,
         ArrowDown: actions.setsDown,
+        n: actions.toggleAllNotes,
+        N: actions.toggleAllNotes,
       };
       const handler = handlers[event.key];
       if (!handler) return;

@@ -4,7 +4,8 @@ import SystemHelp from '@/shared/components/SystemHelp';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { ROOT_COLOR, switchListClass } from '@/shared/components/voicing/styles';
+import { ROOT_COLOR } from '@/shared/components/voicing/styles';
+import Toolbar from '@/shared/components/Toolbar';
 import { NOTES_HELP } from '../constants';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
@@ -53,6 +54,7 @@ export default function NotesPage() {
       />
 
       <FretboardDisplay
+        joined
         showNoteNames={showAllNotes}
         shouldShowDot={isSelectedNote}
         getDotStyle={getDotStyle}
@@ -64,12 +66,9 @@ export default function NotesPage() {
         ariaLabel={`Guitar fretboard showing every ${name}${showAllNotes ? ', with note names' : ''}`}
       />
 
-      {/* Under the fretboard, as on the CAGED page */}
-      <section className="mt-6 mb-4" aria-label="View mode controls">
-        <div className={switchListClass}>
-          <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
-        </div>
-      </section>
+      <Toolbar label="View mode controls" joined>
+        <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
+      </Toolbar>
 
       <SystemHelp content={NOTES_HELP} />
     </div>

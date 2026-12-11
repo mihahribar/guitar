@@ -216,6 +216,7 @@ export default function CAGEDVisualizer() {
       />
 
       <FretboardDisplay
+        joined
         showOverlay={showPentatonic}
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}

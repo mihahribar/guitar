@@ -4,6 +4,7 @@ import { STRING_NAMES } from '../utils/musicTheory';
 import { UI_CONSTANTS } from '../constants/fretboard';
 import { useHandedness } from '../hooks/handedness';
 import { fretCenterX, fretOrder } from '../utils/handedness';
+import { neckCardClass } from './voicing/styles';
 
 /**
  * Props interface for shared FretboardDisplay component
@@ -52,6 +53,8 @@ interface FretboardDisplayProps {
    * No-op when undefined or when the table already fits the container.
    */
   scrollToFret?: number;
+  /** A toolbar continues the card, so the card leaves its bottom edge to it (see `Toolbar`) */
+  joined?: boolean;
   /**
    * Optional label for an accent note drawn outside the main pattern (e.g. the
    * blues "♭5"). A position with a label and no main dot gets a labelled blue dot,
@@ -124,6 +127,7 @@ function FretboardDisplay({
   scrollToFret,
   getAccentLabel,
   onFretSelect,
+  joined = false,
 }: FretboardDisplayProps) {
   /** The dot's description as a suffix for its aria-label, or nothing */
   const describe = (si: StringIndex, fi: FretNumber) => {
@@ -347,7 +351,10 @@ function FretboardDisplay({
 
   return (
     <section
-      className="bg-amber-50 dark:bg-gray-800 p-4 sm:p-6 rounded-lg shadow-sm"
+      className={`${neckCardClass} p-4 sm:p-6 ${
+        // A joined card hands its bottom edge and shadow to the toolbar under it
+        joined ? 'rounded-t-lg pb-2 sm:pb-3 [clip-path:inset(-8px_-8px_0_-8px)]' : 'rounded-lg'
+      }`}
       aria-label="Guitar fretboard"
     >
       <div ref={scrollContainerRef} className="overflow-x-auto">

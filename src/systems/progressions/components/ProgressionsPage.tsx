@@ -1,6 +1,8 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
+import Toolbar from '@/shared/components/Toolbar';
+import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { PROGRESSIONS_HELP } from '../constants/help';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
@@ -49,7 +51,8 @@ export default function ProgressionsPage() {
       )}
 
       <FretboardDisplay
-        showNoteNames={false}
+        joined
+        showNoteNames={state.showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
         getDotLabel={getDotLabel}
@@ -60,6 +63,10 @@ export default function ProgressionsPage() {
         ariaLabel={`Guitar fretboard in ${keyName} showing ${showing}`}
         scrollToFret={scrollToFret}
       />
+
+      <Toolbar label="View mode controls" joined>
+        <AllNotesSwitch checked={state.showAllNotes} onToggle={actions.toggleAllNotes} />
+      </Toolbar>
 
       {!isDraft && (
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs text-gray-600 dark:text-gray-400">

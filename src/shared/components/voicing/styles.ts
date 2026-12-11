@@ -34,10 +34,6 @@ export const wideFieldClass = `${fieldClass} col-span-2`;
 /** The caption above a field */
 export const fieldLabelClass = 'text-xs text-gray-600 dark:text-gray-400';
 
-/** On and off switches: a divided list of full-width rows on a phone, a centred row from sm up */
-export const switchListClass =
-  'flex flex-col divide-y divide-gray-900/10 dark:divide-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8 sm:gap-y-3 sm:divide-y-0';
-
 const segmentButtonClass =
   'flex-1 sm:flex-none px-3 py-2 text-sm font-medium rounded-md transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
@@ -55,3 +51,22 @@ export function segmentClass(active: boolean): string {
 
 /** The current chord in the progression strip, filled in ink */
 export const progressionActiveClass = 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';
+
+/** The neck card's fill and shadow, shared by the toolbar that continues it */
+export const neckCardClass = 'bg-amber-50 dark:bg-gray-800 shadow-sm';
+
+/** A button in a toolbar under the neck, or under Rhythm's and Metronome's controls */
+export const toolbarButtonClass =
+  'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+
+const toolbarIdleClass =
+  'text-gray-600 hover:bg-gray-900/5 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100';
+
+/** A toolbar button on or off: on is the raised step of a segmented switch */
+export function toolbarStateClass(on: boolean): string {
+  return on ? segmentActiveClass : toolbarIdleClass;
+}
+
+/** A select or input beside a toolbar button: the button's height on a raised step */
+export const toolbarControlClass =
+  'h-8 rounded-lg bg-white text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-900/10 dark:bg-gray-600 dark:text-white dark:shadow-none dark:ring-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';

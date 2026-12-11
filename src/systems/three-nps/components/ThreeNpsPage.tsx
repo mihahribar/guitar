@@ -67,6 +67,7 @@ export default function ThreeNpsPage() {
       />
 
       <FretboardDisplay
+        joined
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}
