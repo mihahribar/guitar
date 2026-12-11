@@ -54,9 +54,8 @@ export default function VoicingToggles<
         { keys: ['Space'], action: 'whole neck' },
         { keys: ['N'], action: 'note names' },
       ]}
-    >
-      <div className="space-y-1">
-        <p className="font-medium text-gray-900 dark:text-gray-100">
+      caption={
+        <>
           {soloInversion !== undefined ? (
             <span>
               <span
@@ -75,7 +74,10 @@ export default function VoicingToggles<
             </span>
           )}
           {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
-        </p>
+        </>
+      }
+    >
+      <div className="space-y-1">
         <p>
           Dots show the chord tone: R is the root, then the {otherTones.slice(0, -1).join(', ')} and{' '}
           {otherTones[otherTones.length - 1]}

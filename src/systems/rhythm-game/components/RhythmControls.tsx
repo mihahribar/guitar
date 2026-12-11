@@ -5,9 +5,9 @@
  */
 
 import React, { useState } from 'react';
-import { switchListClass } from '@/shared/components/voicing/styles';
+import Toolbar from '@/shared/components/Toolbar';
 import Kbd from '@/shared/components/Kbd';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { clampBpm, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { ALL_PATTERNS } from '../constants';
 
@@ -243,30 +243,39 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
         </div>
       </div>
 
-      {/* Toggle switches */}
-      <div className={switchListClass}>
-        <ToggleSwitch
+      {/* Sound options, with how to practise behind the info button */}
+      <Toolbar
+        label="Sound options"
+        details={
+          <div className="space-y-1">
+            <p>Set your tempo with the BPM input, then click Start to begin.</p>
+            <p>Enable "Play Notes" to hear the subdivision notes for each pattern.</p>
+            <p>Enable "Play Metronome" to hear a click on each beat.</p>
+          </div>
+        }
+      >
+        <ToolbarToggle
           label="Random Change"
           checked={randomChangeMode}
           onToggle={() => onSetRandomChangeMode(!randomChangeMode)}
           color="blue"
           ariaLabel="Swap one panel for a random pattern every bar"
         />
-        <ToggleSwitch
+        <ToolbarToggle
           label="Play Notes"
           checked={playAudio}
           onToggle={() => onSetPlayAudio(!playAudio)}
           color="blue"
           ariaLabel="Play the notes of each pattern"
         />
-        <ToggleSwitch
+        <ToolbarToggle
           label="Play Metronome"
           checked={playMetronome}
           onToggle={() => onSetPlayMetronome(!playMetronome)}
           color="blue"
           ariaLabel="Play a click on each beat"
         />
-      </div>
+      </Toolbar>
 
       <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
         <Kbd>Space</Kbd>

@@ -55,12 +55,14 @@ function ArpeggiosToggles({
         { keys: ['Space'], action: 'whole neck' },
         { keys: ['N'], action: 'note names' },
       ]}
-    >
-      <div className="space-y-1">
-        <p className="font-medium text-gray-900 dark:text-gray-100">
+      caption={
+        <>
           {chordName} arpeggio, {shapesLabel}
           {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
-        </p>
+        </>
+      }
+    >
+      <div className="space-y-1">
         <p>{tones.join(', ')}</p>
         <p className="text-xs">
           Every chord tone inside the CAGED shape's box, one fret either side. The box stays put

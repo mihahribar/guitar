@@ -64,6 +64,7 @@ export default function VoicingPage<Q extends string, I extends number, S extend
       />
 
       <FretboardDisplay
+        joined
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}

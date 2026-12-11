@@ -9,7 +9,7 @@
 - **No two voicings on one set share a position** (checked for every root, quality and set), so `at` names one voicing exactly
 - **Display**: the current chord in solid dots coloured by inversion, the next chord as dashed ghosts, and a ring on a note the next chord keeps. `getDotDescription` tells a screen reader which is which
 - **Drafts**: the builder allows 0 or 1 chords while editing. They are drawn but left out of the link
-- **Link params are a public format** (`key q chords prog set at`): `q=minor` matches CAGED's param, and `key` is written in the mode's spelling (`key=G%23&q=minor`) but read in either: `set` reuses the Triads chip labels and the 7ths ids. Keep old names working if one has to change. `prog` keeps repeats (I-I-IV-V), so it does not use the shared `parseList`, which removes duplicates
+- **Link params are a public format** (`key q chords prog set at notes`): `q=minor` matches CAGED's param, and `key` is written in the mode's spelling (`key=G%23&q=minor`) but read in either: `set` reuses the Triads chip labels and the 7ths ids. Keep old names working if one has to change. `prog` keeps repeats (I-I-IV-V), so it does not use the shared `parseList`, which removes duplicates
 - **String index 0 is the high E** (matches `STANDARD_TUNING`/`STRING_NAMES`)
 
 When changing the harmony or voice leading, run the tests and play the changed progressions on a real guitar.

@@ -56,6 +56,7 @@ export default function ArpeggiosPage() {
       />
 
       <FretboardDisplay
+        joined
         showNoteNames={showAllNotes}
         shouldShowDot={shouldShowDot}
         getDotStyle={getDotStyle}

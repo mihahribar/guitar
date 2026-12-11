@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitches';
 import SelectionLegend from '@/shared/components/SelectionLegend';
 import type { StringIndex } from '@/shared/types/core';
@@ -51,7 +51,7 @@ function ThreeNpsToggles({
       switches={
         <>
           <WholeNeckSwitch checked={wholeNeck} onToggle={onToggleWholeNeck} nouns="modes" />
-          <ToggleSwitch
+          <ToolbarToggle
             label="All Strings"
             checked={allStrings}
             onToggle={onToggleAllStrings}
@@ -67,9 +67,8 @@ function ThreeNpsToggles({
         { keys: ['A'], action: 'all strings' },
         { keys: ['N'], action: 'note names' },
       ]}
-    >
-      <div className="space-y-1">
-        <p className="font-medium text-gray-900 dark:text-gray-100">
+      caption={
+        <>
           {soloDegree !== undefined ? (
             <span>
               <span
@@ -86,7 +85,10 @@ function ThreeNpsToggles({
             </span>
           )}
           {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
-        </p>
+        </>
+      }
+    >
+      <div className="space-y-1">
         <p>
           {allStrings
             ? 'Full 3-notes-per-string position, named after the mode it starts on the low E string'

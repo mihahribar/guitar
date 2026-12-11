@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import type { ChordQuality, ScaleType } from '../types';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import TogglesPanel from '@/shared/components/TogglesPanel';
+import { toolbarControlClass } from '@/shared/components/voicing/styles';
 
 interface ViewModeTogglesProps {
   /** Name of the chord root as shown, e.g. "F♯" */
@@ -47,7 +48,7 @@ function ViewModeToggles({
     <TogglesPanel
       switches={
         <>
-          <ToggleSwitch
+          <ToolbarToggle
             label="Show All Shapes"
             checked={showAllShapes}
             onToggle={onToggleShowAllShapes}
@@ -56,7 +57,7 @@ function ViewModeToggles({
               showAllShapes ? 'Collapse back to the previous selection' : 'Show all CAGED shapes'
             }
           />
-          <ToggleSwitch
+          <ToolbarToggle
             label="Pentatonic Scale"
             checked={showPentatonic}
             onToggle={onToggleShowPentatonic}
@@ -65,18 +66,16 @@ function ViewModeToggles({
               showPentatonic ? 'Hide pentatonic scale overlay' : 'Show pentatonic scale overlay'
             }
           >
-            <label className="flex items-center gap-2 -my-1 py-1 pr-1 cursor-pointer text-sm text-gray-700 dark:text-gray-300">
-              <input
-                type="checkbox"
-                checked={showBlues}
-                onChange={onToggleShowBlues}
-                className="w-4 h-4 cursor-pointer accent-blue-600"
-              />
-              Blues
-            </label>
-          </ToggleSwitch>
+            <ToolbarToggle
+              label="Blues"
+              checked={showBlues}
+              onToggle={onToggleShowBlues}
+              color="green"
+              ariaLabel={showBlues ? 'Hide the blue note' : 'Add the blue note to the pentatonic'}
+            />
+          </ToolbarToggle>
           <AllNotesSwitch checked={showAllNotes} onToggle={onToggleShowAllNotes} />
-          <ToggleSwitch
+          <ToolbarToggle
             label="Scale"
             checked={showScale}
             onToggle={onToggleShowScale}
@@ -85,41 +84,57 @@ function ViewModeToggles({
               showScale ? 'Hide scale overlay on fretboard' : 'Show scale overlay on fretboard'
             }
           >
-            <select
-              value={selectedScale}
-              onChange={(e) => onSetScaleType(e.target.value as ScaleType)}
-              className="text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-              aria-label="Select scale type"
-            >
-              <optgroup label="Major">
-                {Object.entries(SCALE_DEFINITIONS)
-                  .filter(([, def]) => def.category === 'major')
-                  .map(([key, def]) => (
-                    <option key={key} value={key}>
-                      {def.name}
-                    </option>
-                  ))}
-              </optgroup>
-              <optgroup label="Minor">
-                {Object.entries(SCALE_DEFINITIONS)
-                  .filter(([, def]) => def.category === 'minor')
-                  .map(([key, def]) => (
-                    <option key={key} value={key}>
-                      {def.name}
-                    </option>
-                  ))}
-              </optgroup>
-              <optgroup label="Modes">
-                {Object.entries(SCALE_DEFINITIONS)
-                  .filter(([, def]) => def.category === 'mode')
-                  .map(([key, def]) => (
-                    <option key={key} value={key}>
-                      {def.name}
-                    </option>
-                  ))}
-              </optgroup>
-            </select>
-          </ToggleSwitch>
+            <span className="relative inline-flex">
+              <select
+                value={selectedScale}
+                onChange={(e) => onSetScaleType(e.target.value as ScaleType)}
+                className={`${toolbarControlClass} appearance-none cursor-pointer border-none pl-2.5 pr-8`}
+                aria-label="Select scale type"
+              >
+                <optgroup label="Major">
+                  {Object.entries(SCALE_DEFINITIONS)
+                    .filter(([, def]) => def.category === 'major')
+                    .map(([key, def]) => (
+                      <option key={key} value={key}>
+                        {def.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Minor">
+                  {Object.entries(SCALE_DEFINITIONS)
+                    .filter(([, def]) => def.category === 'minor')
+                    .map(([key, def]) => (
+                      <option key={key} value={key}>
+                        {def.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Modes">
+                  {Object.entries(SCALE_DEFINITIONS)
+                    .filter(([, def]) => def.category === 'mode')
+                    .map(([key, def]) => (
+                      <option key={key} value={key}>
+                        {def.name}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+              <svg
+                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-300"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </span>
+          </ToolbarToggle>
         </>
       }
       shortcuts={[
@@ -128,15 +143,17 @@ function ViewModeToggles({
         { keys: ['M'], action: 'scale' },
         { keys: ['N'], action: 'note names' },
       ]}
-    >
-      <div className="space-y-1">
-        <p className="font-medium text-gray-900 dark:text-gray-100">
+      caption={
+        <>
           {showAllShapes
             ? 'Every CAGED position'
             : selectedCount === 1
               ? 'One CAGED position'
               : `${selectedCount} CAGED positions`}
-        </p>
+        </>
+      }
+    >
+      <div className="space-y-1">
         <p>
           {showAllShapes
             ? `Viewing every CAGED position for ${rootName} ${chordQuality} simultaneously`

@@ -18,6 +18,7 @@ export const PROGRESSIONS_HELP: HelpContent = {
     'Switch between triads and 7ths to hear what the extra note adds.',
     'Switch the same progression between major and minor: ii-V-I becomes ii°-V-i, and only some notes move.',
     'Change the key: the shapes keep their relationship, they just move along the neck.',
+    'Turn on All Notes to see the natural note names around the chord.',
   ],
   reading: [],
   videos: [],

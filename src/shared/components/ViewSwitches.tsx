@@ -1,4 +1,4 @@
-import ToggleSwitch from './ToggleSwitch';
+import ToolbarToggle from './ToolbarToggle';
 
 /** Whole Neck: every occurrence of the selected patterns, or one near the anchor */
 export function WholeNeckSwitch({
@@ -12,7 +12,7 @@ export function WholeNeckSwitch({
   nouns: string;
 }) {
   return (
-    <ToggleSwitch
+    <ToolbarToggle
       label="Whole Neck"
       checked={checked}
       onToggle={onToggle}
@@ -29,7 +29,7 @@ export function WholeNeckSwitch({
 /** All Notes: the note name on every fret */
 export function AllNotesSwitch({ checked, onToggle }: { checked: boolean; onToggle: () => void }) {
   return (
-    <ToggleSwitch
+    <ToolbarToggle
       label="All Notes"
       checked={checked}
       onToggle={onToggle}

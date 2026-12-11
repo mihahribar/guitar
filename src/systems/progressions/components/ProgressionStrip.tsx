@@ -87,7 +87,9 @@ export default function ProgressionStrip({
         <Kbd>⇧←→</Kbd>
         <span>move the starting chord ·</span>
         <Kbd>↑↓</Kbd>
-        <span>change strings</span>
+        <span>change strings ·</span>
+        <Kbd>N</Kbd>
+        <span>note names</span>
       </div>
     </div>
   );

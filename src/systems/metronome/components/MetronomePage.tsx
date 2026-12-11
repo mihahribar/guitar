@@ -6,7 +6,9 @@ import type { CSSProperties } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
-import ToggleSwitch from '@/shared/components/ToggleSwitch';
+import ToolbarToggle from '@/shared/components/ToolbarToggle';
+import Toolbar from '@/shared/components/Toolbar';
+import { toolbarControlClass } from '@/shared/components/voicing/styles';
 import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 import { METRONOME_CONSTANTS, METRONOME_HELP, SUBDIVISIONS } from '../constants';
@@ -34,8 +36,7 @@ function StepIcon({ plus }: { plus?: boolean }) {
   );
 }
 const label = 'text-sm text-gray-700 dark:text-gray-300';
-const numberInput =
-  'w-14 px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-center tabular-nums';
+const numberInput = `${toolbarControlClass} w-12 border-none px-2 text-center tabular-nums`;
 
 export default function MetronomePage() {
   const metronome = useMetronome();
@@ -161,63 +162,16 @@ export default function MetronomePage() {
           )}
         </Panel>
 
-        <section aria-label="Settings" className="mt-6 space-y-5">
-          <div className="flex flex-col divide-y divide-gray-900/10 dark:divide-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:divide-y-0">
-            <label
-              className={`flex items-center gap-3 max-sm:min-h-12 max-sm:justify-between ${label}`}
-            >
-              Beats per bar
-              <select
-                value={beatsPerBar}
-                onChange={(event) => metronome.setBeatsPerBar(Number(event.target.value))}
-                className="px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 cursor-pointer"
-              >
-                {BEAT_OPTIONS.map((beats) => (
-                  <option key={beats} value={beats}>
-                    {beats}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <ToggleSwitch
+        <div className="mt-4">
+          <Toolbar label="Click options">
+            <ToolbarToggle
               label="Stress first beat"
               checked={accentFirst}
               onToggle={() => metronome.setAccentFirst(!accentFirst)}
               color="orange"
               ariaLabel="Stress the first beat of each bar"
             />
-          </div>
-
-          <fieldset>
-            <legend className={`mb-2 ${label}`}>Subdivision</legend>
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-              {SUBDIVISIONS.map((option) => {
-                const selected = option.id === subdivision.id;
-                return (
-                  <button
-                    type="button"
-                    key={option.id}
-                    onClick={() => metronome.setSubdivision(option)}
-                    aria-pressed={selected}
-                    aria-label={option.name}
-                    title={option.name}
-                    className={`p-1 rounded-lg border-2 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      selected
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    <div className="w-14 h-14 text-gray-700 dark:text-gray-300">
-                      <NotationDisplay pattern={option} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <ToggleSwitch
+            <ToolbarToggle
               label="Timer"
               checked={timerEnabled}
               onToggle={() => metronome.setTimerEnabled(!timerEnabled)}
@@ -251,8 +205,57 @@ export default function MetronomePage() {
                   aria-label="Timer seconds"
                 />
               </span>
-            </ToggleSwitch>
+            </ToolbarToggle>
+          </Toolbar>
+        </div>
+
+        <section aria-label="Settings" className="mt-6 space-y-5">
+          <div>
+            <label
+              className={`flex items-center gap-3 max-sm:min-h-12 max-sm:justify-between ${label}`}
+            >
+              Beats per bar
+              <select
+                value={beatsPerBar}
+                onChange={(event) => metronome.setBeatsPerBar(Number(event.target.value))}
+                className="px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 cursor-pointer"
+              >
+                {BEAT_OPTIONS.map((beats) => (
+                  <option key={beats} value={beats}>
+                    {beats}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+
+          <fieldset>
+            <legend className={`mb-2 ${label}`}>Subdivision</legend>
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+              {SUBDIVISIONS.map((option) => {
+                const selected = option.id === subdivision.id;
+                return (
+                  <button
+                    type="button"
+                    key={option.id}
+                    onClick={() => metronome.setSubdivision(option)}
+                    aria-pressed={selected}
+                    aria-label={option.name}
+                    title={option.name}
+                    className={`p-1 rounded-lg border-2 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                      selected
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}
+                  >
+                    <div className="w-14 h-14 text-gray-700 dark:text-gray-300">
+                      <NotationDisplay pattern={option} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         </section>
 
         <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">

@@ -36,6 +36,7 @@ export function useProgressionState() {
       goToChord: (index: number) => dispatch({ type: 'GO_TO_CHORD', payload: index }),
       firstNext: () => dispatch({ type: 'FIRST_NEXT' }),
       firstPrevious: () => dispatch({ type: 'FIRST_PREVIOUS' }),
+      toggleAllNotes: () => dispatch({ type: 'TOGGLE_ALL_NOTES' }),
     }),
     []
   );

@@ -164,6 +164,14 @@ describe('progression links', () => {
     expect(decode('q=dorian').mode).toBe('major');
   });
 
+  it('keeps note names in the link as notes=1, as the other neck pages do', () => {
+    const state = run(initialProgression(), { type: 'TOGGLE_ALL_NOTES' });
+    expect(state.showAllNotes).toBe(true);
+    expect(encode(state)).toBe('notes=1');
+    expect(decode('notes=1')).toEqual(state);
+    expect(decode('notes=maybe').showAllNotes).toBe(false);
+  });
+
   it('reads a sharp key as the key name and a set name in any case', () => {
     const state = decode('key=A%23&set=gbe');
     expect(state).toMatchObject({ key: 10, stringSet: 'GBE' });

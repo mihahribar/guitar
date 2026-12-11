@@ -1,12 +1,18 @@
 import type { KeyMode } from '@/shared/utils/keys';
 /**
  * What the progressions page shows, how it changes, and how it reads and
- * writes its link: `key=Bb&q=minor&chords=7&prog=2-5-1&set=dgbe&at=5`. Settings that
+ * writes its link: `key=Bb&q=minor&chords=7&prog=2-5-1&set=dgbe&at=5&notes=1`. Settings that
  * match the defaults are left out of the link.
  */
 
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import { parseEnum, parseInteger, parseRoot, withoutDefaults } from '@/shared/utils/urlParams';
+import {
+  parseEnum,
+  parseFlag,
+  parseInteger,
+  parseRoot,
+  withoutDefaults,
+} from '@/shared/utils/urlParams';
 import { FAMILIES, FAMILY_ORDER } from '../system';
 import type { Degree, Family } from '../types';
 import { KEY_NAMES } from '@/shared/utils/keys';
@@ -34,6 +40,8 @@ export interface ProgressionState {
   startFret: number;
   /** Index of the chord on the fretboard */
   step: number;
+  /** Show natural note names on every fret, as on the other neck pages */
+  showAllNotes: boolean;
 }
 
 export type ProgressionAction =
@@ -51,7 +59,8 @@ export type ProgressionAction =
   | { type: 'PREVIOUS_CHORD' }
   | { type: 'GO_TO_CHORD'; payload: number }
   | { type: 'FIRST_NEXT' }
-  | { type: 'FIRST_PREVIOUS' };
+  | { type: 'FIRST_PREVIOUS' }
+  | { type: 'TOGGLE_ALL_NOTES' };
 
 /** Every voicing of the first chord on the current string set, ordered up the neck */
 export function firstChordSequence(state: ProgressionState) {
@@ -84,6 +93,7 @@ export function initialProgression(
       stringSet: FAMILIES[family].defaultSet,
       startFret: 0,
       step: 0,
+      showAllNotes: false,
     },
     0
   );
@@ -157,6 +167,8 @@ export function progressionReducer(
       return walkStart(state, 1);
     case 'FIRST_PREVIOUS':
       return walkStart(state, -1);
+    case 'TOGGLE_ALL_NOTES':
+      return { ...state, showAllNotes: !state.showAllNotes };
     default:
       return state;
   }
@@ -170,6 +182,7 @@ function encodeAll(state: ProgressionState): URLSearchParams {
     prog: state.degrees.join('-'),
     set: state.stringSet,
     at: String(state.startFret),
+    notes: state.showAllNotes ? '1' : '0',
   });
 }
 
@@ -184,6 +197,7 @@ export function encodeProgression(state: ProgressionState): URLSearchParams {
   defaults.set('chords', FAMILIES.triads.linkValue);
   defaults.set('prog', DEFAULT_DEGREES.join('-'));
   defaults.set('set', FAMILIES[state.family].defaultSet);
+  defaults.set('notes', '0');
 
   const params = encodeAll(state);
   if (state.degrees.length < MIN_CHORDS) {
@@ -219,6 +233,7 @@ export function decodeProgression(params: URLSearchParams): ProgressionState {
     stringSet,
     startFret: 0,
     step: 0,
+    showAllNotes: parseFlag(params.get('notes')) ?? false,
   };
   // Never trusted as given: snaps to the nearest real voicing
   return snapStart(state, parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? 0);
