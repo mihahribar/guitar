@@ -1,6 +1,6 @@
 /**
  * Circle of fifths page: pick a key to see its signature, its relative key and
- * its seven chords, each linking to the fretboard pages
+ * its seven chords; pick a chord to see its notes and the pages that show it
  */
 
 import { useCallback } from 'react';
@@ -9,7 +9,7 @@ import { Panel } from '@/shared/components/PageLayout';
 import { keyName, relativeKey, stepKey } from '@/shared/utils/keys';
 import { useFifthsKeyboard } from '../hooks/useFifthsKeyboard';
 import { useFifthsState } from '../hooks/useFifthsState';
-import ChordList from './ChordList';
+import ChordFocus from './ChordFocus';
 import CircleWheel from './CircleWheel';
 import KeySignatureStaff from './KeySignatureStaff';
 
@@ -41,7 +41,7 @@ export default function FifthsPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
                 aria-live="polite"
-                className="text-xl font-semibold text-gray-900 dark:text-gray-100"
+                className="text-2xl font-semibold text-gray-900 dark:text-gray-100"
               >
                 {name}
               </h2>
@@ -56,18 +56,7 @@ export default function FifthsPage() {
 
             <KeySignatureStaff musicalKey={musicalKey} />
 
-            <div className="space-y-1 text-sm text-gray-600 dark:text-gray-300">
-              <p>
-                The highlighted cells on the circle are the chords of {name}. The diminished chord
-                has no cell, so it appears only in the list.
-              </p>
-              <p>
-                The same cells, apart from {name} itself, are its closely related keys: their
-                signatures differ from it by at most one sharp or flat.
-              </p>
-            </div>
-
-            <ChordList musicalKey={musicalKey} />
+            <ChordFocus musicalKey={musicalKey} />
           </Panel>
         </div>
       </div>

@@ -1,5 +1,6 @@
 /**
- * The selected key's signature on a treble staff, as printed in sheet music
+ * The selected key's signature on a treble staff, as printed in sheet music,
+ * with the signature and the key's notes spelled out beside it
  */
 
 import {
@@ -66,10 +67,10 @@ export default function KeySignatureStaff({ musicalKey }: { musicalKey: MusicalK
   const description = describeSignature(musicalKey);
 
   return (
-    <figure className="flex flex-col items-center gap-1">
+    <figure className="flex items-center gap-4">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-36 text-gray-800 dark:text-gray-100"
+        className="w-28 shrink-0 text-gray-800 dark:text-gray-100"
         role="img"
         aria-label={`Key signature: ${description}`}
       >
@@ -98,7 +99,7 @@ export default function KeySignatureStaff({ musicalKey }: { musicalKey: MusicalK
           />
         ))}
       </svg>
-      <figcaption className="text-center text-sm text-gray-600 dark:text-gray-300">
+      <figcaption className="text-sm text-gray-600 dark:text-gray-300">
         <p>{description}</p>
         <p className="mt-1">
           Notes:{' '}
