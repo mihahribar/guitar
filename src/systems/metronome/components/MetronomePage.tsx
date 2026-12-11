@@ -162,8 +162,10 @@ export default function MetronomePage() {
         </Panel>
 
         <section aria-label="Settings" className="mt-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <label className={`flex items-center gap-3 ${label}`}>
+          <div className="flex flex-col divide-y divide-gray-900/10 dark:divide-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:divide-y-0">
+            <label
+              className={`flex items-center gap-3 max-sm:min-h-12 max-sm:justify-between ${label}`}
+            >
               Beats per bar
               <select
                 value={beatsPerBar}
@@ -214,7 +216,7 @@ export default function MetronomePage() {
             </div>
           </fieldset>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <ToggleSwitch
               label="Timer"
               checked={timerEnabled}
@@ -253,7 +255,7 @@ export default function MetronomePage() {
           </div>
         </section>
 
-        <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
           <Kbd>Space</Kbd> start or stop · <Kbd>↑</Kbd> <Kbd>↓</Kbd> tempo (<Kbd>⇧</Kbd> by 10) ·{' '}
           <Kbd>T</Kbd> tap
         </p>

@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
 import NeckStepper from '@/shared/components/NeckStepper';
@@ -23,10 +24,10 @@ function NotesNavigation({
 }: NotesNavigationProps) {
   return (
     <div className="bg-white dark:bg-gray-900 mb-6">
-      <div className="flex flex-col items-center gap-4">
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Note</span>
+      <div className="flex flex-col gap-4">
+        <div className={fieldRowClass}>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Note</span>
             <NeckStepper
               onDown={onPreviousRoot}
               onUp={onNextRoot}
@@ -44,7 +45,7 @@ function NotesNavigation({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <span>Tap any fret to pick its note ·</span>
           <Kbd>←→</Kbd>
           <span>to move a semitone ·</span>

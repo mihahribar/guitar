@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { segmentClass, segmentTrackClass } from './voicing/styles';
+import {
+  fieldClass,
+  fieldLabelClass,
+  segmentClass,
+  segmentTrackClass,
+  wideFieldClass,
+} from './voicing/styles';
 
 export interface Segment<V> {
   value: V;
@@ -11,6 +17,8 @@ export interface Segment<V> {
 interface SegmentedSwitchProps<V> {
   /** Caption above the switch; leave it out when the caller draws its own */
   label?: string;
+  /** Take a whole row of the field grid on a phone */
+  wide?: boolean;
   ariaLabel: string;
   segments: readonly Segment<V>[];
   value: V;
@@ -23,6 +31,7 @@ interface SegmentedSwitchProps<V> {
  */
 export default function SegmentedSwitch<V extends string | number>({
   label,
+  wide = false,
   ariaLabel,
   segments,
   value,
@@ -52,8 +61,8 @@ export default function SegmentedSwitch<V extends string | number>({
 
   if (label === undefined) return group;
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="text-xs text-gray-600 dark:text-gray-400">{label}</span>
+    <div className={wide ? wideFieldClass : fieldClass}>
+      <span className={fieldLabelClass}>{label}</span>
       {group}
     </div>
   );

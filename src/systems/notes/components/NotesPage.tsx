@@ -4,7 +4,7 @@ import SystemHelp from '@/shared/components/SystemHelp';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { ROOT_COLOR } from '@/shared/components/voicing/styles';
+import { ROOT_COLOR, switchListClass } from '@/shared/components/voicing/styles';
 import { NOTES_HELP } from '../constants';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
@@ -44,7 +44,7 @@ export default function NotesPage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
+    <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
       <NotesNavigation
         rootPc={rootPc}
         onRootChange={actions.setRoot}
@@ -66,7 +66,7 @@ export default function NotesPage() {
 
       {/* Under the fretboard, as on the CAGED page */}
       <section className="mt-6 mb-4" aria-label="View mode controls">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <div className={switchListClass}>
           <AllNotesSwitch checked={showAllNotes} onToggle={actions.toggleAllNotes} />
         </div>
       </section>

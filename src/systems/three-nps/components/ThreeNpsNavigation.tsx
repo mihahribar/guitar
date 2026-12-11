@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
@@ -42,9 +43,9 @@ function ThreeNpsNavigation({
     <div className="bg-white dark:bg-gray-900 mb-6">
       <div className="flex flex-col gap-6">
         {/* Root and string pair selection */}
-        <div className="flex flex-wrap items-start justify-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
+        <div className={fieldRowClass}>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Root</span>
             <PillSelect
               value={root}
               options={ROOT_OPTIONS}
@@ -53,10 +54,10 @@ function ThreeNpsNavigation({
             />
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Strings</span>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Strings</span>
             {allStrings ? (
-              <div className="rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+              <div className="w-full rounded-lg bg-gray-100 p-1 text-center sm:w-auto dark:bg-gray-800">
                 <div className="rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-600 dark:text-white dark:shadow-none dark:ring-white/10">
                   All Strings
                 </div>

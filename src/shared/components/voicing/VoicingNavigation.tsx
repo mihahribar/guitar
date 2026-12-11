@@ -4,7 +4,14 @@ import PillSelect from '../PillSelect';
 import type { VoicingSystem } from '../../types/voicing';
 import { ROOT_OPTIONS } from '../../utils/musicTheory';
 import SegmentedSwitch from '../SegmentedSwitch';
-import { segmentClass, segmentTrackClass } from './styles';
+import {
+  fieldClass,
+  fieldLabelClass,
+  fieldRowClass,
+  segmentClass,
+  segmentTrackClass,
+  wideFieldClass,
+} from './styles';
 
 interface VoicingNavigationProps<Q extends string, I extends number, S extends string | number> {
   system: VoicingSystem<Q, I, S>;
@@ -50,9 +57,9 @@ export default function VoicingNavigation<
     <div className="bg-white dark:bg-gray-900 mb-6">
       <div className="flex flex-col gap-6">
         {/* Root, quality and string set selection */}
-        <div className="flex flex-wrap items-start justify-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
+        <div className={fieldRowClass}>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Root</span>
             <PillSelect
               value={root}
               options={ROOT_OPTIONS}
@@ -74,8 +81,8 @@ export default function VoicingNavigation<
             onChange={onQualityChange}
           />
 
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Strings</span>
+          <div className={wideFieldClass}>
+            <span className={fieldLabelClass}>Strings</span>
             <div className={segmentTrackClass} role="group" aria-label="String set selector">
               {system.stringSets.map((set) => {
                 const isActive = stringSets.includes(set.id);

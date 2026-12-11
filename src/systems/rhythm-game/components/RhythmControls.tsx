@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { switchListClass } from '@/shared/components/voicing/styles';
 import Kbd from '@/shared/components/Kbd';
 import ToggleSwitch from '@/shared/components/ToggleSwitch';
 import { clampBpm, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
@@ -243,7 +244,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
       </div>
 
       {/* Toggle switches */}
-      <div className="flex flex-wrap gap-x-6 gap-y-3 justify-center">
+      <div className={switchListClass}>
         <ToggleSwitch
           label="Random Change"
           checked={randomChangeMode}
@@ -267,7 +268,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
+      <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
         <Kbd>Space</Kbd>
         <span>to start or stop ·</span>
         <Kbd>↑↓</Kbd>

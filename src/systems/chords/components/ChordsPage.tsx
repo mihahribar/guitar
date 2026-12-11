@@ -22,7 +22,7 @@ import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';
 
 const controlButton =
-  'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+  'inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -81,7 +81,7 @@ export default function ChordsPage() {
             </ControlGroup>
 
             <ControlGroup title="Voicing">
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <button
                   type="button"
                   className={controlButton}
@@ -114,7 +114,7 @@ export default function ChordsPage() {
             </ControlGroup>
 
             <ControlGroup title="Neck">
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <button
                   type="button"
                   className={controlButton}
@@ -150,7 +150,7 @@ export default function ChordsPage() {
           </Panel>
         </div>
 
-        <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
           In the box: <Kbd>←</Kbd> <Kbd>→</Kbd> strings · <Kbd>↑</Kbd> <Kbd>↓</Kbd> frets ·{' '}
           <Kbd>Enter</Kbd> place or mute · <Kbd>X</Kbd> mute · <Kbd>O</Kbd> open
         </p>

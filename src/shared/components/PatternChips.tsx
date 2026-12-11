@@ -22,7 +22,7 @@ interface PatternChipsProps {
   all?: { active: boolean; onToggle: () => void; noun: string };
   onPrevious: () => void;
   onNext: () => void;
-  /** Size and text classes of a chip */
+  /** Size and text classes of a chip from sm up; on a phone a chip fills its grid column */
   chipSizeClass?: string;
   /** The hint line under the chips */
   children?: ReactNode;
@@ -48,11 +48,14 @@ export default function PatternChips({
   all,
   onPrevious,
   onNext,
-  chipSizeClass = 'w-11 h-11 text-xs',
+  chipSizeClass = 'sm:w-11 h-11 text-xs',
   children,
 }: PatternChipsProps) {
   const activeCount = chips.filter((chip) => chip.active).length;
   const allNouns = all ? `${all.noun}s` : '';
+  // A phone gets one row of up to five chips, or two even rows past that
+  const count = chips.length + (all ? 1 : 0);
+  const phoneColumns = count <= 5 ? count : Math.ceil(count / 2);
 
   return (
     <div className="flex flex-col items-center">
@@ -61,15 +64,20 @@ export default function PatternChips({
         onUp={onNext}
         downLabel="Move selection down the neck"
         upLabel="Move selection up the neck"
-        className="gap-3"
+        className="w-full gap-3 sm:w-auto"
       >
-        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={ariaLabel}>
+        <div
+          className="grid flex-1 gap-2 sm:flex sm:flex-none sm:flex-wrap sm:justify-center"
+          style={{ gridTemplateColumns: `repeat(${phoneColumns}, minmax(0, 1fr))` }}
+          role="group"
+          aria-label={ariaLabel}
+        >
           {chips.map((chip, index) => (
             <button
               type="button"
               key={chip.id}
               onClick={(event) => (event.shiftKey ? onSolo(index) : onToggle(index))}
-              className={`${chipClass} ${chipSizeClass} ${chip.active ? activeClass : idleClass} ${
+              className={`${chipClass} w-full ${chipSizeClass} ${chip.active ? activeClass : idleClass} ${
                 chip.active && activeCount === 1 ? 'cursor-default' : ''
               }`}
               style={{ backgroundColor: chip.color }}
@@ -94,7 +102,7 @@ export default function PatternChips({
             <button
               type="button"
               onClick={all.onToggle}
-              className={`${chipClass} ${chipSizeClass} ${
+              className={`${chipClass} w-full ${chipSizeClass} ${
                 all.active
                   ? `bg-gray-900 dark:bg-gray-100 dark:text-gray-900 ${activeClass}`
                   : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100'
@@ -109,7 +117,7 @@ export default function PatternChips({
         </div>
       </NeckStepper>
       {children && (
-        <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
+        <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
           {children}
         </div>
       )}

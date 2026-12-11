@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { switchListClass } from './voicing/styles';
 import Kbd from './Kbd';
 
 /** A keyboard shortcut listed in the panel, as in `0` "all shapes" */
@@ -25,10 +26,10 @@ export default function TogglesPanel({
   return (
     <div className="mt-6">
       <section className="mb-4" aria-label="View mode controls">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">{switches}</div>
+        <div className={switchListClass}>{switches}</div>
       </section>
 
-      <div className="text-center text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/60 ring-1 ring-gray-900/5 dark:ring-white/5 rounded-xl px-5 py-4">
+      <div className="text-left sm:text-center text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/60 ring-1 ring-gray-900/5 dark:ring-white/5 rounded-xl px-5 py-4">
         {children}
         <ul
           className="hidden md:flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500 dark:text-gray-400"
