@@ -16,8 +16,7 @@ interface Dot {
 
 /**
  * The voice-led progression and the fretboard callbacks: the current chord as
- * solid dots, a ring on each note the next chord keeps, and the next chord's
- * other notes as dashed ghosts.
+ * solid dots, coloured by inversion or CAGED shape.
  */
 export function useProgressionLogic(state: ProgressionState) {
   const { key, mode, family, degrees, stringSet, startFret, step } = state;
@@ -31,48 +30,25 @@ export function useProgressionLogic(state: ProgressionState) {
   const path: Voicing[] = useMemo(() => {
     const sequences = chords.map((chord) => info.sequence(chord, stringSet));
     const start = sequences[0]?.find((voicing) => voicing.position === startFret);
-    return start ? voiceLeadLoop(sequences, start) : [];
+    return start ? voiceLeadLoop(sequences, start, info.moveCost) : [];
   }, [chords, info, stringSet, startFret]);
 
   const isDraft = degrees.length < MIN_CHORDS;
   const current = path[step];
-  const nextIndex = path.length > 0 ? (step + 1) % path.length : 0;
-  const next = isDraft ? undefined : path[nextIndex];
   const currentChord = chords[step];
-  const nextChord = isDraft ? undefined : chords[nextIndex];
 
   const dots = useMemo(() => {
     const map = new Map<string, Dot>();
     if (!current || !currentChord) return map;
-
-    const nextKeys = new Set(next?.notes.map((n) => fretKey(n.stringIndex, n.fret)));
     for (const note of current.notes) {
-      const dotKey = fretKey(note.stringIndex, note.fret);
-      const held = nextKeys.has(dotKey);
-      map.set(dotKey, {
+      map.set(fretKey(note.stringIndex, note.fret), {
         label: currentChord.info.toneLabels[note.tone],
-        style: {
-          backgroundColor: info.inversions[current.inversion].color,
-          ...(held && { boxShadow: '0 0 0 3px var(--ring-key)' }),
-        },
-        description: `${currentChord.name}${held && nextChord ? `, held into ${nextChord.name}` : ''}`,
+        style: { backgroundColor: info.inversions[current.inversion].color },
+        description: currentChord.name,
       });
     }
-
-    if (next && nextChord) {
-      const color = info.inversions[next.inversion].color;
-      for (const note of next.notes) {
-        const dotKey = fretKey(note.stringIndex, note.fret);
-        if (map.has(dotKey)) continue;
-        map.set(dotKey, {
-          label: nextChord.info.toneLabels[note.tone],
-          style: { backgroundColor: 'transparent', border: `2px dashed ${color}`, color },
-          description: `next chord, ${nextChord.name}`,
-        });
-      }
-    }
     return map;
-  }, [current, next, currentChord, nextChord, info]);
+  }, [current, currentChord, info]);
 
   const dot = useCallback(
     (stringIndex: number, fret: number) => dots.get(fretKey(stringIndex, fret)),
@@ -96,17 +72,17 @@ export function useProgressionLogic(state: ProgressionState) {
     [dot]
   );
 
-  const scrollToFret = useMemo(() => {
-    const shown = [current, next].filter((v): v is Voicing => !!v);
-    return centerFret(fretSpan(shown.flatMap((voicing) => voicing.notes.map((note) => note.fret))));
-  }, [current, next]);
+  const scrollToFret = useMemo(
+    () => centerFret(fretSpan(current?.notes.map((note) => note.fret) ?? [])),
+    [current]
+  );
 
   return {
     chords,
     inversions: info.inversions,
+    describe: info.describe,
     current,
     currentChord,
-    nextChord,
     isDraft,
     shouldShowDot,
     getDotStyle,

@@ -8,17 +8,21 @@ interface ProgressionCaptionProps {
   chord: KeyChord | undefined;
   voicing: Voicing | undefined;
   inversions: readonly InversionInfo[];
+  /** The kind of voicing as the caption words it, e.g. "1st inversion" or "E shape" */
+  describe: (kind: InversionInfo) => string;
 }
 
 /**
  * One line naming the chord on the neck, with a dot in the colour of its
- * inversion, as the pattern pages do: "Dm (ii) in C major, 1st inversion, frets 2–3"
+ * inversion or CAGED shape, as the pattern pages do:
+ * "Dm (ii) in C major, 1st inversion, frets 2–3" or "F (IV) in C major, E Shape, frets 1–3"
  */
 export default function ProgressionCaption({
   keyName,
   chord,
   voicing,
   inversions,
+  describe,
 }: ProgressionCaptionProps) {
   if (!chord || !voicing) return null;
   const inversion = inversions[voicing.inversion];
@@ -31,8 +35,7 @@ export default function ProgressionCaption({
         style={{ backgroundColor: inversion.color }}
         aria-hidden="true"
       />
-      {chord.name} ({chord.numeral}) in {keyName}, {inversion.name.toLowerCase()}, frets {low}–
-      {high}
+      {chord.name} ({chord.numeral}) in {keyName}, {describe(inversion)}, frets {low}–{high}
     </span>
   );
 }

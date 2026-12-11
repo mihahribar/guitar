@@ -19,7 +19,10 @@ const MODES: readonly { mode: KeyMode; label: string }[] = [
   { mode: 'minor', label: 'Minor' },
 ];
 
-/** Key, its quality, triads or 7ths and the string set, in one row of captioned fields */
+/**
+ * Key, its quality, triads, 7ths or full chords and the string set, in one row
+ * of captioned fields. Full chords have no string set to pick, so the switch hides.
+ */
 export default function ProgressionControls({
   state,
   actions,
@@ -54,7 +57,7 @@ export default function ProgressionControls({
       <SegmentedSwitch
         label="Chords"
         wide
-        ariaLabel="Triads or seventh chords"
+        ariaLabel="Triads, seventh chords or full chords"
         segments={FAMILY_ORDER.map((option) => ({
           value: option,
           label: FAMILIES[option].label,
@@ -63,19 +66,21 @@ export default function ProgressionControls({
         onChange={actions.setFamily}
       />
 
-      <SegmentedSwitch
-        label="Strings"
-        wide
-        ariaLabel="String set"
-        segments={FAMILIES[family].stringSets.map((set) => ({
-          value: set.id,
-          label: set.label,
-          ariaLabel: set.ariaLabel,
-          title: `${set.ariaLabel} (↑↓)`,
-        }))}
-        value={stringSet}
-        onChange={actions.setStringSet}
-      />
+      {FAMILIES[family].stringSets.length > 1 && (
+        <SegmentedSwitch
+          label="Strings"
+          wide
+          ariaLabel="String set"
+          segments={FAMILIES[family].stringSets.map((set) => ({
+            value: set.id,
+            label: set.label,
+            ariaLabel: set.ariaLabel,
+            title: `${set.ariaLabel} (↑↓)`,
+          }))}
+          value={stringSet}
+          onChange={actions.setStringSet}
+        />
+      )}
     </div>
   );
 }

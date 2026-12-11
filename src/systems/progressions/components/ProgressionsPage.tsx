@@ -15,18 +15,18 @@ import ProgressionToolbar from './ProgressionToolbar';
 const never = () => false;
 
 /**
- * Chords in a major or minor key, one at a time: the current chord as solid dots, the
- * next chord as dashed ghosts, and a ring on each note the next chord keeps.
- * Each chord's voicing is chosen so the fingers move as little as possible.
+ * Chords in a major or minor key, one at a time, coloured by inversion or, for full
+ * chords, by CAGED shape. Each chord's voicing is chosen so the fingers move as little
+ * as possible.
  */
 export default function ProgressionsPage() {
   const { state, actions } = useProgressionState();
   const {
     chords,
     inversions,
+    describe,
     current,
     currentChord,
-    nextChord,
     isDraft,
     shouldShowDot,
     getDotStyle,
@@ -37,9 +37,7 @@ export default function ProgressionsPage() {
   useProgressionKeyboard(actions);
 
   const keyName = `${accidentals(KEY_NAMES[state.mode][state.key])} ${state.mode}`;
-  const showing = currentChord
-    ? `${currentChord.name} (${currentChord.numeral})${nextChord ? `, then ${nextChord.name}` : ''}`
-    : 'no chord';
+  const showing = currentChord ? `${currentChord.name} (${currentChord.numeral})` : 'no chord';
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
@@ -75,30 +73,22 @@ export default function ProgressionsPage() {
             chord={currentChord}
             voicing={current}
             inversions={inversions}
+            describe={describe}
           />
         }
         legend={
           isDraft ? undefined : (
             <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500" aria-hidden />
-                this chord
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="inline-block w-3.5 h-3.5 rounded-full border-2 border-dashed border-gray-500"
-                  aria-hidden
-                />
-                next chord
-              </span>
-              <span className="flex items-center gap-1.5 fretboard-rings">
-                <span
-                  className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500"
-                  style={{ boxShadow: '0 0 0 2px var(--ring-key)' }}
-                  aria-hidden
-                />
-                stays for the next chord
-              </span>
+              {inversions.map((kind) => (
+                <span key={kind.name} className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block w-3.5 h-3.5 rounded-full"
+                    style={{ backgroundColor: kind.color }}
+                    aria-hidden
+                  />
+                  {kind.name}
+                </span>
+              ))}
             </p>
           )
         }

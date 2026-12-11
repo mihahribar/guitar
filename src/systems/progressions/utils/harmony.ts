@@ -95,13 +95,13 @@ export interface KeyChord {
   numeral: string;
 }
 
-/** The chord on `degree` of the key, as a triad or a seventh chord */
+/** The chord on `degree` of the key: a triad, also for full chords, or a seventh chord */
 export function chordInKey(key: number, mode: KeyMode, degree: Degree, family: Family): KeyChord {
   const chosen = DEGREE_CHORDS[mode][degree - 1];
   const root = (key + SCALES[mode][degree - 1]) % 12;
   const rootName = spellScale(key, mode)[degree - 1];
 
-  if (family === 'triads') {
+  if (family !== 'sevenths') {
     return {
       degree,
       root,
