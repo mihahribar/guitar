@@ -1,10 +1,16 @@
 import type { CAGEDPosition } from '@/shared/types/caged';
+import type { ChordShape } from '@/shared/types/chordShape';
+import type { ChordQuality, ChordType } from '@/shared/types/core';
 import {
+  CAGED_SHAPES_BY_QUALITY,
   CAGED_SHAPE_DATA,
   CHROMATIC_VALUES,
   FULL_CAGED_SEQUENCE,
 } from '@/shared/constants/cagedShapes';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+
+/** Fewer strings than this is a fragment of a chord, not a CAGED shape */
+const MIN_CAGED_STRINGS = 4;
 
 /**
  * Build the full CAGED walk for a chord across the entire fretboard.
@@ -65,4 +71,29 @@ export function shapeFret(patternFret: number, basePosition: number): number {
   if (patternFret === -1) return -1;
   if (patternFret === 0) return basePosition;
   return patternFret + basePosition;
+}
+
+/**
+ * The CAGED letter of a full chord shape, or `undefined` when the shape is not
+ * one of the five. A shape counts when it sounds at least four strings and every
+ * note it plays sits on that CAGED shape at one of its spots on the neck, so a
+ * barre chord that leaves out a string still gets its letter.
+ *
+ * @param shape - Fret per string, index 0 = high E, `null` = muted
+ * @param root - Pitch class of the chord root
+ * @param quality - Major and minor have their own five shapes
+ */
+export function cagedShapeOf(
+  shape: ChordShape,
+  root: number,
+  quality: ChordQuality
+): ChordType | undefined {
+  const sounding = shape.flatMap((fret, string) => (fret === null ? [] : [{ string, fret }]));
+  if (sounding.length < MIN_CAGED_STRINGS) return undefined;
+  const patterns = CAGED_SHAPES_BY_QUALITY[quality];
+  return buildCagedPositions(root).find(({ shape: letter, basePosition }) =>
+    sounding.every(
+      ({ string, fret }) => shapeFret(patterns[letter].pattern[string], basePosition) === fret
+    )
+  )?.shape;
 }

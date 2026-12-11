@@ -3,8 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { useCAGEDSequence } from '../useCAGEDSequence';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
-import { CAGED_SHAPES_BY_QUALITY } from '../../constants';
-import { CAGED_SHAPE_DATA, CHROMATIC_VALUES } from '@/shared/constants/cagedShapes';
+import {
+  CAGED_SHAPES_BY_QUALITY,
+  CAGED_SHAPE_DATA,
+  CHROMATIC_VALUES,
+} from '@/shared/constants/cagedShapes';
 import type { ChordQuality, ChordType } from '@/shared/types/core';
 
 describe('useCAGEDSequence', () => {

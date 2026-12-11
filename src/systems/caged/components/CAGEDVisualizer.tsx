@@ -1,3 +1,4 @@
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { useCallback, useMemo } from 'react';
 import { useCAGEDLogic } from '../hooks/useCAGEDLogic';
 import { useCAGEDSequence } from '../hooks/useCAGEDSequence';
@@ -8,7 +9,7 @@ import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { NOTE_NAMES, getNoteAtFret } from '@/shared/utils/musicTheory';
-import { CAGED_SHAPES_BY_QUALITY, CAGED_HELP } from '../constants';
+import { CAGED_HELP } from '../constants';
 import { BLUE_NOTE } from '../constants/scales';
 import {
   isInRanges,

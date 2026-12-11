@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { recognise, spellTone } from './recognise';
 import type { Recognition } from './recognise';
-import { CHORD_TYPES } from '../constants/chordTypes';
+import { CHORD_TYPES } from '@/shared/constants/chordTypes';
 import { CHORD_NOTE_NAMES } from '../constants/noteNames';
-import type { ChordShape } from '../types/chordBox';
+import type { ChordShape } from '@/shared/types/chordShape';
 
 /** Shape written low E to high E, one character per string, as chord charts write it */
 function shape(written: string): ChordShape {

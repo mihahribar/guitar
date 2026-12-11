@@ -1,5 +1,6 @@
 /**
- * Playable voicings of one chord, found by searching the neck
+ * Full chord shapes: playable voicings of one chord, found by searching the neck.
+ * The Chords page steps through them and the Progressions page plays them.
  *
  * For each 4-fret window up the neck, every combination of muted, open and
  * fretted strings is tried. A candidate is kept when its notes all belong to
@@ -17,10 +18,11 @@ import {
   absoluteOpenPitches,
   calculateChromaticDistance as interval,
   getNoteAtFret,
+  STANDARD_TUNING,
 } from '@/shared/utils/musicTheory';
-import type { ChordShape, FretState } from '../types/chordBox';
-import { STRING_COUNT } from './chordBox';
-import type { ChordSpec } from './recognise';
+import type { ChordShape, ChordSpec, FretState } from '@/shared/types/chordShape';
+
+const STRING_COUNT = STANDARD_TUNING.length;
 
 /** Frets one hand covers without a stretch */
 const HAND_SPAN = 4;
@@ -158,7 +160,7 @@ export function findVoicings(spec: ChordSpec): ChordShape[] {
  * the player's place on the neck. An open-position shape counts as fret 1, and
  * a tie goes to the lower voicing.
  */
-export function nearestVoicing(
+export function nearestShape(
   voicings: readonly ChordShape[],
   windowStart: number
 ): ChordShape | undefined {

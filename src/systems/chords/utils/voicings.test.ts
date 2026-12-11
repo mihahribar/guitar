@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { chordName, recognise } from './recognise';
 import type { Reading } from './recognise';
-import { findVoicings, nearestVoicing, shapePosition } from './voicings';
-import { CHORD_TYPES } from '../constants/chordTypes';
+import { findVoicings, nearestShape, shapePosition } from '@/shared/utils/chordShapes';
+import { CHORD_TYPES } from '@/shared/constants/chordTypes';
 import { CHORD_NOTE_NAMES } from '../constants/noteNames';
 import { encodeFrets, parseFrets } from './urlState';
 
@@ -70,24 +70,24 @@ describe('every chord type', () => {
   );
 });
 
-describe('nearestVoicing', () => {
+describe('nearestShape', () => {
   const cVoicings = findVoicings(primaryReading('x32010'));
 
   it('keeps the place on the neck', () => {
-    expect(encodeFrets(nearestVoicing(cVoicings, 8)!)).toBe('8-10-10-9-8-8');
+    expect(encodeFrets(nearestShape(cVoicings, 8)!)).toBe('8-10-10-9-8-8');
   });
 
   it('treats an open shape as fret 1', () => {
-    expect(encodeFrets(nearestVoicing(cVoicings, 1)!)).toBe('x32010');
+    expect(encodeFrets(nearestShape(cVoicings, 1)!)).toBe('x32010');
   });
 
   it('breaks a tie toward the nut', () => {
     // C voicings sit at 3 and 5; fret 4 is one away from both
-    expect(encodeFrets(nearestVoicing(cVoicings, 4)!)).toBe('x35553');
+    expect(encodeFrets(nearestShape(cVoicings, 4)!)).toBe('x35553');
   });
 
   it('has nothing to offer for no voicings', () => {
-    expect(nearestVoicing([], 5)).toBeUndefined();
+    expect(nearestShape([], 5)).toBeUndefined();
   });
 });
 

@@ -1,7 +1,7 @@
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { useMemo } from 'react';
 import type { ChordQuality } from '@/shared/types/core';
 import type { CAGEDPosition, ScaleType } from '../types';
-import { CAGED_SHAPES_BY_QUALITY } from '../constants';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { getPentatonicIntervals, isScaleNote } from '../utils/scaleNotes';

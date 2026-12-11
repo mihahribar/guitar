@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { CAGED_SHAPE_DATA } from '../constants/cagedShapes';
-import { expandShapeFrets, shapeFret } from './cagedPositions';
+import { CHORD_TYPES } from '../constants/chordTypes';
+import type { ChordShape } from '../types/chordShape';
+import { cagedShapeOf, expandShapeFrets, shapeFret } from './cagedPositions';
+import { findVoicings, shapePosition } from './chordShapes';
 
 describe('shapeFret', () => {
   it('keeps a muted string muted wherever the shape sits', () => {
@@ -30,5 +33,44 @@ describe('expandShapeFrets', () => {
   it('barres the open strings when the shape moves up', () => {
     // D major in the C shape, barre at fret 2
     expect(expandShapeFrets(pattern, 2)).toEqual([2, 3, 2, 4, 5]);
+  });
+});
+
+describe('cagedShapeOf', () => {
+  const type = (suffix: string) => CHORD_TYPES.find((chord) => chord.suffix === suffix)!;
+  /** Low E first, as a chord chart writes it */
+  const frets = (...lowToHigh: (number | null)[]): ChordShape => [...lowToHigh].reverse();
+
+  it('names the five shapes the finder gives for C major', () => {
+    const named = findVoicings({ root: 0, type: type(''), bass: 0 })
+      .map((shape) => [shapePosition(shape), cagedShapeOf(shape, 0, 'major')])
+      .filter(([, letter]) => letter);
+    expect(named.slice(0, 5)).toEqual([
+      [0, 'C'],
+      [3, 'A'],
+      [5, 'G'],
+      [8, 'E'],
+      [10, 'D'],
+    ]);
+  });
+
+  it('names the minor shapes with their own patterns', () => {
+    // Am at the nut, Am as an E-shape barre at 5, Dm as the D shape at the nut
+    expect(cagedShapeOf(frets(null, 0, 2, 2, 1, 0), 9, 'minor')).toBe('A');
+    expect(cagedShapeOf(frets(5, 7, 7, 5, 5, 5), 9, 'minor')).toBe('E');
+    expect(cagedShapeOf(frets(null, null, 0, 2, 3, 1), 2, 'minor')).toBe('D');
+    // A major shape played as minor is no minor shape
+    expect(cagedShapeOf(frets(null, 0, 2, 2, 2, 0), 9, 'minor')).toBeUndefined();
+  });
+
+  it('names a barre chord that leaves out a string', () => {
+    // F as an E-shape barre without the high E
+    expect(cagedShapeOf(frets(1, 3, 3, 2, 1, null), 5, 'major')).toBe('E');
+  });
+
+  it('leaves three-string fragments and other shapes unnamed', () => {
+    expect(cagedShapeOf(frets(null, null, null, 5, 5, 3), 0, 'major')).toBeUndefined();
+    // C with the 5th on top at fret 3 of the high E: no CAGED shape plays that
+    expect(cagedShapeOf(frets(null, 3, 2, 0, 1, 3), 0, 'major')).toBeUndefined();
   });
 });

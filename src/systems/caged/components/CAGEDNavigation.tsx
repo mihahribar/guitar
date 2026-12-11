@@ -1,3 +1,4 @@
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { memo } from 'react';
 import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
@@ -6,7 +7,6 @@ import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch, { type Segment } from '@/shared/components/SegmentedSwitch';
 import { ROOT_OPTIONS } from '@/shared/utils/musicTheory';
 import type { ChordQuality, CAGEDPosition } from '../types';
-import { CAGED_SHAPES_BY_QUALITY } from '../constants';
 
 const QUALITY_SEGMENTS: readonly Segment<ChordQuality>[] = [
   { value: 'major', label: 'Major', ariaLabel: 'Select major chord quality' },

@@ -1,7 +1,7 @@
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { memo } from 'react';
 import type { CAGEDPosition, ChordQuality, ScaleType } from '../types';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
-import { CAGED_SHAPES_BY_QUALITY } from '../constants';
 import SelectionLegend from '@/shared/components/SelectionLegend';
 import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';

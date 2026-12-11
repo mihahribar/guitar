@@ -3,7 +3,7 @@
  */
 
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
-import type { ChordShape, FretState } from '../types/chordBox';
+import type { ChordShape, FretState } from '@/shared/types/chordShape';
 
 /** Frets the box shows at once */
 export const BOX_FRETS = 5;
