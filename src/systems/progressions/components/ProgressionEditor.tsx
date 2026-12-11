@@ -23,8 +23,11 @@ const idleChipClass =
 
 const tileClass = `flex flex-col items-center rounded-md px-2 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${focusClass}`;
 
-/** The Edit button, in the pill style of the Key select; inked while editing */
-const editButtonClass = `inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-medium ring-1 ring-inset transition-colors cursor-pointer ${focusClass}`;
+/**
+ * The Edit button, in the pill style of the Key select; inked while editing.
+ * On a phone, Edit is the pencil alone so it fits beside the chords.
+ */
+const editButtonClass = `inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium ring-1 ring-inset transition-colors cursor-pointer ${focusClass}`;
 const editIdleClass =
   'bg-white text-gray-900 ring-gray-900/15 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-gray-700';
 const editOnClass =
@@ -306,16 +309,19 @@ export default function ProgressionEditor({ state, actions, chords }: EditorProp
     <div ref={row} className="relative mt-6 mb-6 sm:flex sm:justify-center">
       <div className="flex flex-wrap items-end gap-3 sm:justify-center">
         <PresetField state={state} actions={actions} />
-        <Chips state={state} actions={actions} chords={chords} editing={editing} />
-        <button
-          type="button"
-          onClick={() => setEditing((on) => !on)}
-          className={`${editButtonClass} ${editing ? editOnClass : editIdleClass}`}
-          aria-expanded={editing}
-        >
-          {!editing && <PencilIcon />}
-          {editing ? 'Done' : 'Edit'}
-        </button>
+        {/* Edit stays beside the chords: the pair wraps under the menu as one */}
+        <div className="flex flex-wrap items-end gap-2 sm:gap-3">
+          <Chips state={state} actions={actions} chords={chords} editing={editing} />
+          <button
+            type="button"
+            onClick={() => setEditing((on) => !on)}
+            className={`${editButtonClass} ${editing ? editOnClass : `${editIdleClass} max-sm:w-10 max-sm:px-0`}`}
+            aria-expanded={editing}
+          >
+            {!editing && <PencilIcon />}
+            {editing ? 'Done' : <span className="max-sm:sr-only">Edit</span>}
+          </button>
+        </div>
       </div>
 
       {editing && (
