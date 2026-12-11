@@ -9,27 +9,29 @@ export type { RhythmNote, RhythmPattern, SubdivisionType } from '@/shared/types/
 import type { RhythmPattern, SubdivisionType } from '@/shared/types/rhythm';
 
 /**
- * Panel index (0-3) for the 2x2 grid
+ * Panel index, 0 for the first beat of the bar
  */
-export type PanelIndex = 0 | 1 | 2 | 3;
+export type PanelIndex = number;
 
 /**
- * Beat index representing which beat is currently active (0-3)
+ * Beat index, 0 for the first beat of the bar
  */
-export type BeatIndex = 0 | 1 | 2 | 3;
+export type BeatIndex = number;
 
 /**
  * Main state for the rhythm game
  */
 interface RhythmGameState {
-  /** Patterns for each of the 4 panels */
-  panels: [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
+  /** One pattern per beat of the bar, MIN_BEATS to MAX_BEATS of them */
+  panels: RhythmPattern[];
   /** Panels random change swapped that have not been played yet */
   changedPanels: PanelIndex[];
   /** Whether the beat cycling is active */
   isPlaying: boolean;
-  /** Current beat (0-3), null when not playing */
+  /** Current beat, null when stopped or counting in */
   currentBeat: BeatIndex | null;
+  /** Count-in beat, from 1, before the first bar; null otherwise */
+  countIn: number | null;
   /** Whether random change mode is enabled */
   randomChangeMode: boolean;
   /** Whether audio playback is enabled */
@@ -61,6 +63,8 @@ interface RhythmGameActions {
   setPattern: (panelIndex: PanelIndex, pattern: RhythmPattern) => void;
   /** Randomize all panel patterns */
   randomizeAll: () => void;
+  /** Add beats to the end of the bar, or remove them from the end with a negative count */
+  changeBeatCount: (delta: number) => void;
   /** Toggle random change mode */
   setRandomChangeMode: (enabled: boolean) => void;
   /** Change which patterns Randomize and Random Change pick from */

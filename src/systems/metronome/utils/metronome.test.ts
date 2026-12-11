@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SUBDIVISIONS } from '../constants';
 import { clampBpm } from '@/shared/utils/tempo';
-import { clicksForBeat, formatTimer, recordTap, tapTempo, tempoMarking } from './metronome';
+import { clicksForBeat, formatTimer, recordTap, tapTempo } from './metronome';
 
 const byId = (id: string) => SUBDIVISIONS.find((subdivision) => subdivision.id === id)!;
 
@@ -71,16 +71,6 @@ describe('tap tempo', () => {
   it('stays in range', () => {
     expect(tapTempo([0, 10])).toBe(240);
     expect(clampBpm(0)).toBe(1);
-  });
-});
-
-describe('tempoMarking', () => {
-  it('names the band a tempo falls in, edges included', () => {
-    expect(tempoMarking(1)).toBe('Larghissimo');
-    expect(tempoMarking(60)).toBe('Adagio');
-    expect(tempoMarking(61)).toBe('Adagietto');
-    expect(tempoMarking(120)).toBe('Allegro');
-    expect(tempoMarking(240)).toBe('Prestissimo');
   });
 });
 

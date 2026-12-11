@@ -5,8 +5,20 @@
  * and subdivision calculations.
  */
 
-import type { RhythmPattern, RhythmNote, PanelIndex, BeatIndex, RandomPoolAction } from '../types';
-import { ALL_PATTERNS, PATTERNS_BY_CATEGORY, RHYTHM_GAME_CONSTANTS } from '../constants';
+import type {
+  RhythmPattern,
+  RhythmNote,
+  PanelIndex,
+  BeatIndex,
+  RandomPoolAction,
+  SubdivisionType,
+} from '../types';
+import {
+  ALL_PATTERNS,
+  DEFAULT_PATTERN,
+  PATTERNS_BY_CATEGORY,
+  RHYTHM_GAME_CONSTANTS,
+} from '../constants';
 
 /**
  * Get a random pattern from a pool
@@ -59,22 +71,16 @@ export const randomPoolReducer = (pool: string[], action: RandomPoolAction): str
 };
 
 /**
- * Get a random panel index (0-3)
- * @returns Random panel index
- */
-const getRandomPanelIndex = (): PanelIndex => {
-  return Math.floor(Math.random() * 4) as PanelIndex;
-};
-
-/**
  * Beat on which random change swaps a panel, so the player sees the new pattern
- * RANDOM_CHANGE_LEAD_BEATS beats before playing it
+ * RANDOM_CHANGE_LEAD_BEATS beats before playing it. A two-beat bar gets one beat
+ * of warning, as two would land on the beat the panel plays
  * @param panel - The panel being swapped
+ * @param beatCount - Beats in the bar
  * @returns The beat to swap it on
  */
-export const getRandomChangeBeat = (panel: PanelIndex): BeatIndex => {
-  const { BEATS_PER_MEASURE, RANDOM_CHANGE_LEAD_BEATS } = RHYTHM_GAME_CONSTANTS;
-  return ((panel - RANDOM_CHANGE_LEAD_BEATS + BEATS_PER_MEASURE) % BEATS_PER_MEASURE) as BeatIndex;
+export const getRandomChangeBeat = (panel: PanelIndex, beatCount: number): BeatIndex => {
+  const lead = Math.min(RHYTHM_GAME_CONSTANTS.RANDOM_CHANGE_LEAD_BEATS, beatCount - 1);
+  return (panel - lead + beatCount) % beatCount;
 };
 
 /**
@@ -83,16 +89,18 @@ export const getRandomChangeBeat = (panel: PanelIndex): BeatIndex => {
  * the one before in exactly one panel
  * @param beat - The beat just reached
  * @param pending - Panel picked but not yet swapped, if any
+ * @param beatCount - Beats in the bar
  * @param pickPanel - Picks the panel to swap
  * @returns The panel still waiting, and the panel to swap on this beat
  */
 export const stepRandomChange = (
   beat: BeatIndex,
   pending: PanelIndex | null,
-  pickPanel: () => PanelIndex = getRandomPanelIndex
+  beatCount: number,
+  pickPanel: () => PanelIndex = () => Math.floor(Math.random() * beatCount)
 ): { pending: PanelIndex | null; swap: PanelIndex | null } => {
-  const target = beat === getRandomChangeBeat(0) ? pickPanel() : pending;
-  return target !== null && getRandomChangeBeat(target) === beat
+  const target = beat === getRandomChangeBeat(0, beatCount) ? pickPanel() : pending;
+  return target !== null && getRandomChangeBeat(target, beatCount) === beat
     ? { pending: null, swap: target }
     : { pending: target, swap: null };
 };
@@ -140,3 +148,49 @@ export const getPatternNameOnBeat = (pattern: RhythmPattern, beatNumber: number)
   pattern.category === 'sixteenths'
     ? pattern.name.replace(/^1(?= )/, String(beatNumber))
     : pattern.name;
+
+/** How each subdivision counts a beat, the beat number standing in for "1" */
+const COUNT_SYLLABLES: Record<SubdivisionType, string[]> = {
+  quarter: ['1'],
+  eighths: ['1', '&'],
+  sixteenths: ['1', 'e', '&', 'a'],
+  triplets: ['1', 'trip', 'let'],
+};
+
+/**
+ * The count of one beat, each syllable marked played or rested: eighth + two
+ * sixteenths on beat 3 counts "3 e & a" with the "e" rested
+ */
+export const getBeatCount = (
+  pattern: RhythmPattern,
+  beatNumber: number
+): { syllable: string; played: boolean }[] => {
+  const syllables = COUNT_SYLLABLES[pattern.category];
+  const played = getPlayedSlots(pattern.notes, syllables.length);
+  return syllables.map((syllable, index) => ({
+    syllable: index === 0 ? String(beatNumber) : syllable,
+    played: played[index],
+  }));
+};
+
+/**
+ * The beat after `previous` in a run that opens with a bar of count-in. Count-in
+ * beats are numbered -beatCount to -1, so 0 is always the first panel
+ * @param previous - The beat booked last, or null at Start
+ * @param beatCount - Beats in the bar; it may have shrunk since `previous`
+ */
+export const getNextBeat = (previous: number | null, beatCount: number): number => {
+  if (previous === null) return -beatCount;
+  if (previous < 0) return previous + 1;
+  return previous + 1 < beatCount ? previous + 1 : 0;
+};
+
+/**
+ * The bar with beats added at the end, or taken from the end, kept between
+ * MIN_BEATS and MAX_BEATS. New beats are quarter notes
+ */
+export const resizePanels = (panels: RhythmPattern[], delta: number): RhythmPattern[] => {
+  const { MIN_BEATS, MAX_BEATS } = RHYTHM_GAME_CONSTANTS;
+  const count = Math.min(MAX_BEATS, Math.max(MIN_BEATS, panels.length + delta));
+  return Array.from({ length: count }, (_, index) => panels[index] ?? DEFAULT_PATTERN);
+};

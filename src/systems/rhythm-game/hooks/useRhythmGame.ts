@@ -13,8 +13,10 @@ import { ALL_PATTERNS, RHYTHM_CLICKS } from '../constants';
 import { useClickScheduler, type ClickSound } from '@/shared/hooks/useClickScheduler';
 import {
   getRandomPattern,
+  getNextBeat,
   getRandomPatternExcept,
   randomPoolReducer,
+  resizePanels,
   rhythmClicksForBeat,
   stepRandomChange,
 } from '../utils/rhythmUtils';
@@ -93,19 +95,20 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
 
       if (!randomChangeMode) return;
 
-      const { pending, swap: target } = stepRandomChange(beat, pendingChangeRef.current);
+      const { pending, swap: target } = stepRandomChange(
+        beat,
+        pendingChangeRef.current,
+        panels.length
+      );
       pendingChangeRef.current = pending;
-      if (target === null) return;
+      // The bar may have shrunk since the panel was picked
+      if (target === null || target >= panels.length) return;
 
       // Nothing to swap to when the pool holds only the pattern already there
       const next = getRandomPatternExcept(panels[target], poolPatterns);
       if (!next) return;
 
-      setPanels((prev) => {
-        const updated = [...prev] as [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
-        updated[target] = next;
-        return updated;
-      });
+      setPanels((prev) => prev.map((pattern, index) => (index === target ? next : pattern)));
       setChangedPanels((prev) => [...prev, target]);
     },
     [randomChangeMode, panels, poolPatterns]
@@ -122,7 +125,11 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
     stop: stopClicks,
   } = useClickScheduler(
     (previous) => {
-      const beat = previous === null ? 0 : (previous + 1) % panels.length;
+      const beat = getNextBeat(previous, panels.length);
+      // The count-in bar clicks every beat, whatever the sound switches say
+      if (beat < 0) {
+        return { beat, length: 60 / bpm, clicks: [{ offset: 0, sound: CLICK_SOUNDS.beat }] };
+      }
       return {
         beat,
         length: 60 / bpm,
@@ -132,11 +139,12 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       };
     },
     (beat) => {
+      if (beat < 0) return;
       if (skipNextBeatRef.current) {
         skipNextBeatRef.current = false;
         return;
       }
-      handleBeat(beat as BeatIndex);
+      handleBeat(beat);
     }
   );
 
@@ -172,11 +180,17 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
    * Set pattern for a specific panel
    */
   const setPattern = useCallback((panelIndex: PanelIndex, pattern: RhythmPattern) => {
-    setPanels((prev) => {
-      const updated = [...prev] as [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern];
-      updated[panelIndex] = pattern;
-      return updated;
-    });
+    setPanels((prev) => prev.map((current, index) => (index === panelIndex ? pattern : current)));
+  }, []);
+
+  /**
+   * Add or remove beats at the end of the bar
+   */
+  const changeBeatCount = useCallback((delta: number) => {
+    setPanels((prev) => resizePanels(prev, delta));
+    // A panel waiting to swap may be gone; the next bar picks again
+    pendingChangeRef.current = null;
+    setChangedPanels([]);
   }, []);
 
   /**
@@ -186,12 +200,7 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
     // An empty pool leaves the panels as they are
     if (poolPatterns.length === 0) return;
 
-    setPanels([
-      getRandomPattern(poolPatterns),
-      getRandomPattern(poolPatterns),
-      getRandomPattern(poolPatterns),
-      getRandomPattern(poolPatterns),
-    ]);
+    setPanels((prev) => prev.map(() => getRandomPattern(poolPatterns)));
   }, [poolPatterns]);
 
   /**
@@ -222,6 +231,12 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
     setBpmState(clampBpm(newBpm));
   }, []);
 
+  // Count-in beats are negative; the page counts them from 1 above the panels
+  const countIn = currentBeat !== null && currentBeat < 0 ? currentBeat + panels.length + 1 : null;
+  // A beat the bar no longer has, after removing one, shows as no panel
+  const panelBeat: BeatIndex | null =
+    currentBeat !== null && currentBeat >= 0 && currentBeat < panels.length ? currentBeat : null;
+
   // Memoized return value
   return useMemo(
     () => ({
@@ -229,7 +244,8 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       panels,
       changedPanels,
       isPlaying,
-      currentBeat: currentBeat as BeatIndex | null,
+      currentBeat: panelBeat,
+      countIn,
       randomChangeMode,
       playAudio,
       playMetronome,
@@ -239,6 +255,7 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       togglePlay,
       setPattern,
       randomizeAll,
+      changeBeatCount,
       setRandomChangeMode,
       updateRandomPool,
       setPlayAudio,
@@ -249,7 +266,8 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       panels,
       changedPanels,
       isPlaying,
-      currentBeat,
+      panelBeat,
+      countIn,
       randomChangeMode,
       playAudio,
       playMetronome,
@@ -258,6 +276,7 @@ export const useRhythmGame = (): UseRhythmGameReturn => {
       togglePlay,
       setPattern,
       randomizeAll,
+      changeBeatCount,
       setRandomChangeMode,
       updateRandomPool,
       setPlayAudio,

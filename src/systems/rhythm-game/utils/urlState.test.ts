@@ -20,7 +20,7 @@ describe('rhythm URL settings', () => {
         pattern('triplet'),
         pattern('quarter-rest'),
         pattern('four-sixteenths'),
-      ] as [RhythmPattern, RhythmPattern, RhythmPattern, RhythmPattern],
+      ],
       randomChangeMode: true,
       playAudio: true,
       playMetronome: false,
@@ -46,13 +46,29 @@ describe('rhythm URL settings', () => {
   });
 
   it('resets only the panels it cannot read', () => {
-    const { panels } = decode('panels=triplet,nope,,two-eighths,extra');
+    const { panels } = decode('panels=triplet,nope,,two-eighths');
     expect(panels.map((p) => p.id)).toEqual([
       'triplet',
       DEFAULT_PATTERN.id,
       DEFAULT_PATTERN.id,
       'two-eighths',
     ]);
+  });
+
+  it('reads the bar length from the number of panels', () => {
+    const settings = { ...DEFAULT_RHYTHM_SETTINGS, panels: Array(3).fill(pattern('triplet')) };
+    expect(encodeRhythm(settings).get('panels')).toBe('triplet,triplet,triplet');
+    expect(decodeRhythm(encodeRhythm(settings)).panels).toHaveLength(3);
+  });
+
+  it('keeps four beats for a bar too short or too long', () => {
+    expect(decode('panels=triplet').panels.map((p) => p.id)).toEqual([
+      'triplet',
+      'quarter',
+      'quarter',
+      'quarter',
+    ]);
+    expect(decode(`panels=${Array(9).fill('triplet').join(',')}`).panels).toHaveLength(4);
   });
 
   it('falls back to the defaults for junk', () => {

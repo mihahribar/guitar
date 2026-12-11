@@ -149,20 +149,3 @@ export const SUBDIVISIONS: RhythmPattern[] = [
 ];
 
 export const DEFAULT_SUBDIVISION = SUBDIVISIONS[0];
-
-/** Italian tempo markings, each with the fastest BPM it covers */
-export const TEMPO_MARKINGS: readonly { name: string; maxBpm: number }[] = [
-  { name: 'Larghissimo', maxBpm: 20 },
-  { name: 'Grave', maxBpm: 40 },
-  { name: 'Lento', maxBpm: 45 },
-  { name: 'Largo', maxBpm: 50 },
-  { name: 'Adagio', maxBpm: 60 },
-  { name: 'Adagietto', maxBpm: 70 },
-  { name: 'Andante', maxBpm: 85 },
-  { name: 'Moderato', maxBpm: 97 },
-  { name: 'Allegretto', maxBpm: 109 },
-  { name: 'Allegro', maxBpm: 132 },
-  { name: 'Vivace', maxBpm: 140 },
-  { name: 'Presto', maxBpm: 177 },
-  { name: 'Prestissimo', maxBpm: 240 },
-];
