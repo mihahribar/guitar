@@ -57,6 +57,13 @@ function ArpeggiosToggles({
       ]}
       caption={
         <>
+          {shapes.length === 1 && (
+            <span
+              className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle"
+              style={{ backgroundColor: CAGED_SHAPE_DATA[shapes[0]].color }}
+              aria-hidden="true"
+            />
+          )}
           {chordName} arpeggio, {shapesLabel}
           {!wholeNeck && fretRange && `, frets ${fretRange[0]}–${fretRange[1]}`}
         </>

@@ -103,6 +103,8 @@ export function useProgressionLogic(state: ProgressionState) {
 
   return {
     chords,
+    inversions: info.inversions,
+    current,
     currentChord,
     nextChord,
     isDraft,

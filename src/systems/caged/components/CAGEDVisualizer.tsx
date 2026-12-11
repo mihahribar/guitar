@@ -170,15 +170,16 @@ export default function CAGEDVisualizer() {
     [isScaleNote, scaleDotKeys]
   );
 
-  // Horizontal scroll target for the fretboard: the center of the frets spanned by
-  // the selected shapes. Skipped in the full-neck view, which has nothing to follow.
-  const activeCenterFret = useMemo(() => {
+  // The frets spanned by the selected shapes, named under the neck and used as the
+  // horizontal scroll target. Skipped in the full-neck view, which has nothing to follow.
+  const fretRange = useMemo(() => {
     if (showAllShapes) return undefined;
     const frets = selectedEntries.flatMap(({ shape, basePosition }) =>
       expandShapeFrets(CAGED_SHAPES_BY_QUALITY[chordQuality][shape].pattern, basePosition)
     );
-    return centerFret(fretSpan(frets));
+    return fretSpan(frets);
   }, [showAllShapes, selectedEntries, chordQuality]);
+  const activeCenterFret = centerFret(fretRange);
 
   // CAGED has no separate whole-neck switch: every position selected is the
   // whole neck, so Space selects every position, as 0 does
@@ -235,7 +236,8 @@ export default function CAGEDVisualizer() {
       <ViewModeToggles
         rootName={rootName}
         chordQuality={chordQuality}
-        selectedCount={selectedEntries.length}
+        selectedEntries={selectedEntries}
+        fretRange={fretRange}
         showAllShapes={showAllShapes}
         showPentatonic={showPentatonic}
         showBlues={showBlues}
