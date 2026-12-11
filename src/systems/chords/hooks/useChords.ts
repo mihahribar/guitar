@@ -22,6 +22,8 @@ import { decodeChords, encodeChords } from '../utils/urlState';
  *   - active: the chosen reading, or the primary one; `undefined` when nothing names a chord
  *   - choose: pick a reading by name
  *   - previousVoicing, nextVoicing: the same chord one position lower or higher, if any
+ *   - voicingCount, voicingNumber: how many voicings the chord has, and which one the box
+ *     plays counted from 1, or 0 when the box plays a shape of its own
  *   - goToVoicing: play a voicing, keeping the active name and moving the window to it
  *   - pick: load a chord by name, in the voicing nearest the window; false when no shape plays it
  */
@@ -43,6 +45,9 @@ export function useChords() {
   const position = shapePosition(shape);
   const nextVoicing = voicings.find((voicing) => shapePosition(voicing) > position);
   const previousVoicing = voicings.filter((voicing) => shapePosition(voicing) < position).at(-1);
+  // Which voicing the box plays, counted from 1; 0 when the shape is not one of them
+  const voicingNumber =
+    voicings.findIndex((voicing) => voicing.every((fret, string) => fret === shape[string])) + 1;
 
   const setShape = useCallback((next: ChordShape) => {
     setShapeState(next);
@@ -80,6 +85,8 @@ export function useChords() {
     choose: setChosenName,
     previousVoicing,
     nextVoicing,
+    voicingCount: voicings.length,
+    voicingNumber,
     goToVoicing,
     pick,
   };

@@ -1,19 +1,24 @@
 /**
- * Chords page: pick a chord to see its shapes up the neck, or tap frets on the
- * chord box to get its name. Both directions drive the same box.
+ * Chords page: pick a chord to see how to play it, or tap frets on the chord
+ * box to get its name. Both directions drive the same box.
  *
- * Two panels: the neck panel holds only the box, and the control panel holds
- * everything that changes it, grouped as Chord, Voicing and Neck. On a phone
- * the control panel stacks under the box.
+ * One column like the neck pages: the picker on top, the chord's name over
+ * the box, and every button that changes the box in a toolbar joined to it.
+ * The page's instructions and the box's keys open from the toolbar's info
+ * button, as the neck pages' details do.
  */
 
 import { accidentals } from '@/shared/utils/accidentals';
-import type { ReactNode } from 'react';
 import ChordBox from './ChordBox';
 import Kbd from '@/shared/components/Kbd';
 import { Chevron } from '@/shared/components/NeckStepper';
-import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
+import Toolbar from '@/shared/components/Toolbar';
+import {
+  neckCardClass,
+  toolbarButtonClass,
+  toolbarStateClass,
+} from '@/shared/components/voicing/styles';
 import { useHandedness } from '@/shared/hooks/handedness';
 import { MAX_WINDOW_START } from '../utils/chordBox';
 import { CHORDS_HELP } from '../constants';
@@ -21,140 +26,152 @@ import { useChords } from '../hooks/useChords';
 import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';
 
-const controlButton =
-  'inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+const INSTRUCTIONS =
+  'Pick a chord to see how to play it, or tap the frets you play to see its name.';
 
-function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
+const toolButton = `${toolbarButtonClass} ${toolbarStateClass(false)} disabled:opacity-40 disabled:pointer-events-none`;
+
+const SHORTCUTS = [
+  { keys: ['←', '→'], action: 'strings' },
+  { keys: ['↑', '↓'], action: 'frets' },
+  { keys: ['Enter'], action: 'place or mute' },
+  { keys: ['X'], action: 'mute' },
+  { keys: ['O'], action: 'open' },
+];
+
+/** The box's keyboard keys, as a list; desktop only, since a phone has no keys */
+function Shortcuts() {
   return (
-    <section aria-label={title} className="space-y-3">
-      <h2 className="text-xs font-medium text-gray-500 dark:text-gray-400">{title}</h2>
-      {children}
-    </section>
+    <ul
+      className="hidden md:flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500 dark:text-gray-400"
+      aria-label="Keyboard shortcuts in the chord box"
+    >
+      {SHORTCUTS.map(({ keys, action }) => (
+        <li key={action} className="flex items-center gap-1">
+          {keys.map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+          <span className="ml-0.5">{action}</span>
+        </li>
+      ))}
+    </ul>
   );
+}
+
+function Divider() {
+  return <span aria-hidden="true" className="mx-1 h-5 w-px bg-gray-900/10 dark:bg-white/10" />;
 }
 
 export default function ChordsPage() {
   const { leftHanded } = useHandedness();
-  const {
-    shape,
-    setShape,
-    windowStart,
-    setWindowStart,
-    recognition,
-    active,
-    choose,
-    previousVoicing,
-    nextVoicing,
-    goToVoicing,
-    pick,
-  } = useChords();
+  const c = useChords();
+
   // A chord is labelled by its active reading; other results label each note from the bass
-  const labels = recognition.kind === 'chord' ? active?.labels : recognition.labels;
-  const empty = shape.every((fret) => fret === null);
+  const labels = c.recognition.kind === 'chord' ? c.active?.labels : c.recognition.labels;
+  const name = c.active && accidentals(c.active.name);
+  const empty = c.shape.every((fret) => fret === null);
+  const voicingCount =
+    c.voicingCount === 0
+      ? 'No voicings'
+      : c.voicingNumber
+        ? `${c.voicingNumber} of ${c.voicingCount}`
+        : `${c.voicingCount} voicings`;
 
   return (
     <div className="py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        <PageTitle title="Chords">
-          Pick a chord to see how to play it, or tap the frets you play to see its name.
-        </PageTitle>
-
-        <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-start">
-          <section
-            aria-label="Chord box"
-            className="rounded-lg shadow-sm p-6 bg-amber-50 dark:bg-gray-800 flex justify-center"
-          >
-            <ChordBox
-              shape={shape}
-              windowStart={windowStart}
-              onShapeChange={setShape}
-              onWindowChange={setWindowStart}
-              labels={labels}
-              label={`Chord box: strings from low E on the ${leftHanded ? 'right' : 'left'}, frets down from the nut`}
-            />
-          </section>
-
-          <Panel label="Chord controls">
-            <ControlGroup title="Chord">
-              <ChordPicker active={active} onPick={pick} />
-              <ChordResult recognition={recognition} active={active} onChoose={choose} />
-            </ControlGroup>
-
-            <ControlGroup title="Voicing">
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                <button
-                  type="button"
-                  className={controlButton}
-                  disabled={!previousVoicing}
-                  onClick={() => previousVoicing && goToVoicing(previousVoicing)}
-                  aria-label={
-                    active
-                      ? `Previous ${accidentals(active.name)} voicing, lower on the neck`
-                      : 'Lower voicing'
-                  }
-                >
-                  <Chevron direction="left" />
-                  Lower
-                </button>
-                <button
-                  type="button"
-                  className={controlButton}
-                  disabled={!nextVoicing}
-                  onClick={() => nextVoicing && goToVoicing(nextVoicing)}
-                  aria-label={
-                    active
-                      ? `Next ${accidentals(active.name)} voicing, higher on the neck`
-                      : 'Higher voicing'
-                  }
-                >
-                  Higher
-                  <Chevron direction="right" />
-                </button>
-              </div>
-            </ControlGroup>
-
-            <ControlGroup title="Neck">
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                <button
-                  type="button"
-                  className={controlButton}
-                  aria-label="Show lower frets"
-                  disabled={windowStart <= 1}
-                  onClick={() => setWindowStart(windowStart - 1)}
-                >
-                  <Chevron direction="up" />
-                  Toward the nut
-                </button>
-                <button
-                  type="button"
-                  className={controlButton}
-                  aria-label="Show higher frets"
-                  disabled={windowStart >= MAX_WINDOW_START}
-                  onClick={() => setWindowStart(windowStart + 1)}
-                >
-                  <Chevron direction="down" />
-                  Up the neck
-                </button>
-                {/* Mutes every string and keeps the window, so a new shape starts where the player is */}
-                <button
-                  type="button"
-                  className={controlButton}
-                  aria-label="Clear the chord box"
-                  disabled={empty}
-                  onClick={() => setShape(shape.map(() => null))}
-                >
-                  Clear
-                </button>
-              </div>
-            </ControlGroup>
-          </Panel>
+      <h1 className="sr-only">Chords</h1>
+      <div className="max-w-sm mx-auto space-y-6">
+        <div className="flex justify-center">
+          <ChordPicker active={c.active} onPick={c.pick} />
         </div>
 
-        <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
-          In the box: <Kbd>←</Kbd> <Kbd>→</Kbd> strings · <Kbd>↑</Kbd> <Kbd>↓</Kbd> frets ·{' '}
-          <Kbd>Enter</Kbd> place or mute · <Kbd>X</Kbd> mute · <Kbd>O</Kbd> open
-        </p>
+        <ChordResult recognition={c.recognition} active={c.active} onChoose={c.choose} />
 
+        <div>
+          <section
+            aria-label="Chord box"
+            className={`${neckCardClass} rounded-t-lg p-6 pb-2 [clip-path:inset(-8px_-8px_0_-8px)]`}
+          >
+            <div className="flex justify-center">
+              <ChordBox
+                shape={c.shape}
+                windowStart={c.windowStart}
+                onShapeChange={c.setShape}
+                onWindowChange={c.setWindowStart}
+                labels={labels}
+                label={`Chord box: strings from low E on the ${leftHanded ? 'right' : 'left'}, frets down from the nut`}
+              />
+            </div>
+          </section>
+          <Toolbar
+            label="Chord box controls"
+            joined
+            details={
+              <>
+                <p>{INSTRUCTIONS}</p>
+                <Shortcuts />
+              </>
+            }
+          >
+            <button
+              type="button"
+              className={toolButton}
+              disabled={!c.previousVoicing}
+              onClick={() => c.previousVoicing && c.goToVoicing(c.previousVoicing)}
+              aria-label={name ? `Previous ${name} voicing, lower on the neck` : 'Lower voicing'}
+              title="Lower voicing"
+            >
+              <Chevron direction="left" />
+            </button>
+            <span className="min-w-16 text-center text-xs tabular-nums text-gray-600 dark:text-gray-400">
+              {voicingCount}
+            </span>
+            <button
+              type="button"
+              className={toolButton}
+              disabled={!c.nextVoicing}
+              onClick={() => c.nextVoicing && c.goToVoicing(c.nextVoicing)}
+              aria-label={name ? `Next ${name} voicing, higher on the neck` : 'Higher voicing'}
+              title="Higher voicing"
+            >
+              <Chevron direction="right" />
+            </button>
+            <Divider />
+            <button
+              type="button"
+              className={toolButton}
+              disabled={c.windowStart <= 1}
+              onClick={() => c.setWindowStart(c.windowStart - 1)}
+              aria-label="Show lower frets"
+              title="Toward the nut"
+            >
+              <Chevron direction="up" />
+            </button>
+            <button
+              type="button"
+              className={toolButton}
+              disabled={c.windowStart >= MAX_WINDOW_START}
+              onClick={() => c.setWindowStart(c.windowStart + 1)}
+              aria-label="Show higher frets"
+              title="Up the neck"
+            >
+              <Chevron direction="down" />
+            </button>
+            {/* Mutes every string and keeps the window, so a new shape starts where the player is */}
+            <button
+              type="button"
+              className={toolButton}
+              disabled={empty}
+              onClick={() => c.setShape(c.shape.map(() => null))}
+              aria-label="Clear the chord box"
+            >
+              Clear
+            </button>
+          </Toolbar>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto">
         <SystemHelp content={CHORDS_HELP} />
       </div>
     </div>
