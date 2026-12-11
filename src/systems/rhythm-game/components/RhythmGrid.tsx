@@ -34,7 +34,7 @@ export const RhythmGrid: React.FC<RhythmGridProps> = ({
 }) => {
   return (
     <div
-      className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-md mx-auto"
+      className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-lg mx-auto"
       style={{ '--beat': `${60 / bpm}s` } as React.CSSProperties}
       role="group"
       aria-label="Rhythm pattern grid - 4 beats"
