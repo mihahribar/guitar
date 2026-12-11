@@ -12,7 +12,7 @@ export const METRONOME_CONSTANTS = {
   DEFAULT_BEATS: 4,
   /** Longest timer, 99:59 */
   MAX_TIMER_SECONDS: 99 * 60 + 59,
-  DEFAULT_TIMER_SECONDS: 5 * 60,
+  DEFAULT_TIMER_SECONDS: 60,
   /** Taps further apart than this start a new tap tempo */
   TAP_RESET_MS: 2000,
   /** Tap tempo averages the gaps between this many recent taps */
