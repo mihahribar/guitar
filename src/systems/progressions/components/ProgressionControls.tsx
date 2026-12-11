@@ -1,6 +1,12 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import type { KeyMode } from '@/shared/utils/keys';
-import { segmentClass, segmentTrackClass } from '@/shared/components/voicing/styles';
+import {
+  fieldClass,
+  fieldLabelClass,
+  fieldRowClass,
+  segmentClass,
+  segmentGridClass,
+} from '@/shared/components/voicing/styles';
 import PillSelect from '@/shared/components/PillSelect';
 import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
 import { FAMILIES, FAMILY_ORDER } from '../system';
@@ -9,8 +15,6 @@ import { KEY_NAMES } from '@/shared/utils/keys';
 import { chordInKey, DEGREES, PRESETS } from '../utils/harmony';
 import { MAX_CHORDS, type ProgressionState } from '../utils/progressionState';
 
-const groupClass = `${segmentTrackClass} flex-wrap justify-center`;
-const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
 const smallButtonClass =
   'px-3 py-1.5 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-40 disabled:cursor-default';
 
@@ -38,9 +42,9 @@ export default function ProgressionControls({
 
   return (
     <div className="flex flex-col gap-6 mb-6">
-      <div className="flex flex-wrap items-start justify-center gap-6">
-        <div className="flex flex-col items-center gap-2">
-          <span className={labelClass}>Key</span>
+      <div className={fieldRowClass}>
+        <div className={fieldClass}>
+          <span className={fieldLabelClass}>Key</span>
           <PillSelect
             value={key}
             options={KEY_OPTIONS[mode]}
@@ -62,6 +66,7 @@ export default function ProgressionControls({
 
         <SegmentedSwitch
           label="Chords"
+          wide
           ariaLabel="Triads or seventh chords"
           segments={FAMILY_ORDER.map((option) => ({
             value: option,
@@ -73,6 +78,7 @@ export default function ProgressionControls({
 
         <SegmentedSwitch
           label="Strings"
+          wide
           ariaLabel="String set"
           segments={FAMILIES[family].stringSets.map((set) => ({
             value: set.id,
@@ -85,9 +91,13 @@ export default function ProgressionControls({
         />
       </div>
 
-      <div className="flex flex-col items-center gap-2">
-        <span className={labelClass}>Progression</span>
-        <div className={groupClass} role="group" aria-label="Common progressions">
+      <div className={fieldClass}>
+        <span className={fieldLabelClass}>Progression</span>
+        <div
+          className={`${segmentGridClass} grid-cols-3`}
+          role="group"
+          aria-label="Common progressions"
+        >
           {PRESETS[mode].map((preset) => {
             const active = preset.degrees.join('-') === progressionId;
             return (
@@ -105,10 +115,10 @@ export default function ProgressionControls({
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-2">
-        <span className={labelClass}>Build your own: tap chords to add them</span>
+      <div className={fieldClass}>
+        <span className={fieldLabelClass}>Build your own: tap chords to add them</span>
         <div
-          className="flex flex-wrap justify-center gap-1.5"
+          className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-center"
           role="group"
           aria-label="Add a chord"
         >
@@ -120,7 +130,7 @@ export default function ProgressionControls({
                 key={degree}
                 onClick={() => actions.appendDegree(degree)}
                 disabled={degrees.length >= MAX_CHORDS}
-                className={`${smallButtonClass} flex flex-col items-center min-w-14`}
+                className={`${smallButtonClass} flex flex-col items-center sm:min-w-14`}
                 aria-label={`Add ${chord.name}, ${chord.numeral}`}
               >
                 <span className="font-medium">{chord.name}</span>
@@ -129,7 +139,7 @@ export default function ProgressionControls({
             );
           })}
         </div>
-        <div className="flex gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <button
             type="button"
             onClick={actions.removeLast}

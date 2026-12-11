@@ -9,11 +9,37 @@ export const navButtonClass =
 /** Fill of the root note on the Notes page, the red of the 3NPS root */
 export const ROOT_COLOR = '#FF6B6B';
 
-/** The grey track a segmented switch's buttons sit in */
-export const segmentTrackClass = 'flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1';
+const segmentSurfaceClass = 'bg-gray-100 dark:bg-gray-800 rounded-lg p-1';
+
+/** The grey track a segmented switch's buttons sit in, full width on a phone */
+export const segmentTrackClass = `flex w-full sm:w-auto ${segmentSurfaceClass}`;
+
+/** A track with too many buttons for one phone row: a grid there, add `grid-cols-*` */
+export const segmentGridClass = `grid w-full sm:flex sm:w-auto sm:flex-wrap sm:justify-center ${segmentSurfaceClass}`;
+
+/**
+ * The selects and switches at the top of a page. On a phone they form two
+ * columns, a select beside the first switch, and a wide field takes a row of
+ * its own. From sm up they sit in one centred row.
+ */
+export const fieldRowClass =
+  'grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-6';
+
+/** One captioned field in that row */
+export const fieldClass = 'flex flex-col items-start gap-2 sm:items-center';
+
+/** A field that takes a whole row on a phone */
+export const wideFieldClass = `${fieldClass} col-span-2`;
+
+/** The caption above a field */
+export const fieldLabelClass = 'text-xs text-gray-600 dark:text-gray-400';
+
+/** On and off switches: a divided list of full-width rows on a phone, a centred row from sm up */
+export const switchListClass =
+  'flex flex-col divide-y divide-gray-900/10 dark:divide-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8 sm:gap-y-3 sm:divide-y-0';
 
 const segmentButtonClass =
-  'px-3 py-2 text-sm font-medium rounded-md transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+  'flex-1 sm:flex-none px-3 py-2 text-sm font-medium rounded-md transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 /** The selected button: a raised step on the track */
 const segmentActiveClass =

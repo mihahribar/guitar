@@ -134,7 +134,7 @@ const RhythmPage: React.FC = () => {
         </main>
 
         {/* Instructions */}
-        <footer className="mt-12 text-center text-sm text-gray-500 dark:text-gray-400">
+        <footer className="mt-12 text-left sm:text-center text-sm text-gray-500 dark:text-gray-400">
           <p>Set your tempo with the BPM input, then click Start to begin.</p>
           <p className="mt-1">
             Enable "Play Notes" to hear the subdivision notes for each pattern.

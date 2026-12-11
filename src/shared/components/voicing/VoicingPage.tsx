@@ -45,7 +45,7 @@ export default function VoicingPage<Q extends string, I extends number, S extend
     .join(', ')}`;
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
+    <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
       <VoicingNavigation
         system={system}
         root={root}

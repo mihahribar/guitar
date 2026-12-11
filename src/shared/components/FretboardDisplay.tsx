@@ -347,7 +347,7 @@ function FretboardDisplay({
 
   return (
     <section
-      className="bg-amber-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm"
+      className="bg-amber-50 dark:bg-gray-800 p-4 sm:p-6 rounded-lg shadow-sm"
       aria-label="Guitar fretboard"
     >
       <div ref={scrollContainerRef} className="overflow-x-auto">

@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
@@ -30,8 +31,6 @@ interface ArpeggiosNavigationProps {
   onToggleAllShapes: () => void;
 }
 
-const labelClass = 'text-xs text-gray-600 dark:text-gray-400';
-
 function ArpeggiosNavigation({
   root,
   quality,
@@ -53,9 +52,9 @@ function ArpeggiosNavigation({
     <div className="bg-white dark:bg-gray-900 mb-6">
       <div className="flex flex-col gap-6">
         {/* Root and type selection */}
-        <div className="flex flex-wrap items-start justify-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <span className={labelClass}>Root</span>
+        <div className={fieldRowClass}>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Root</span>
             <PillSelect
               value={root}
               options={ROOT_OPTIONS}
@@ -77,6 +76,7 @@ function ArpeggiosNavigation({
 
           <SegmentedSwitch
             label="Quality"
+            wide
             ariaLabel="Arpeggio quality"
             segments={ARPEGGIO_FAMILIES[family].types.map((id) => ({
               value: id,
@@ -105,7 +105,7 @@ function ArpeggiosNavigation({
           all={{ active: allSelected, onToggle: onToggleAllShapes, noun: 'shape' }}
           onPrevious={onPrevious}
           onNext={onNext}
-          chipSizeClass="w-11 h-11 text-sm"
+          chipSizeClass="sm:w-11 h-11 text-sm"
         >
           <span>Tap shapes to stack them ·</span>
           <Kbd>1-5</Kbd>

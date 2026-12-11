@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { fieldClass, fieldLabelClass, fieldRowClass } from '@/shared/components/voicing/styles';
 import PatternChips from '@/shared/components/PatternChips';
 import Kbd from '@/shared/components/Kbd';
 import PillSelect from '@/shared/components/PillSelect';
@@ -42,27 +43,24 @@ function CAGEDNavigation({
     <div className="bg-white dark:bg-gray-900 mb-6">
       <div className="flex flex-col gap-6">
         {/* Root Chord and Quality Selection - Centered at top */}
-        <div className="flex flex-col items-center">
-          {/* Horizontal layout for chord and quality selectors */}
-          <div className="flex items-center gap-6">
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-xs text-gray-600 dark:text-gray-400">Root</span>
-              <PillSelect
-                value={root}
-                options={ROOT_OPTIONS}
-                onChange={onRootChange}
-                ariaLabel="Select root chord"
-              />
-            </div>
-
-            <SegmentedSwitch
-              label="Quality"
-              ariaLabel="Chord quality"
-              segments={QUALITY_SEGMENTS}
-              value={chordQuality}
-              onChange={onChordQualityChange}
+        <div className={fieldRowClass}>
+          <div className={fieldClass}>
+            <span className={fieldLabelClass}>Root</span>
+            <PillSelect
+              value={root}
+              options={ROOT_OPTIONS}
+              onChange={onRootChange}
+              ariaLabel="Select root chord"
             />
           </div>
+
+          <SegmentedSwitch
+            label="Quality"
+            ariaLabel="Chord quality"
+            segments={QUALITY_SEGMENTS}
+            value={chordQuality}
+            onChange={onChordQualityChange}
+          />
         </div>
 
         {/* CAGED Position Selection — any number of positions can be shown at once */}
@@ -83,7 +81,7 @@ function CAGEDNavigation({
           onSolo={onSoloPosition}
           onPrevious={onPreviousPosition}
           onNext={onNextPosition}
-          chipSizeClass="w-10 h-10 text-sm"
+          chipSizeClass="sm:w-10 h-10 text-sm"
         >
           <span>Tap positions to stack them ·</span>
           <Kbd>1-9</Kbd>

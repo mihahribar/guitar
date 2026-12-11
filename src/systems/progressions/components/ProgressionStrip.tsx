@@ -81,7 +81,7 @@ export default function ProgressionStrip({
         <span>Move the starting chord</span>
       </NeckStepper>
 
-      <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+      <div className="hidden md:flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
         <Kbd>←→</Kbd>
         <span>step through the chords ·</span>
         <Kbd>⇧←→</Kbd>

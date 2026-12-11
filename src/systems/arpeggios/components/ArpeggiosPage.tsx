@@ -40,7 +40,7 @@ export default function ArpeggiosPage() {
   const selectionLabel = `${chordName} ${shapes.join(', ')} ${shapes.length === 1 ? 'shape' : 'shapes'}`;
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
+    <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
       <ArpeggiosNavigation
         root={root}
         quality={quality}

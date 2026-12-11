@@ -37,7 +37,7 @@ export default function FifthsPage() {
               Circle of fifths
             </h1>
             <CircleWheel selected={musicalKey} onSelect={setMusicalKey} />
-            <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
+            <p className="hidden md:block mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
               <Kbd>←</Kbd> <Kbd>→</Kbd> one fifth · <Kbd>↑</Kbd> <Kbd>↓</Kbd> relative key
             </p>
           </div>
