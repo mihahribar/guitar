@@ -5,6 +5,8 @@ interface NavItem {
   label: string;
   /** Label in the collapsed sidebar, which is only 80px wide */
   shortLabel: string;
+  /** Title above the page when it differs from the sidebar label */
+  title?: string;
   description: string;
 }
 
@@ -79,6 +81,7 @@ export const NAV_GROUPS: NavGroup[] = [
         page: 'fifths',
         label: 'Fifths',
         shortLabel: 'Fifths',
+        title: 'Circle of fifths',
         description: 'Circle of fifths: keys, signatures and their chords',
       },
       {
@@ -112,7 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export function titleForPage(page: AppPage): { group: string; label: string } {
   for (const { heading, items } of NAV_GROUPS) {
     const item = items.find((entry) => entry.page === page);
-    if (item) return { group: heading, label: item.label };
+    if (item) return { group: heading, label: item.title ?? item.label };
   }
   throw new Error(`${page} is missing from NAV_GROUPS`);
 }

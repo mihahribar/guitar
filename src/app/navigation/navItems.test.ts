@@ -11,6 +11,10 @@ describe('NAV_GROUPS', () => {
   it('titles each page with its group and label', () => {
     expect(titleForPage('sevenths')).toEqual({ group: 'Voicings', label: '7ths' });
   });
+
+  it('uses the page title over the sidebar label when one is set', () => {
+    expect(titleForPage('fifths')).toEqual({ group: 'Theory', label: 'Circle of fifths' });
+  });
 });
 
 describe('initialSidebarCollapsed', () => {
