@@ -6,9 +6,7 @@ import type { CSSProperties } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
-import ToolbarToggle from '@/shared/components/ToolbarToggle';
-import Toolbar from '@/shared/components/Toolbar';
-import { toolbarControlClass } from '@/shared/components/voicing/styles';
+import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
 import { METRONOME_CONSTANTS, METRONOME_HELP, SUBDIVISIONS } from '../constants';
@@ -17,10 +15,14 @@ import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { formatTimer, tempoMarking } from '../utils/metronome';
 
 const { MIN_BEATS, MAX_BEATS } = METRONOME_CONSTANTS;
-const BEAT_OPTIONS = Array.from({ length: MAX_BEATS - MIN_BEATS + 1 }, (_, i) => MIN_BEATS + i);
+const BEATS = Array.from({ length: MAX_BEATS }, (_, i) => i);
 
 const stepButton =
   'w-10 h-10 shrink-0 flex items-center justify-center rounded-lg border-2 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 cursor-pointer transition-colors hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 active:bg-blue-50 dark:active:bg-blue-900/30 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-200 disabled:hover:text-gray-600 dark:disabled:hover:border-gray-600 dark:disabled:hover:text-gray-300';
+
+/** The quieter − and + either side of the beat lights */
+const beatStepButton =
+  'w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 cursor-pointer transition-colors hover:bg-gray-900/5 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-40 disabled:cursor-not-allowed';
 
 /** Minus or plus drawn as strokes, so it sits exactly in the middle of its button */
 function StepIcon({ plus }: { plus?: boolean }) {
@@ -35,8 +37,16 @@ function StepIcon({ plus }: { plus?: boolean }) {
     </svg>
   );
 }
+
 const label = 'text-sm text-gray-700 dark:text-gray-300';
-const numberInput = `${toolbarControlClass} w-12 border-none px-2 text-center tabular-nums`;
+
+/** Digits inside the timer control: no box of their own, the browser's spin arrows kept */
+const timerInput =
+  'w-10 bg-transparent text-center tabular-nums text-sm focus:outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-blue-500';
+
+/** The on step of a toolbar button, worn by the whole timer control while it is on */
+const raisedStep =
+  'bg-white text-gray-900 shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-600 dark:text-white dark:shadow-none dark:ring-white/10';
 
 export default function MetronomePage() {
   const metronome = useMetronome();
@@ -68,26 +78,64 @@ export default function MetronomePage() {
         <PageTitle title="Metronome" />
 
         <Panel label="Tempo">
-          {/* Beat lights; the accented first beat is larger */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3" aria-hidden="true">
-            {BEAT_OPTIONS.slice(0, beatsPerBar).map((_, beat) => {
-              const accented = accentFirst && beat === 0;
-              const lit = currentBeat === beat;
-              return (
-                <span
-                  key={beat}
-                  className={`rounded-full transition-colors duration-75 ${
-                    accented ? 'w-6 h-6' : 'w-5 h-5 mt-0.5'
+          {/* Beat lights, which also set the bar: − and + change its length, and the
+              first light turns the stress on and off. The stressed first beat is larger. */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                className={beatStepButton}
+                onClick={() => metronome.setBeatsPerBar(beatsPerBar - 1)}
+                disabled={beatsPerBar <= MIN_BEATS}
+                aria-label="One beat fewer"
+              >
+                <StepIcon />
+              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                {BEATS.slice(0, beatsPerBar).map((beat) => {
+                  const accented = accentFirst && beat === 0;
+                  const lit = currentBeat === beat;
+                  const light = `block rounded-full transition-colors duration-75 ${
+                    accented ? 'w-6 h-6' : 'w-5 h-5'
                   } ${
                     lit
                       ? accented
                         ? 'bg-orange-500'
                         : 'bg-blue-500'
-                      : 'bg-gray-200 dark:bg-gray-700'
-                  }`}
-                />
-              );
-            })}
+                      : accented
+                        ? 'bg-gray-200 dark:bg-gray-700 ring-2 ring-orange-500/70'
+                        : 'bg-gray-200 dark:bg-gray-700'
+                  }`;
+                  if (beat > 0) return <span key={beat} className={light} aria-hidden="true" />;
+                  return (
+                    <button
+                      key={beat}
+                      type="button"
+                      onClick={() => metronome.setAccentFirst(!accentFirst)}
+                      aria-pressed={accentFirst}
+                      aria-label="Stress the first beat of each bar"
+                      title={accentFirst ? 'First beat stressed' : 'Stress the first beat'}
+                      className="-m-1 p-1 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    >
+                      <span className={light} />
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className={beatStepButton}
+                onClick={() => metronome.setBeatsPerBar(beatsPerBar + 1)}
+                disabled={beatsPerBar >= MAX_BEATS}
+                aria-label="One beat more"
+              >
+                <StepIcon plus />
+              </button>
+            </div>
+            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+              {beatsPerBar} {beatsPerBar === 1 ? 'beat' : 'beats'} a bar ·{' '}
+              {accentFirst ? 'first stressed' : 'all even'}
+            </p>
           </div>
 
           <div className="text-center">
@@ -155,6 +203,66 @@ export default function MetronomePage() {
             </button>
           </div>
 
+          {/* The timer is one control: the on/off button, and the time beside it while on */}
+          <div className="flex justify-center">
+            <div
+              className={`inline-flex h-8 items-center rounded-lg text-sm transition-colors ${
+                timerEnabled ? raisedStep : ''
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => metronome.setTimerEnabled(!timerEnabled)}
+                className={`${toolbarButtonClass} ${
+                  timerEnabled
+                    ? 'hover:bg-gray-900/5 dark:hover:bg-white/10'
+                    : toolbarStateClass(false)
+                }`}
+                aria-pressed={timerEnabled}
+                aria-label="Stop the metronome after a set time"
+              >
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                    timerEnabled
+                      ? 'bg-blue-600 dark:bg-blue-500'
+                      : 'ring-[1.5px] ring-inset ring-current opacity-60'
+                  }`}
+                  aria-hidden="true"
+                />
+                Timer
+              </button>
+              {timerEnabled && (
+                <span className="flex items-center border-l border-gray-900/10 dark:border-white/10 pl-1.5 pr-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={99}
+                    value={timerMinutes}
+                    onChange={(event) =>
+                      metronome.setTimerSeconds(Number(event.target.value) * 60 + timerRest)
+                    }
+                    className={timerInput}
+                    aria-label="Timer minutes"
+                  />
+                  <span className="text-gray-500 dark:text-gray-400">:</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={59}
+                    value={String(timerRest).padStart(2, '0')}
+                    onChange={(event) =>
+                      metronome.setTimerSeconds(
+                        timerMinutes * 60 + Math.min(59, Number(event.target.value))
+                      )
+                    }
+                    className={timerInput}
+                    aria-label="Timer seconds"
+                  />
+                </span>
+              )}
+            </div>
+          </div>
+
           {timeLeft !== null && (
             <p className="text-center text-sm text-gray-600 dark:text-gray-300" aria-live="off">
               Stops in <span className="tabular-nums font-medium">{formatTimer(timeLeft)}</span>
@@ -162,101 +270,36 @@ export default function MetronomePage() {
           )}
         </Panel>
 
-        <div className="mt-4">
-          <Toolbar label="Click options">
-            <ToolbarToggle
-              label="Stress first beat"
-              checked={accentFirst}
-              onToggle={() => metronome.setAccentFirst(!accentFirst)}
-              color="orange"
-              ariaLabel="Stress the first beat of each bar"
-            />
-            <ToolbarToggle
-              label="Timer"
-              checked={timerEnabled}
-              onToggle={() => metronome.setTimerEnabled(!timerEnabled)}
-              color="blue"
-              ariaLabel="Stop the metronome after a set time"
-            >
-              <span className="flex items-center gap-1 text-sm text-gray-700 dark:text-gray-300">
-                <input
-                  type="number"
-                  min={0}
-                  max={99}
-                  value={timerMinutes}
-                  onChange={(event) =>
-                    metronome.setTimerSeconds(Number(event.target.value) * 60 + timerRest)
-                  }
-                  className={numberInput}
-                  aria-label="Timer minutes"
-                />
-                :
-                <input
-                  type="number"
-                  min={0}
-                  max={59}
-                  value={String(timerRest).padStart(2, '0')}
-                  onChange={(event) =>
-                    metronome.setTimerSeconds(
-                      timerMinutes * 60 + Math.min(59, Number(event.target.value))
-                    )
-                  }
-                  className={numberInput}
-                  aria-label="Timer seconds"
-                />
-              </span>
-            </ToolbarToggle>
-          </Toolbar>
-        </div>
-
-        <section aria-label="Settings" className="mt-6 space-y-5">
-          <div>
-            <label
-              className={`flex items-center gap-3 max-sm:min-h-12 max-sm:justify-between ${label}`}
-            >
-              Beats per bar
-              <select
-                value={beatsPerBar}
-                onChange={(event) => metronome.setBeatsPerBar(Number(event.target.value))}
-                className="px-2 py-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 cursor-pointer"
-              >
-                {BEAT_OPTIONS.map((beats) => (
-                  <option key={beats} value={beats}>
-                    {beats}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <fieldset className="mt-6">
+          <legend className={`mb-2 ${label}`}>
+            Subdivision{' '}
+            <span className="text-gray-500 dark:text-gray-400">· {subdivision.name}</span>
+          </legend>
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+            {SUBDIVISIONS.map((option) => {
+              const selected = option.id === subdivision.id;
+              return (
+                <button
+                  type="button"
+                  key={option.id}
+                  onClick={() => metronome.setSubdivision(option)}
+                  aria-pressed={selected}
+                  aria-label={option.name}
+                  title={option.name}
+                  className={`p-1 rounded-lg border-2 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    selected
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+                      : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  <div className="w-14 h-14 text-gray-700 dark:text-gray-300">
+                    <NotationDisplay pattern={option} />
+                  </div>
+                </button>
+              );
+            })}
           </div>
-
-          <fieldset>
-            <legend className={`mb-2 ${label}`}>Subdivision</legend>
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-              {SUBDIVISIONS.map((option) => {
-                const selected = option.id === subdivision.id;
-                return (
-                  <button
-                    type="button"
-                    key={option.id}
-                    onClick={() => metronome.setSubdivision(option)}
-                    aria-pressed={selected}
-                    aria-label={option.name}
-                    title={option.name}
-                    className={`p-1 rounded-lg border-2 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      selected
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    <div className="w-14 h-14 text-gray-700 dark:text-gray-300">
-                      <NotationDisplay pattern={option} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        </section>
+        </fieldset>
 
         <p className="hidden md:block mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
           <Kbd>Space</Kbd> start or stop · <Kbd>↑</Kbd> <Kbd>↓</Kbd> tempo (<Kbd>⇧</Kbd> by 10) ·{' '}
