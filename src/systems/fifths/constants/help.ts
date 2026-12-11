@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const FIFTHS_HELP: HelpContent = {
   title: 'The circle of fifths',
-  teaser: 'New to keys and key signatures?',
   paragraphs: [
     'The circle puts the twelve major keys in order of their key signatures. Going clockwise from C, each key is a fifth higher and adds one sharp: G has one, D has two. Going counterclockwise, each key is a fifth lower and adds one flat: F has one, B♭ has two. At the bottom the two sides meet, and three keys can be written either way, such as F♯ major (six sharps) and G♭ major (six flats).',
     'Every major key shares its signature with a minor key, its relative minor, shown on the inner ring. The five keys next to the one you pick are its closely related keys, each a signature at most one sharp or flat away. Together with the key itself, those six cells are also the chords of the key. The seventh chord, the diminished vii°, has no place on the circle and appears only in the list.',

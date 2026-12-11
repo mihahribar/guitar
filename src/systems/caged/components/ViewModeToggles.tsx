@@ -1,8 +1,13 @@
-import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
+import { CAGED_SHAPES_BY_QUALITY, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { memo } from 'react';
 import type { CAGEDPosition, ChordQuality, ScaleType } from '../types';
 import { BLUE_NOTE, SCALE_DEFINITIONS } from '../constants/scales';
-import SelectionLegend from '@/shared/components/SelectionLegend';
+import InfoDetails, {
+  NoteMark,
+  OverlayMark,
+  type LegendRow,
+} from '@/shared/components/InfoDetails';
+import { NOTE_NAME_ROW, patternRows } from '@/shared/components/neckLegend';
 import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import TogglesPanel from '@/shared/components/TogglesPanel';
@@ -54,6 +59,79 @@ function ViewModeToggles({
   const shapeColor = (entry: CAGEDPosition) =>
     CAGED_SHAPES_BY_QUALITY[chordQuality][entry.shape].color;
   const solo = selectedCount === 1 ? selectedEntries[0] : undefined;
+  const firstColor = selectedEntries.length > 0 ? shapeColor(selectedEntries[0]) : '#9ca3af';
+  const scaleName = SCALE_DEFINITIONS[selectedScale].name;
+
+  const legend: LegendRow[] = [
+    {
+      key: 'root',
+      mark: <NoteMark colors={[firstColor]} label="R" ring="key" />,
+      name: 'Root',
+      text: rootName,
+    },
+    {
+      key: 'tone',
+      mark: <NoteMark colors={[firstColor]} />,
+      name: 'Chord tone',
+      text: `the ${chordQuality === 'minor' ? '♭3rd' : '3rd'} or 5th`,
+    },
+    {
+      key: 'open',
+      mark: <NoteMark colors={[firstColor]} label="E" />,
+      name: 'Open string',
+      text: 'named by its letter',
+    },
+    ...patternRows(
+      'Shapes',
+      // Every position repeats the five shapes, so name each shape once
+      showAllShapes
+        ? FULL_CAGED_SEQUENCE.map((shape) => ({
+            name: `${shape} shape`,
+            color: CAGED_SHAPES_BY_QUALITY[chordQuality][shape].color,
+          }))
+        : selectedEntries.map((entry) => ({
+            name: `${entry.shape} shape, fret ${entry.basePosition}`,
+            color: shapeColor(entry),
+          }))
+    ),
+    ...(showPentatonic
+      ? [
+          {
+            key: 'pent',
+            mark: <OverlayMark kind="pent" />,
+            name: 'Pentatonic note',
+            text: `${chordName} ${showBlues ? 'blues' : 'pentatonic'}`,
+          },
+          {
+            key: 'pent-tone',
+            mark: <NoteMark colors={[firstColor]} ring="pent" />,
+            name: 'Chord tone',
+            text: 'in the pentatonic too',
+          },
+        ]
+      : []),
+    ...(showPentatonic && showBlues
+      ? [
+          {
+            key: 'blue',
+            mark: <OverlayMark kind="blue" />,
+            name: 'Blue note',
+            text: BLUE_NOTE[chordQuality].label,
+          },
+        ]
+      : []),
+    ...(showScale
+      ? [
+          {
+            key: 'scale',
+            mark: <OverlayMark kind="scale" />,
+            name: 'Scale note',
+            text: `${rootName} ${scaleName}`,
+          },
+        ]
+      : []),
+    ...(showAllNotes ? [NOTE_NAME_ROW] : []),
+  ];
 
   return (
     <TogglesPanel
@@ -153,6 +231,7 @@ function ViewModeToggles({
         {
           label: 'Positions',
           shortcuts: [
+            { keys: ['click'], action: 'stack a position' },
             { keys: ['1-9'], action: 'toggle a position' },
             { keys: ['⇧ click', '⇧1-9'], action: 'only that one' },
             { keys: ['0', 'Space'], action: 'every position' },
@@ -189,63 +268,20 @@ function ViewModeToggles({
         </>
       }
     >
-      <div className="space-y-1">
-        <p>
-          {showAllShapes
-            ? `Viewing every CAGED position for ${rootName} ${chordQuality} simultaneously`
-            : selectedCount === 1
-              ? `Navigate through different ways to play ${rootName} ${chordQuality} using CAGED shapes`
-              : `Viewing ${selectedCount} ways to play ${rootName} ${chordQuality} side by side`}
-        </p>
-      </div>
-
-      <SelectionLegend
-        items={selectedEntries.map((entry, i) => ({
-          key: i,
-          color: shapeColor(entry),
-          label: `${entry.shape} shape at fret ${entry.basePosition}`,
-        }))}
-        ariaLabel="Selected position colours"
-        nouns="positions"
+      <InfoDetails
+        legend={legend}
+        controls={[
+          { name: 'Show All Shapes', on: showAllShapes, text: 'All five shapes.' },
+          { name: 'Pentatonic Scale', on: showPentatonic, text: 'Its box, in green.' },
+          {
+            name: 'Blues',
+            on: showBlues,
+            text: `Adds ${BLUE_NOTE[chordQuality].label} to the pentatonic.`,
+          },
+          { name: 'All Notes', on: showAllNotes, text: 'Every note name.' },
+          { name: 'Scale', on: showScale, text: `${scaleName}, in purple.` },
+        ]}
       />
-
-      {showPentatonic && (
-        <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-gray-900 dark:text-gray-100">
-            <span
-              className="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle bg-green-600 dark:bg-green-500"
-              aria-hidden="true"
-            />
-            {rootName} {chordQuality} {showBlues ? 'blues' : 'pentatonic'}
-          </p>
-          <p className="text-xs">Green dots are scale notes, green rings are chord tones in it</p>
-          {showBlues && (
-            <p className="text-xs">
-              Blue dots are the blue note ({BLUE_NOTE[chordQuality].label}) added to the pentatonic
-            </p>
-          )}
-        </div>
-      )}
-
-      {showAllNotes && (
-        <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-gray-900 dark:text-gray-100">Note names</p>
-          <p className="text-xs">The natural notes, E F G A B C D, on every fret</p>
-        </div>
-      )}
-
-      {showScale && (
-        <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-          <p className="font-medium text-gray-900 dark:text-gray-100">
-            <span
-              className="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle bg-violet-600 dark:bg-violet-500"
-              aria-hidden="true"
-            />
-            {rootName} {SCALE_DEFINITIONS[selectedScale].name}
-          </p>
-          <p className="text-xs">Purple dots are scale notes, split dots are chord tones in it</p>
-        </div>
-      )}
     </TogglesPanel>
   );
 }

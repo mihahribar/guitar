@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const CHORDS_HELP: HelpContent = {
   title: 'How a chord gets its name',
-  teaser: 'Wondering why one shape has several names?',
   paragraphs: [
     "A chord is named from its root and the intervals above it. A major 3rd and a perfect 5th over C make C major. Swap the 3rd for a minor 3rd and it is C minor. Add a minor 7th and it is C7. The letters under each string show that note's role: R for the root, 3 for the third, b7 for the flat seventh, and so on.",
     'When the lowest note is not the root, the name gets a slash: C/E is a C chord with E in the bass. The same notes can also make more than one chord. C E G A is C6 when C is the root and Am7 when A is. The finder shows the name where the bass note is the root first and lists the other readings under it. Tap one to see the strings relabelled.',

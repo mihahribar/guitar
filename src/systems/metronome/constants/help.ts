@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const METRONOME_HELP: HelpContent = {
   title: 'Practising with a metronome',
-  teaser: 'New to practising with a click?',
   paragraphs: [
     'A metronome clicks a steady beat so you can hear when you rush or drag. Set the tempo in beats per minute, pick how many beats make a bar, and the first beat of each bar clicks higher so you always know where "1" is.',
     'Subdivisions add quieter clicks between the beats: two for eighths, three for triplets, four for sixteenths, or an uneven pattern such as dotted eighths or a swing feel. Hearing the in-between notes is what keeps fast passages even.',

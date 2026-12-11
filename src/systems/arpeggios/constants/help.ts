@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const ARPEGGIOS_HELP: HelpContent = {
   title: 'Arpeggios',
-  teaser: 'New to arpeggios?',
   paragraphs: [
     'An arpeggio is a chord played one note at a time. A triad arpeggio has three notes: the root, third and fifth. A seventh arpeggio adds the seventh. Each dot here is labelled with the chord tone it plays, so you can hear and see what each note does in the chord.',
     'Each position comes from one CAGED chord shape. Take the frets that shape covers, add one fret on each side, and every chord tone inside that box is the arpeggio. Five shapes give five positions, and together they cover the whole neck.',

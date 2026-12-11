@@ -1,10 +1,9 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { NOTE_NAMES, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { useThreeNpsLogic } from '../hooks/useThreeNpsLogic';
 import { useThreeNpsState } from '../hooks/useThreeNpsState';
-import { MODES, THREE_NPS_HELP } from '../constants';
+import { MODES } from '../constants';
 import type { ModeDegree } from '../types';
 import ThreeNpsNavigation from './ThreeNpsNavigation';
 import ThreeNpsToggles from './ThreeNpsToggles';
@@ -93,8 +92,6 @@ export default function ThreeNpsPage() {
         onToggleAllStrings={actions.toggleAllStrings}
         onToggleShowAllNotes={actions.toggleShowAllNotes}
       />
-
-      <SystemHelp content={THREE_NPS_HELP} />
     </div>
   );
 }

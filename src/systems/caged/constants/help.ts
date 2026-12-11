@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const CAGED_HELP: HelpContent = {
   title: 'The CAGED system',
-  teaser: 'New to CAGED?',
   paragraphs: [
     'You already know the open chord shapes C, A, G, E and D. CAGED is the observation that those same five shapes, slid up the neck and barred, give you every chord. A C chord played with the A shape is still a C chord, just higher up and in a different voicing.',
     'Play them in order and the shapes always come round in the same cycle: C, A, G, E, D, then back to C. They interlock, each one starting where the last one ends, so the five of them cover the whole fretboard. Learn the cycle for one chord and you have learned it for all of them.',

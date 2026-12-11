@@ -6,9 +6,7 @@
 import { useCallback } from 'react';
 import Kbd from '@/shared/components/Kbd';
 import { Panel } from '@/shared/components/PageLayout';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { keyName, relativeKey, stepKey } from '@/shared/utils/keys';
-import { FIFTHS_HELP } from '../constants/help';
 import { useFifthsKeyboard } from '../hooks/useFifthsKeyboard';
 import { useFifthsState } from '../hooks/useFifthsState';
 import ChordList from './ChordList';
@@ -33,9 +31,6 @@ export default function FifthsPage() {
       <div className="max-w-5xl mx-auto">
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           <div>
-            <h1 className="mb-4 text-center text-2xl sm:text-3xl font-medium text-gray-900 dark:text-gray-100">
-              Circle of fifths
-            </h1>
             <CircleWheel selected={musicalKey} onSelect={setMusicalKey} />
             <p className="hidden md:block mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
               <Kbd>←</Kbd> <Kbd>→</Kbd> one fifth · <Kbd>↑</Kbd> <Kbd>↓</Kbd> relative key
@@ -75,8 +70,6 @@ export default function FifthsPage() {
             <ChordList musicalKey={musicalKey} />
           </Panel>
         </div>
-
-        <SystemHelp content={FIFTHS_HELP} />
       </div>
     </div>
   );

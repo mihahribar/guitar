@@ -4,7 +4,8 @@ import ThemeToggle from '../theme/ThemeToggle';
 import HandednessToggle from '../handedness/HandednessToggle';
 import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';
 import { useNavigation } from './navigationContext';
-import { initialSidebarCollapsed, labelForPage, NAV_GROUPS } from './navItems';
+import { initialSidebarCollapsed, NAV_GROUPS } from './navItems';
+import PageHeading from './PageHeading';
 import type { AppPage } from './pages';
 
 const SIDEBAR_STORAGE_KEY = 'guitar-app-sidebar-collapsed';
@@ -177,9 +178,7 @@ export default function AppNavigation() {
         >
           <MenuIcon path={ICON_MENU} />
         </button>
-        <p className="flex-1 font-medium text-gray-800 dark:text-gray-100" aria-live="polite">
-          {labelForPage(currentPage)}
-        </p>
+        <PageHeading />
       </header>
 
       {/* Mobile: drawer */}

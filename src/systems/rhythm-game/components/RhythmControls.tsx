@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import Toolbar from '@/shared/components/Toolbar';
+import InfoDetails from '@/shared/components/InfoDetails';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { clampBpm, MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
@@ -264,12 +265,21 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
       <Toolbar
         label="Sound options"
         details={
-          <div className="space-y-1">
-            <p>Set your tempo with the BPM input, then click Start to begin.</p>
-            <p>Enable "Play Notes" to hear the subdivision notes for each pattern.</p>
-            <p>Enable "Play Metronome" to hear a click on each beat.</p>
+          <>
+            <InfoDetails
+              controls={[
+                {
+                  name: 'Random Change',
+                  on: randomChangeMode,
+                  text: 'Swaps one panel for a random pattern every bar.',
+                },
+                { name: 'Play Notes', on: playAudio, text: 'Plays the notes of each pattern.' },
+                { name: 'Play Metronome', on: playMetronome, text: 'Clicks on each beat.' },
+              ]}
+              notes={['Set the tempo with the BPM input, then press Start.']}
+            />
             <ShortcutList groups={SHORTCUTS} />
-          </div>
+          </>
         }
       >
         <ToolbarToggle

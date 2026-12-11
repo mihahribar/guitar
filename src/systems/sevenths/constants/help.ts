@@ -6,7 +6,6 @@ import type { HelpContent } from '@/shared/types/help';
 
 export const SEVENTHS_HELP: HelpContent = {
   title: 'Seventh chords',
-  teaser: 'New to seventh chords?',
   paragraphs: [
     'A seventh chord is a triad with one more note on top: the seventh. Played one note per string, it becomes a compact four-string shape you can move anywhere, and these shapes carry most jazz and blues rhythm playing.',
     'Stacking the four notes as closely as possible makes an awkward stretch on guitar, so one note moves down an octave. Drop the second-highest note and you get a drop 2 shape on four neighbouring strings (ADGB, DGBE); drop the third-highest and you get a drop 3 shape that skips the A string (E·DGB). Each shape has four inversions, one for each chord tone in the bass, and they follow each other up the neck.',

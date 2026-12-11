@@ -5,13 +5,13 @@
 import type { CSSProperties } from 'react';
 import { InfoButton, InfoOverlay } from '@/shared/components/InfoOverlay';
 import { useInfoOverlay } from '@/shared/hooks/infoOverlay';
-import { PageTitle, Panel } from '@/shared/components/PageLayout';
+import { Panel } from '@/shared/components/PageLayout';
+import InfoDetails from '@/shared/components/InfoDetails';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 import { MAX_BPM, MIN_BPM } from '@/shared/utils/tempo';
 import { NotationDisplay } from '@/shared/components/notation/NotationDisplay';
-import { METRONOME_CONSTANTS, METRONOME_HELP, SUBDIVISIONS } from '../constants';
+import { METRONOME_CONSTANTS, SUBDIVISIONS } from '../constants';
 import { useMetronome } from '../hooks/useMetronome';
 import { useTempoKeyboard } from '@/shared/hooks/useTempoKeyboard';
 import { formatTimer, tempoMarking } from '../utils/metronome';
@@ -101,8 +101,6 @@ export default function MetronomePage() {
   return (
     <div className="py-8 px-4">
       <div className="max-w-xl mx-auto">
-        <PageTitle title="Metronome" />
-
         <Panel label="Tempo">
           {/* Beat lights, which also set the bar: − and + change its length, and the
               first light turns the stress on and off. The stressed first beat is larger. */}
@@ -296,9 +294,23 @@ export default function MetronomePage() {
               className="absolute right-0 top-0"
             />
             <InfoOverlay open={infoOpen} id={infoId} ref={infoOverlayRef}>
-              <p>
-                Tap the first light to stress the first beat, and − or + to change the bar length.
-              </p>
+              <InfoDetails
+                controlsTitle="Controls"
+                controls={[
+                  {
+                    name: 'First light',
+                    on: accentFirst,
+                    text: 'Tap it to stress the first beat of each bar.',
+                  },
+                  {
+                    name: '− and +',
+                    mark: <StepIcon plus />,
+                    text: 'Change the number of beats in a bar.',
+                  },
+                  { name: 'Tap', text: 'Tap along to set the tempo.' },
+                  { name: 'Timer', on: timerEnabled, text: 'Stops the click after a set time.' },
+                ]}
+              />
               <ShortcutList groups={SHORTCUTS} />
             </InfoOverlay>
           </div>
@@ -340,8 +352,6 @@ export default function MetronomePage() {
             })}
           </div>
         </fieldset>
-
-        <SystemHelp content={METRONOME_HELP} />
       </div>
     </div>
   );

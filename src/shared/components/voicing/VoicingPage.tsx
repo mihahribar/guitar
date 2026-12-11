@@ -1,5 +1,4 @@
 import FretboardDisplay from '../FretboardDisplay';
-import SystemHelp from '../SystemHelp';
 import { useSelectionKeyboard } from '../../hooks/useSelectionKeyboard';
 import { useVoicingLogic } from '../../hooks/useVoicingLogic';
 import { useVoicingState } from '../../hooks/useVoicingState';
@@ -90,8 +89,6 @@ export default function VoicingPage<Q extends string, I extends number, S extend
         onToggleWholeNeck={actions.toggleWholeNeck}
         onToggleShowAllNotes={actions.toggleShowAllNotes}
       />
-
-      <SystemHelp content={system.help} />
     </div>
   );
 }

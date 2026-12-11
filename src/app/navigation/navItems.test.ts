@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialSidebarCollapsed, labelForPage, NAV_GROUPS } from './navItems';
+import { initialSidebarCollapsed, NAV_GROUPS, titleForPage } from './navItems';
 import { APP_PAGES } from './pages';
 
 describe('NAV_GROUPS', () => {
@@ -8,8 +8,8 @@ describe('NAV_GROUPS', () => {
     expect([...pages].sort()).toEqual([...APP_PAGES].sort());
   });
 
-  it('gives each page a label for the mobile top bar', () => {
-    expect(labelForPage('sevenths')).toBe('7ths');
+  it('titles each page with its group and label', () => {
+    expect(titleForPage('sevenths')).toEqual({ group: 'Voicings', label: '7ths' });
   });
 });
 

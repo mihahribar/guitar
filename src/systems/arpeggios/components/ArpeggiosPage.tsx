@@ -1,7 +1,5 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { ARPEGGIOS_HELP } from '../constants/help';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { useArpeggiosLogic } from '../hooks/useArpeggiosLogic';
@@ -80,8 +78,6 @@ export default function ArpeggiosPage() {
         onToggleWholeNeck={actions.toggleWholeNeck}
         onToggleShowAllNotes={actions.toggleShowAllNotes}
       />
-
-      <SystemHelp content={ARPEGGIOS_HELP} />
     </div>
   );
 }

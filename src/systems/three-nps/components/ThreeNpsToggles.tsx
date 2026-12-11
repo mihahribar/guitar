@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import ToolbarToggle from '@/shared/components/ToolbarToggle';
 import { AllNotesSwitch, WholeNeckSwitch } from '@/shared/components/ViewSwitches';
-import SelectionLegend from '@/shared/components/SelectionLegend';
+import InfoDetails, { NoteMark, type LegendRow } from '@/shared/components/InfoDetails';
+import { NOTE_NAME_ROW, patternRows } from '@/shared/components/neckLegend';
 import type { StringIndex } from '@/shared/types/core';
 import { NOTE_NAMES, STRING_NAMES } from '@/shared/utils/musicTheory';
 import { G_B_LOW_STRING, MODES, STRING_PAIRS } from '../constants';
@@ -45,6 +46,52 @@ function ThreeNpsToggles({
   const soloDegree = degrees.length === 1 ? degrees[0] : undefined;
   const allSelected = degrees.length === MODES.length;
   const shapeNoun = allStrings ? 'position' : 'domino';
+  const firstColor = MODES[degrees[0]].color;
+
+  const legend: LegendRow[] = [
+    soloDegree !== undefined
+      ? {
+          key: 'root',
+          mark: <NoteMark colors={[firstColor]} label="M" ring="key" />,
+          name: 'Mode tonic',
+          text: `${modeRootName(soloDegree)}, where ${MODES[soloDegree].name} starts`,
+        }
+      : {
+          key: 'root',
+          mark: <NoteMark colors={[firstColor]} label="R" ring="key" />,
+          name: 'Root',
+          text: `${rootName}, the key`,
+        },
+    {
+      key: 'note',
+      mark: <NoteMark colors={[firstColor]} />,
+      name: 'Scale note',
+      text: `of ${rootName} major`,
+    },
+    {
+      key: 'open',
+      mark: <NoteMark colors={[firstColor]} label="E" />,
+      name: 'Open string',
+      text: 'named by its letter',
+    },
+    ...patternRows(
+      'Modes',
+      degrees.map((degree) => ({
+        name: `${modeRootName(degree)} ${MODES[degree].name}`,
+        color: MODES[degree].color,
+      }))
+    ),
+    ...(showAllNotes ? [NOTE_NAME_ROW] : []),
+  ];
+
+  const notes = [
+    allStrings
+      ? 'A position is 3 notes on every string, named after the mode it starts on the low E string.'
+      : 'A domino is 6 scale notes in a row, 3 on each of two strings.',
+    ...(crossesGB
+      ? ['G and B are a major third apart, so the upper string shifts up one fret.']
+      : []),
+  ];
 
   return (
     <TogglesPanel
@@ -66,6 +113,7 @@ function ThreeNpsToggles({
         {
           label: 'Modes',
           shortcuts: [
+            { keys: ['click'], action: 'stack a mode' },
             { keys: ['1-7'], action: 'toggle a mode' },
             { keys: ['⇧ click', '⇧1-7'], action: 'only that one' },
             { keys: ['0'], action: 'all modes' },
@@ -103,37 +151,18 @@ function ThreeNpsToggles({
         </>
       }
     >
-      <div className="space-y-1">
-        <p>
-          {allStrings
-            ? 'Full 3-notes-per-string position, named after the mode it starts on the low E string'
-            : 'Domino: 6 consecutive scale notes, 3 per string'}
-        </p>
-        {crossesGB && (
-          <p className="text-xs">
-            G–B strings are a major third apart: the upper string shifts up one fret
-          </p>
-        )}
-        <p className="text-xs">
-          {wholeNeck
-            ? `Every ${shapeNoun} of the selected modes, all the way up the neck`
-            : `One ${shapeNoun} per selected mode. ←→ walks them along the neck together`}
-        </p>
-        <p className="text-xs">
-          {soloDegree !== undefined
-            ? `M marks the ${modeRootName(soloDegree)} tonic`
-            : `R marks the ${rootName} root`}
-        </p>
-      </div>
-
-      <SelectionLegend
-        items={degrees.map((degree) => ({
-          key: degree,
-          color: MODES[degree].color,
-          label: `${modeRootName(degree)} ${MODES[degree].name}`,
-        }))}
-        ariaLabel="Selected mode colours"
-        nouns="patterns"
+      <InfoDetails
+        legend={legend}
+        notes={notes}
+        controls={[
+          {
+            name: 'Whole Neck',
+            on: wholeNeck,
+            text: `Every ${shapeNoun} of the selected modes, up the neck.`,
+          },
+          { name: 'All Strings', on: allStrings, text: 'Full positions, not dominoes.' },
+          { name: 'All Notes', on: showAllNotes, text: 'Every note name.' },
+        ]}
       />
     </TogglesPanel>
   );

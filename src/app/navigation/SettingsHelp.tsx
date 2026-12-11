@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import Modal from '@/shared/components/Modal';
+import { InfoIcon } from '@/shared/components/InfoOverlay';
 import { ShareIcon } from './ShareButton';
 import { NeckIcon } from '../handedness/HandednessToggle';
 import { MoonIcon, SunIcon } from '../theme/ThemeToggle';
 
-/** The ? next to the share, theme and handedness buttons */
+/** The ⓘ next to the share, theme and handedness buttons */
 export function SettingsHelpButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -14,25 +15,7 @@ export function SettingsHelpButton({ onClick }: { onClick: () => void }) {
       aria-label="What these buttons do"
       title="What these buttons do"
     >
-      <svg
-        aria-hidden="true"
-        className="w-5 h-5 text-gray-800 dark:text-gray-200"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        {/* The ? at three quarters size inside a full circle; its stroke is widened
-            by the same factor, so it draws as thick as the circle */}
-        <path
-          transform="translate(12 12) scale(0.75) translate(-12 -12)"
-          strokeWidth={2 / 0.75}
-          d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01"
-        />
-      </svg>
+      <InfoIcon className="w-5 h-5 text-gray-800 dark:text-gray-200" strokeWidth={2} />
     </button>
   );
 }

@@ -1,8 +1,6 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import SystemHelp from '@/shared/components/SystemHelp';
 import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
-import { PROGRESSIONS_HELP } from '../constants/help';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
 import { useProgressionLogic } from '../hooks/useProgressionLogic';
 import { useProgressionState } from '../hooks/useProgressionState';
@@ -11,6 +9,8 @@ import { KEY_NAMES } from '@/shared/utils/keys';
 import ProgressionControls from './ProgressionControls';
 import ProgressionEditor from './ProgressionEditor';
 import ProgressionToolbar from './ProgressionToolbar';
+import { NoteMark } from '@/shared/components/InfoDetails';
+import { NOTE_NAME_ROW } from '@/shared/components/neckLegend';
 
 const never = () => false;
 
@@ -77,24 +77,29 @@ export default function ProgressionsPage() {
           />
         }
         legend={
-          isDraft ? undefined : (
-            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-              {inversions.map((kind) => (
-                <span key={kind.name} className="flex items-center gap-1.5">
-                  <span
-                    className="inline-block w-3.5 h-3.5 rounded-full"
-                    style={{ backgroundColor: kind.color }}
-                    aria-hidden
-                  />
-                  {kind.name}
-                </span>
-              ))}
-            </p>
-          )
+          isDraft || !currentChord
+            ? undefined
+            : [
+                {
+                  key: 'tones',
+                  mark: (
+                    <NoteMark
+                      colors={[inversions[current?.inversion ?? 0].color]}
+                      label={currentChord.info.toneLabels[0]}
+                    />
+                  ),
+                  name: currentChord.name,
+                  text: `each dot names its chord tone, ${currentChord.info.toneLabels.join(' ')}`,
+                },
+                ...inversions.map((kind) => ({
+                  key: kind.name,
+                  mark: <NoteMark colors={[kind.color]} />,
+                  name: kind.name,
+                })),
+                ...(state.showAllNotes ? [NOTE_NAME_ROW] : []),
+              ]
         }
       />
-
-      <SystemHelp content={PROGRESSIONS_HELP} />
     </div>
   );
 }
