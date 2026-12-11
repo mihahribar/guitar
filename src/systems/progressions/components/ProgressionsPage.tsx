@@ -8,6 +8,7 @@ import { PROGRESSIONS_HELP } from '../constants/help';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
 import { useProgressionLogic } from '../hooks/useProgressionLogic';
 import { useProgressionState } from '../hooks/useProgressionState';
+import ProgressionCaption from './ProgressionCaption';
 import { KEY_NAMES } from '@/shared/utils/keys';
 import ProgressionControls from './ProgressionControls';
 import ProgressionStrip from './ProgressionStrip';
@@ -23,6 +24,8 @@ export default function ProgressionsPage() {
   const { state, actions } = useProgressionState();
   const {
     chords,
+    inversions,
+    current,
     currentChord,
     nextChord,
     isDraft,
@@ -64,33 +67,45 @@ export default function ProgressionsPage() {
         scrollToFret={scrollToFret}
       />
 
-      <Toolbar label="View mode controls" joined>
+      <Toolbar
+        label="View mode controls"
+        joined
+        caption={
+          <ProgressionCaption
+            keyName={keyName}
+            chord={currentChord}
+            voicing={current}
+            inversions={inversions}
+          />
+        }
+        details={
+          isDraft ? undefined : (
+            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500" aria-hidden />
+                this chord
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="inline-block w-3.5 h-3.5 rounded-full border-2 border-dashed border-gray-500"
+                  aria-hidden
+                />
+                next chord
+              </span>
+              <span className="flex items-center gap-1.5 fretboard-rings">
+                <span
+                  className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500"
+                  style={{ boxShadow: '0 0 0 2px var(--ring-key)' }}
+                  aria-hidden
+                />
+                stays for the next chord
+              </span>
+            </p>
+          )
+        }
+      >
         <AllNotesSwitch checked={state.showAllNotes} onToggle={actions.toggleAllNotes} />
       </Toolbar>
-
-      {!isDraft && (
-        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs text-gray-600 dark:text-gray-400">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500" aria-hidden />
-            this chord
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span
-              className="inline-block w-3.5 h-3.5 rounded-full border-2 border-dashed border-gray-500"
-              aria-hidden
-            />
-            next chord
-          </span>
-          <span className="flex items-center gap-1.5 fretboard-rings">
-            <span
-              className="inline-block w-3.5 h-3.5 rounded-full bg-gray-500"
-              style={{ boxShadow: '0 0 0 2px var(--ring-key)' }}
-              aria-hidden
-            />
-            stays for the next chord
-          </span>
-        </p>
-      )}
 
       <SystemHelp content={PROGRESSIONS_HELP} />
     </div>
