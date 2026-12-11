@@ -29,7 +29,9 @@ export function useProgressionState() {
       setProgression: (degrees: readonly Degree[]) =>
         dispatch({ type: 'SET_PROGRESSION', payload: degrees }),
       appendDegree: (degree: Degree) => dispatch({ type: 'APPEND_DEGREE', payload: degree }),
-      removeLast: () => dispatch({ type: 'REMOVE_LAST' }),
+      removeAt: (index: number) => dispatch({ type: 'REMOVE_AT', payload: index }),
+      moveChord: (from: number, to: number) =>
+        dispatch({ type: 'MOVE_CHORD', payload: { from, to } }),
       clear: () => dispatch({ type: 'CLEAR' }),
       nextChord: () => dispatch({ type: 'NEXT_CHORD' }),
       previousChord: () => dispatch({ type: 'PREVIOUS_CHORD' }),

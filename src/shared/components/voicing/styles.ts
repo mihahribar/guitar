@@ -14,9 +14,6 @@ const segmentSurfaceClass = 'bg-gray-100 dark:bg-gray-800 rounded-lg p-1';
 /** The grey track a segmented switch's buttons sit in, full width on a phone */
 export const segmentTrackClass = `flex w-full sm:w-auto ${segmentSurfaceClass}`;
 
-/** A track with too many buttons for one phone row: a grid there, add `grid-cols-*` */
-export const segmentGridClass = `grid w-full sm:flex sm:w-auto sm:flex-wrap sm:justify-center ${segmentSurfaceClass}`;
-
 /**
  * The selects and switches at the top of a page. On a phone they form two
  * columns, a select beside the first switch, and a wide field takes a row of

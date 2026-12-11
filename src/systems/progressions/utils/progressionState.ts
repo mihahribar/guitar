@@ -53,7 +53,8 @@ export type ProgressionAction =
   | { type: 'SETS_DOWN' }
   | { type: 'SET_PROGRESSION'; payload: readonly Degree[] }
   | { type: 'APPEND_DEGREE'; payload: Degree }
-  | { type: 'REMOVE_LAST' }
+  | { type: 'REMOVE_AT'; payload: number }
+  | { type: 'MOVE_CHORD'; payload: { from: number; to: number } }
   | { type: 'CLEAR' }
   | { type: 'NEXT_CHORD' }
   | { type: 'PREVIOUS_CHORD' }
@@ -146,13 +147,31 @@ export function progressionReducer(
     case 'APPEND_DEGREE':
       if (count >= MAX_CHORDS) return state;
       return snapStart({ ...state, degrees: [...state.degrees, action.payload] });
-    case 'REMOVE_LAST':
-      if (count === 0) return state;
-      return {
+    case 'REMOVE_AT': {
+      const index = action.payload;
+      if (index < 0 || index >= count) return state;
+      const degrees = state.degrees.filter((_, i) => i !== index);
+      // The chord on the neck stays on the neck; removing it shows the one that took its place
+      const step = index < state.step ? state.step - 1 : state.step;
+      return snapStart({
         ...state,
-        degrees: state.degrees.slice(0, -1),
-        step: Math.max(0, Math.min(state.step, count - 2)),
-      };
+        degrees,
+        step: Math.max(0, Math.min(step, degrees.length - 1)),
+      });
+    }
+    case 'MOVE_CHORD': {
+      const { from, to } = action.payload;
+      if (from === to || from < 0 || from >= count || to < 0 || to >= count) return state;
+      const degrees = [...state.degrees];
+      const [moved] = degrees.splice(from, 1);
+      degrees.splice(to, 0, moved);
+      // The chord on the neck keeps being shown wherever it ends up
+      let step = state.step;
+      if (step === from) step = to;
+      else if (from < step && to >= step) step -= 1;
+      else if (from > step && to <= step) step += 1;
+      return snapStart({ ...state, degrees, step });
+    }
     case 'CLEAR':
       return { ...state, degrees: [], step: 0 };
     case 'NEXT_CHORD':

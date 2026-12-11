@@ -99,15 +99,61 @@ describe('progressionReducer', () => {
     const state = run(
       initialProgression(),
       { type: 'GO_TO_CHORD', payload: 2 },
-      { type: 'REMOVE_LAST' }
+      { type: 'REMOVE_AT', payload: 2 }
     );
     expect(state).toMatchObject({ degrees: [2, 5], step: 1 });
     expect(
-      run(state, { type: 'REMOVE_LAST' }, { type: 'REMOVE_LAST' }, { type: 'REMOVE_LAST' })
+      run(
+        state,
+        { type: 'REMOVE_AT', payload: 1 },
+        { type: 'REMOVE_AT', payload: 0 },
+        { type: 'REMOVE_AT', payload: 0 }
+      )
     ).toMatchObject({
       degrees: [],
       step: 0,
     });
+  });
+
+  it('keeps the chord on the neck when an earlier chord is removed', () => {
+    const state = run(
+      initialProgression(),
+      { type: 'GO_TO_CHORD', payload: 2 },
+      { type: 'REMOVE_AT', payload: 0 }
+    );
+    expect(state).toMatchObject({ degrees: [5, 1], step: 1 });
+    // G is now the first chord, so the start moves to one of its voicings
+    expect(firstChordSequence(state).map((v) => v.position)).toContain(state.startFret);
+  });
+
+  it('ignores removing a chord that is not there', () => {
+    const state = initialProgression();
+    expect(run(state, { type: 'REMOVE_AT', payload: 3 })).toBe(state);
+    expect(run(state, { type: 'REMOVE_AT', payload: -1 })).toBe(state);
+  });
+
+  it('moves a chord, and the chord on the neck stays on the neck', () => {
+    const at = (step: number, from: number, to: number) =>
+      run(
+        initialProgression(),
+        { type: 'GO_TO_CHORD', payload: step },
+        { type: 'MOVE_CHORD', payload: { from, to } }
+      );
+    // ii-V-I: moving ii to the end gives V-I-ii
+    expect(at(0, 0, 2)).toMatchObject({ degrees: [5, 1, 2], step: 2 });
+    expect(at(1, 0, 2)).toMatchObject({ step: 0 });
+    expect(at(2, 0, 2)).toMatchObject({ step: 1 });
+    // ...and moving I to the front gives I-ii-V
+    expect(at(0, 2, 0)).toMatchObject({ degrees: [1, 2, 5], step: 1 });
+    expect(at(2, 2, 0)).toMatchObject({ step: 0 });
+    const moved = at(0, 2, 0);
+    expect(firstChordSequence(moved).map((v) => v.position)).toContain(moved.startFret);
+  });
+
+  it('ignores a move out of range or onto itself', () => {
+    const state = initialProgression();
+    expect(run(state, { type: 'MOVE_CHORD', payload: { from: 1, to: 1 } })).toBe(state);
+    expect(run(state, { type: 'MOVE_CHORD', payload: { from: 0, to: 3 } })).toBe(state);
   });
 
   it('starts a preset on its first chord', () => {
