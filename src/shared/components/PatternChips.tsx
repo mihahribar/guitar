@@ -26,11 +26,18 @@ interface PatternChipsProps {
 }
 
 const chipClass =
-  'relative rounded-md text-white font-semibold transition-[opacity,transform] duration-150 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 cursor-pointer';
+  'relative overflow-hidden rounded-md font-semibold transition-[background-color,color,transform] duration-150 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 cursor-pointer';
 /** A selected chip: full colour, ringed in ink a hairline off its edge */
 const activeClass =
   'ring-2 ring-gray-900 ring-offset-2 ring-offset-white dark:ring-gray-100 dark:ring-offset-gray-900';
-const idleClass = 'opacity-40 hover:opacity-75';
+/**
+ * Every pattern colour is light enough that dark ink beats white on it
+ * (#FF6B6B is 6.3:1 in gray-900 and 2.8:1 in white), in both themes
+ */
+const activeInkClass = 'text-gray-900';
+/** An idle chip: a plain surface with the pattern colour kept as a strip along the top */
+const idleClass =
+  'bg-white text-gray-600 ring-1 ring-inset ring-gray-900/10 hover:bg-gray-50 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-700 dark:hover:text-gray-100';
 
 /**
  * The multi-select pattern chips of CAGED, 3NPS, Arpeggios, Triads and 7ths,
@@ -73,20 +80,27 @@ export default function PatternChips({
               type="button"
               key={chip.id}
               onClick={(event) => (event.shiftKey ? onSolo(index) : onToggle(index))}
-              className={`${chipClass} w-full ${chipSizeClass} ${chip.active ? activeClass : idleClass} ${
-                chip.active && activeCount === 1 ? 'cursor-default' : ''
-              }`}
-              style={{ backgroundColor: chip.color }}
+              className={`${chipClass} w-full ${chipSizeClass} ${
+                chip.active ? `${activeClass} ${activeInkClass}` : idleClass
+              } ${chip.active && activeCount === 1 ? 'cursor-default' : ''}`}
+              style={chip.active ? { backgroundColor: chip.color } : undefined}
               aria-pressed={chip.active}
               aria-label={chip.ariaLabel}
               title={chip.title}
             >
+              {!chip.active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1"
+                  style={{ backgroundColor: chip.color }}
+                />
+              )}
               {chip.sublabel === undefined ? (
                 chip.label
               ) : (
                 <>
-                  <div className="leading-none">{chip.label}</div>
-                  <div className="absolute bottom-0.5 right-1 text-[11px] leading-none opacity-90 font-mono tabular-nums">
+                  <div className="-translate-y-1 leading-none">{chip.label}</div>
+                  <div className="absolute bottom-0.5 right-1 text-xs font-normal leading-none font-mono tabular-nums">
                     {chip.sublabel}
                   </div>
                 </>
@@ -100,8 +114,8 @@ export default function PatternChips({
               onClick={all.onToggle}
               className={`${chipClass} w-full ${chipSizeClass} ${
                 all.active
-                  ? `bg-gray-900 dark:bg-gray-100 dark:text-gray-900 ${activeClass}`
-                  : 'bg-gray-400 dark:bg-gray-600 opacity-70 hover:opacity-100'
+                  ? `bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 ${activeClass}`
+                  : idleClass
               }`}
               aria-pressed={all.active}
               aria-label={all.active ? `Show one ${all.noun} only` : `Show all ${allNouns}`}

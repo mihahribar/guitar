@@ -49,8 +49,13 @@ export function segmentClass(active: boolean): string {
 /** The current chord in the progression strip, filled in ink */
 export const progressionActiveClass = 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';
 
-/** The neck card's fill and shadow, shared by the toolbar that continues it */
-export const neckCardClass = 'bg-amber-50 dark:bg-gray-800 shadow-sm';
+/**
+ * The neck card's fill, hairline and shadow, shared by the toolbar that continues it.
+ * The hairline is a ring, a box-shadow, so the clip-path that joins card and toolbar
+ * hides it along the seam the same way it hides the shadow
+ */
+export const neckCardClass =
+  'bg-amber-50 dark:bg-gray-800 shadow-sm ring-1 ring-gray-900/8 dark:ring-white/8';
 
 /** A button in a toolbar under the neck, or under Rhythm's and Metronome's controls */
 export const toolbarButtonClass =
