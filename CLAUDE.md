@@ -73,6 +73,6 @@ strings on the right, frets 21 to 1, high E still on top.
 
 ## Testing
 
-- Run `npm run lint`, `npm run knip` and `npm run test:run` before committing. CI runs these plus `npm run format:check` and the build, and does not deploy if any fail.
+- Run `npm run lint`, `npm run knip` and `npm run test:run` before committing. CI runs these plus `npm run format:check` and the build on every pull request, as the required `check` job, and again before each deploy from `main`.
 - Pure logic is tested: pattern builders and reducers are pure functions kept outside components so they can be tested directly.
 - Components are not: UI is verified by hand, in desktop and mobile layouts.
