@@ -85,11 +85,11 @@ function CAGEDNavigation({
           onNext={onNextPosition}
           chipSizeClass="w-10 h-10 text-sm"
         >
-          <span>Tap positions to stack them •</span>
+          <span>Tap positions to stack them ·</span>
           <Kbd>1-9</Kbd>
           <span>to toggle,</span>
           <Kbd>⇧1-9</Kbd>
-          <span>for one • walk the neck with</span>
+          <span>for one · walk the neck with</span>
           <Kbd>←→</Kbd>
         </PatternChips>
       </div>

@@ -83,9 +83,9 @@ export default function ProgressionStrip({
 
       <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
         <Kbd>←→</Kbd>
-        <span>step through the chords •</span>
+        <span>step through the chords ·</span>
         <Kbd>⇧←→</Kbd>
-        <span>move the starting chord •</span>
+        <span>move the starting chord ·</span>
         <Kbd>↑↓</Kbd>
         <span>change strings</span>
       </div>

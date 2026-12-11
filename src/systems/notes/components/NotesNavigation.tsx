@@ -45,9 +45,9 @@ function NotesNavigation({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-          <span>Tap any fret to pick its note •</span>
+          <span>Tap any fret to pick its note ·</span>
           <Kbd>←→</Kbd>
-          <span>to move a semitone •</span>
+          <span>to move a semitone ·</span>
           <Kbd>N</Kbd>
           <span>for note names</span>
         </div>

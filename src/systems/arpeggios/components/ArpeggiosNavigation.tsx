@@ -107,14 +107,14 @@ function ArpeggiosNavigation({
           onNext={onNext}
           chipSizeClass="w-11 h-11 text-sm"
         >
-          <span>Tap shapes to stack them •</span>
+          <span>Tap shapes to stack them ·</span>
           <Kbd>1-5</Kbd>
           <span>to toggle,</span>
           <Kbd>⇧1-5</Kbd>
-          <span>for one •</span>
+          <span>for one ·</span>
           <span>walk the neck with</span>
           <Kbd>←→</Kbd>
-          <span>• change quality with</span>
+          <span>· change quality with</span>
           <Kbd>↑↓</Kbd>
         </PatternChips>
       </div>

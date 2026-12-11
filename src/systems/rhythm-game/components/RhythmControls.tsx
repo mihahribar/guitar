@@ -135,7 +135,7 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
           className={`
             flex-1 px-6 py-3 rounded-lg
             font-semibold text-white
-            transition-all duration-200
+            transition-colors duration-200
             focus:outline-none focus:ring-2 focus:ring-offset-2
             dark:focus:ring-offset-gray-900
             ${
@@ -269,11 +269,11 @@ export const RhythmControls: React.FC<RhythmControlsProps> = ({
 
       <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-4">
         <Kbd>Space</Kbd>
-        <span>to start or stop •</span>
+        <span>to start or stop ·</span>
         <Kbd>↑↓</Kbd>
         <span>to change tempo,</span>
         <Kbd>⇧↑↓</Kbd>
-        <span>by 10 •</span>
+        <span>by 10 ·</span>
         <Kbd>R</Kbd>
         <span>to randomize</span>
       </div>

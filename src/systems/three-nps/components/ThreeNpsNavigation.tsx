@@ -56,8 +56,10 @@ function ThreeNpsNavigation({
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400">Strings</span>
             {allStrings ? (
-              <div className="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium shadow-sm">
-                All Strings
+              <div className="rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+                <div className="rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-600 dark:text-white dark:shadow-none dark:ring-white/10">
+                  All Strings
+                </div>
               </div>
             ) : (
               <SegmentedSwitch
@@ -95,16 +97,16 @@ function ThreeNpsNavigation({
           onPrevious={onPrevious}
           onNext={onNext}
         >
-          <span>Tap modes to stack them •</span>
+          <span>Tap modes to stack them ·</span>
           <Kbd>1-7</Kbd>
           <span>to toggle,</span>
           <Kbd>⇧1-7</Kbd>
-          <span>for one •</span>
+          <span>for one ·</span>
           <span>walk the neck with</span>
           <Kbd>←→</Kbd>
           {!allStrings && (
             <>
-              <span>• change strings with</span>
+              <span>· change strings with</span>
               <Kbd>↑↓</Kbd>
             </>
           )}

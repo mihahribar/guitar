@@ -33,14 +33,14 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
         w-full aspect-square
         rounded-xl
         border-2
-        transition-all duration-150
+        transition-colors duration-150
         flex items-center justify-center
         cursor-pointer
         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
         dark:focus:ring-offset-gray-900
         ${
           isActive
-            ? 'bg-blue-100 dark:bg-blue-900 border-blue-500 dark:border-blue-400 shadow-lg scale-[1.02]'
+            ? 'bg-blue-100 dark:bg-blue-900 border-blue-500 dark:border-blue-400'
             : isChanged
               ? 'rhythm-panel-changed bg-amber-50 dark:bg-amber-950 border-amber-500 dark:border-amber-400'
               : 'bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -55,7 +55,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
       <span
         className={`
           absolute top-2 left-2
-          text-xs font-bold
+          text-xs font-semibold
           ${isActive ? 'text-blue-600 dark:text-blue-300' : 'text-gray-400 dark:text-gray-500'}
         `}
       >
@@ -76,7 +76,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({
       <span
         className={`
           absolute bottom-2 left-1/2 -translate-x-1/2
-          text-[10px] sm:text-xs
+          text-[11px] sm:text-xs
           truncate max-w-[90%]
           ${isActive ? 'text-blue-600 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400'}
         `}

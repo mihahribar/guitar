@@ -142,7 +142,7 @@ export const PatternSelector: React.FC<PatternSelectorProps> = ({
                       onClick={(event) => onSelect(pattern, event)}
                       className={`
                         p-3 rounded-lg
-                        border-2 transition-all
+                        border-2 transition-colors
                         flex flex-col items-center gap-2
                         ${
                           isSelected

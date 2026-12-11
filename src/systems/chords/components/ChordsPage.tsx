@@ -11,6 +11,7 @@ import { accidentals } from '@/shared/utils/accidentals';
 import type { ReactNode } from 'react';
 import ChordBox from './ChordBox';
 import Kbd from '@/shared/components/Kbd';
+import { Chevron } from '@/shared/components/NeckStepper';
 import { PageTitle, Panel } from '@/shared/components/PageLayout';
 import SystemHelp from '@/shared/components/SystemHelp';
 import { useHandedness } from '@/shared/hooks/handedness';
@@ -21,7 +22,7 @@ import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';
 
 const controlButton =
-  'px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+  'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-900/15 dark:ring-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 disabled:opacity-40 disabled:hover:bg-white dark:disabled:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -92,7 +93,8 @@ export default function ChordsPage() {
                       : 'Lower voicing'
                   }
                 >
-                  ◀ Lower
+                  <Chevron direction="left" />
+                  Lower
                 </button>
                 <button
                   type="button"
@@ -105,7 +107,8 @@ export default function ChordsPage() {
                       : 'Higher voicing'
                   }
                 >
-                  Higher ▶
+                  Higher
+                  <Chevron direction="right" />
                 </button>
               </div>
             </ControlGroup>
@@ -119,7 +122,8 @@ export default function ChordsPage() {
                   disabled={windowStart <= 1}
                   onClick={() => setWindowStart(windowStart - 1)}
                 >
-                  ▲ Toward the nut
+                  <Chevron direction="up" />
+                  Toward the nut
                 </button>
                 <button
                   type="button"
@@ -128,7 +132,8 @@ export default function ChordsPage() {
                   disabled={windowStart >= MAX_WINDOW_START}
                   onClick={() => setWindowStart(windowStart + 1)}
                 >
-                  ▼ Up the neck
+                  <Chevron direction="down" />
+                  Up the neck
                 </button>
                 {/* Mutes every string and keeps the window, so a new shape starts where the player is */}
                 <button
