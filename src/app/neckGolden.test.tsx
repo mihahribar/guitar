@@ -5,6 +5,7 @@ import { HandednessContext } from '@/shared/hooks/handedness';
 import { URL_WRITE_DELAY_MS } from '@/shared/hooks/useUrlSync';
 import ArpeggiosPage from '@/systems/arpeggios/components/ArpeggiosPage';
 import CAGEDVisualizer from '@/systems/caged/components/CAGEDVisualizer';
+import IntervalsPage from '@/systems/intervals/components/IntervalsPage';
 import NotesPage from '@/systems/notes/components/NotesPage';
 import ProgressionsPage from '@/systems/progressions/components/ProgressionsPage';
 import SeventhsPage from '@/systems/sevenths/components/SeventhsPage';
@@ -97,6 +98,9 @@ const CASES: Case[] = [
   },
   { page: 'notes', Component: NotesPage, query: '' },
   { page: 'notes', Component: NotesPage, query: 'key=F%23&notes=1' },
+  { page: 'intervals', Component: IntervalsPage, query: '' },
+  { page: 'intervals', Component: IntervalsPage, query: 'str=3&at=5&ints=3,5,7&q=minor&notes=1' },
+  { page: 'intervals', Component: IntervalsPage, query: 'str=6&at=8&ints=2,8', leftHanded: true },
 ];
 
 describe('neck golden tables', () => {

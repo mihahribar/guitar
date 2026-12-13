@@ -4,6 +4,7 @@ import { CAGED_HELP } from '@/systems/caged/constants/help';
 import { CHORDS_HELP } from '@/systems/chords/constants/help';
 import { FIFTHS_HELP } from '@/systems/fifths/constants/help';
 import { METRONOME_HELP } from '@/systems/metronome/constants/help';
+import { INTERVALS_HELP } from '@/systems/intervals/constants/help';
 import { NOTES_HELP } from '@/systems/notes/constants/help';
 import { PROGRESSIONS_HELP } from '@/systems/progressions/constants/help';
 import { RHYTHM_HELP } from '@/systems/rhythm-game/constants/help';
@@ -25,4 +26,5 @@ export const PAGE_HELP: Record<AppPage, HelpContent> = {
   rhythm: RHYTHM_HELP,
   metronome: METRONOME_HELP,
   notes: NOTES_HELP,
+  intervals: INTERVALS_HELP,
 };
