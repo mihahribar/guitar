@@ -1,0 +1,5 @@
+link: 
+grid: Guitar fretboard showing C major triad, Root position
+s0 f3 {text="5" aria="Pattern note 5 on E string, fret 3" style="background-color: rgb(84, 160, 255);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s1 f5 {text="3" aria="Pattern note 3 on B string, fret 5" style="background-color: rgb(84, 160, 255);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s2 f5 {text="R" aria="Key note R on G string, fret 5" style="background-color: rgb(84, 160, 255); box-shadow: 0 0 0 2px var(--ring-key);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}

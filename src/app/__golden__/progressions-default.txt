@@ -1,0 +1,5 @@
+link: 
+grid: Guitar fretboard in C major showing Dm (ii)
+s1 f3 {text="R" aria="Pattern note R on B string, fret 3, Dm" style="background-color: rgb(29, 209, 161);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s2 f2 {text="5" aria="Pattern note 5 on G string, fret 2, Dm" style="background-color: rgb(29, 209, 161);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s3 f3 {text="♭3" aria="Pattern note ♭3 on D string, fret 3, Dm" style="background-color: rgb(29, 209, 161);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}

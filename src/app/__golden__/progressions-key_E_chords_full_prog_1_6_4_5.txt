@@ -1,0 +1,8 @@
+link: ?key=E&chords=full&prog=1-6-4-5
+grid: Guitar fretboard in E major showing E (I)
+s0 open {text="R" aria="E string played open R, E" style="background-color: rgb(150, 206, 180);" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium shadow-sm fretboard-rings text-white"}
+s1 open {text="5" aria="B string played open 5, E" style="background-color: rgb(150, 206, 180);" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium shadow-sm fretboard-rings text-white"}
+s2 f1 {text="3" aria="Pattern note 3 on G string, fret 1, E" style="background-color: rgb(150, 206, 180);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s3 f2 {text="R" aria="Pattern note R on D string, fret 2, E" style="background-color: rgb(150, 206, 180);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s4 f2 {text="5" aria="Pattern note 5 on A string, fret 2, E" style="background-color: rgb(150, 206, 180);" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium shadow-sm fretboard-rings"}
+s5 open {text="R" aria="E string played open R, E" style="background-color: rgb(150, 206, 180);" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium shadow-sm fretboard-rings text-white"}
