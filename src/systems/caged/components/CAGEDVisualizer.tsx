@@ -1,20 +1,15 @@
 import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
-import { useCallback, useMemo } from 'react';
-import { useCAGEDLogic } from '../hooks/useCAGEDLogic';
+import { useMemo } from 'react';
 import { useCAGEDSequence } from '../hooks/useCAGEDSequence';
 import { useCAGEDState } from '../hooks/useCAGEDState';
 import CAGEDNavigation from './CAGEDNavigation';
 import ViewModeToggles from './ViewModeToggles';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
-import { NOTE_NAMES, getNoteAtFret } from '@/shared/utils/musicTheory';
-import { BLUE_NOTE } from '../constants/scales';
-import {
-  isInRanges,
-  pentatonicBoxRanges as boxRangesFor,
-  scaleKeysInBoxes,
-} from '../utils/scaleOverlay';
-import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
+import { NOTE_NAMES } from '@/shared/utils/musicTheory';
+import { buildNeckDots } from '@/shared/utils/neckDots';
+import { cagedNeckLayers } from '../utils/cagedNeck';
+import { centerFret, fretSpan } from '@/shared/utils/fretPositions';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 
 /**
@@ -37,7 +32,7 @@ import { expandShapeFrets } from '@/shared/utils/cagedPositions';
  * @stateManagement
  * Uses multiple custom hooks for separation of concerns:
  * - useCAGEDState: Global visualizer state (selected root, mode toggles)
- * - useCAGEDLogic: Music theory calculations and fretboard positioning
+ * - cagedNeckLayers: what the neck draws, built by buildNeckDots
  * - useCAGEDSequence: Dynamic chord sequence generation
  * - useSelectionKeyboard: the keyboard shortcuts the pattern pages share
  *
@@ -62,7 +57,6 @@ export default function CAGEDVisualizer() {
     selectedScale,
   } = state;
 
-  // Use custom hooks for music theory logic and calculations
   const rootName = NOTE_NAMES[root];
   const cagedSequence = useCAGEDSequence(root);
 
@@ -80,93 +74,31 @@ export default function CAGEDVisualizer() {
   // whole fretboard instead of boxing themselves around the selected shapes.
   const showAllShapes = selectedPositions.length >= cagedSequence.length;
 
-  const {
-    getShapesAtPosition,
-    createGradientStyle,
-    isPentatonicNote,
-    isBlueNote,
-    isScaleNote,
-    getNoteNameAtFret,
-    shouldShowNoteName,
-  } = useCAGEDLogic(root, chordQuality, selectedEntries, selectedScale);
-
-  // Check if a dot should be shown at this position
-  const shouldShowDot = useCallback(
-    (stringIndex: number, fretNumber: number) =>
-      getShapesAtPosition(stringIndex, fretNumber).length > 0,
-    [getShapesAtPosition]
-  );
-
-  // Get color/style for a dot at this position. A single shape gets its solid
-  // colour; notes shared by several selected shapes are split between them.
-  const getDotStyle = useCallback(
-    (stringIndex: number, fretNumber: number) =>
-      createGradientStyle(getShapesAtPosition(stringIndex, fretNumber)),
-    [getShapesAtPosition, createGradientStyle]
-  );
-
-  // Check if this is a root note. Any shown note whose pitch class matches the
-  // chord root is a root — this marks every octave of the root within a shape
-  // (e.g. the C shape carries the root on two strings), not just one.
-  const isRootNote = useCallback(
-    (stringIndex: number, fretNumber: number) => {
-      if (!shouldShowDot(stringIndex, fretNumber)) {
-        return false;
-      }
-      return getNoteAtFret(stringIndex, fretNumber) === root;
-    },
-    [shouldShowDot, root]
-  );
-
-  // Fret window of the pentatonic box belonging to each selected shape. The
-  // overlay shows the union, so stacking shapes stacks their boxes too.
-  // Null in the full-neck view, where the overlay covers every fret.
-  const pentatonicBoxRanges = useMemo(
-    () => (showAllShapes ? null : boxRangesFor(selectedEntries, chordQuality)),
-    [showAllShapes, selectedEntries, chordQuality]
-  );
-
-  // Check if a pentatonic dot should be shown at this position
-  const shouldShowPentatonicDot = useCallback(
-    (stringIndex: number, fretNumber: number) =>
-      isPentatonicNote(stringIndex, fretNumber) && isInRanges(fretNumber, pentatonicBoxRanges),
-    [isPentatonicNote, pentatonicBoxRanges]
-  );
-
-  // Label for the blue note (♭5 or ♭3), boxed exactly like the pentatonic
-  const getBlueNoteLabel = useCallback(
-    (stringIndex: number, fretNumber: number) =>
-      showPentatonic &&
-      showBlues &&
-      isBlueNote(stringIndex, fretNumber) &&
-      isInRanges(fretNumber, pentatonicBoxRanges)
-        ? BLUE_NOTE[chordQuality].label
-        : undefined,
-    [showPentatonic, showBlues, isBlueNote, pentatonicBoxRanges, chordQuality]
-  );
-
-  // The scale dots the selected boxes show, or null in the full-neck view,
-  // where the whole map is intended
-  const scaleDotKeys = useMemo(
-    () => (showAllShapes ? null : scaleKeysInBoxes(selectedEntries, chordQuality, isScaleNote)),
-    [showAllShapes, chordQuality, selectedEntries, isScaleNote]
-  );
-
-  // Check if a scale dot should be shown at this position
-  const shouldShowScaleDot = useCallback(
-    (stringIndex: number, fretNumber: number) => {
-      if (!isScaleNote(stringIndex, fretNumber)) {
-        return false;
-      }
-
-      // Full-neck view: all scale notes across the entire fretboard
-      if (!scaleDotKeys) {
-        return true;
-      }
-
-      return scaleDotKeys.has(fretKey(stringIndex, fretNumber));
-    },
-    [isScaleNote, scaleDotKeys]
+  // What the neck draws: the selected shapes and the overlays that are on
+  const neck = useMemo(
+    () =>
+      buildNeckDots(
+        cagedNeckLayers({
+          root,
+          chordQuality,
+          entries: selectedEntries,
+          showAllShapes,
+          showPentatonic,
+          showBlues,
+          showScale,
+          selectedScale,
+        })
+      ),
+    [
+      root,
+      chordQuality,
+      selectedEntries,
+      showAllShapes,
+      showPentatonic,
+      showBlues,
+      showScale,
+      selectedScale,
+    ]
   );
 
   // The frets spanned by the selected shapes, named under the neck and used as the
@@ -217,19 +149,10 @@ export default function CAGEDVisualizer() {
 
       <FretboardDisplay
         joined
-        showOverlay={showPentatonic}
+        neck={neck}
         showNoteNames={showAllNotes}
-        shouldShowDot={shouldShowDot}
-        getDotStyle={getDotStyle}
-        isKeyNote={isRootNote}
-        shouldShowOverlayDot={shouldShowPentatonicDot}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
-        showScaleOverlay={showScale}
-        shouldShowScaleDot={shouldShowScaleDot}
         ariaLabel={`Guitar fretboard showing ${rootName} ${chordQuality} chord — ${selectionLabel}`}
         scrollToFret={activeCenterFret}
-        getAccentLabel={getBlueNoteLabel}
       />
 
       <ViewModeToggles
