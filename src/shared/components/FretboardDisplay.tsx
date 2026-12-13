@@ -1,6 +1,9 @@
 import { memo, useEffect, useRef } from 'react';
 import type { StringIndex, FretNumber } from '../types/core';
-import { STRING_NAMES } from '../utils/musicTheory';
+import { STRING_NAMES, getNoteNameAtFret, shouldShowNoteName } from '../utils/musicTheory';
+import { fretKey } from '../utils/fretPositions';
+import type { NeckDot } from '../utils/neckDots';
+import { createSplitColorStyle } from '../utils/splitColor';
 import { UI_CONSTANTS } from '../constants/fretboard';
 import { useHandedness } from '../hooks/handedness';
 import { fretCenterX, fretOrder } from '../utils/handedness';
@@ -10,25 +13,30 @@ import { neckCardClass } from './voicing/styles';
  * Props interface for shared FretboardDisplay component
  */
 interface FretboardDisplayProps {
+  /**
+   * What to draw at each position, from `buildNeckDots`. Given, it replaces the
+   * per-position callbacks below, which go once every page passes it.
+   */
+  neck?: ReadonlyMap<string, NeckDot>;
   /** Whether to overlay additional scale/pattern information */
   showOverlay?: boolean;
   /** Whether to display note names on natural notes */
   showNoteNames: boolean;
   /** Function to determine if a main dot should be shown at position */
-  shouldShowDot: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
+  shouldShowDot?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to get CSS styling for main dots (colors, gradients) */
-  getDotStyle: (
+  getDotStyle?: (
     stringIndex: StringIndex,
     fretNumber: FretNumber
   ) => React.CSSProperties | undefined;
   /** Function to check if position contains key notes (roots, etc.) */
-  isKeyNote: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
+  isKeyNote?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to determine if overlay dot should be shown at position */
   shouldShowOverlayDot?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to determine if note name should be displayed at position */
-  shouldShowNoteName: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
+  shouldShowNoteName?: (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
   /** Function to get note name string for specific position */
-  getNoteNameAtFret: (stringIndex: StringIndex, fretNumber: FretNumber) => string;
+  getNoteNameAtFret?: (stringIndex: StringIndex, fretNumber: FretNumber) => string;
   /** Whether to show scale overlay dots */
   showScaleOverlay?: boolean;
   /** Function to determine if scale dot should be shown at position */
@@ -81,6 +89,82 @@ const NUT_SIDE_WIRE =
 const ACCENT_CLASSES =
   'border-2 border-blue-600 dark:border-blue-400 bg-blue-600/30 dark:bg-blue-400/30 text-blue-900 dark:text-blue-100';
 
+type Position = (stringIndex: StringIndex, fretNumber: FretNumber) => boolean;
+
+/** The per-position answers the drawing below asks for */
+interface CellSource {
+  showOverlay: boolean;
+  shouldShowDot: Position;
+  getDotStyle: (
+    stringIndex: StringIndex,
+    fretNumber: FretNumber
+  ) => React.CSSProperties | undefined;
+  isKeyNote: Position;
+  shouldShowOverlayDot?: Position;
+  showScaleOverlay: boolean;
+  shouldShowScaleDot?: Position;
+  getDotLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  /** Text drawn on a fret dot */
+  getDotText: (stringIndex: StringIndex, fretNumber: FretNumber) => string;
+  getDotDescription?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  getAccentLabel?: (stringIndex: StringIndex, fretNumber: FretNumber) => string | undefined;
+  getAccentName: (stringIndex: StringIndex, fretNumber: FretNumber) => string;
+}
+
+const never: Position = () => false;
+
+/** The answers read off a page's neck dots */
+function fromNeck(neck: ReadonlyMap<string, NeckDot>): CellSource {
+  const at = (si: StringIndex, fi: FretNumber) => neck.get(fretKey(si, fi));
+  const pattern = (si: StringIndex, fi: FretNumber) => {
+    const dot = at(si, fi);
+    return dot?.body === 'pattern' ? dot : undefined;
+  };
+  const accent = (si: StringIndex, fi: FretNumber) => {
+    const dot = at(si, fi);
+    return dot?.body === 'accent' ? dot : undefined;
+  };
+  return {
+    showOverlay: true,
+    shouldShowDot: (si, fi) => pattern(si, fi) !== undefined,
+    getDotStyle: (si, fi) => createSplitColorStyle(pattern(si, fi)?.colors ?? []),
+    isKeyNote: (si, fi) => at(si, fi)?.rings.key ?? false,
+    shouldShowOverlayDot: (si, fi) => {
+      const dot = at(si, fi);
+      return dot?.body === 'overlay' || (dot?.rings.overlay ?? false);
+    },
+    showScaleOverlay: true,
+    shouldShowScaleDot: (si, fi) => {
+      const dot = at(si, fi);
+      return dot?.body === 'scale' || (dot?.rings.scale ?? false);
+    },
+    getDotLabel: (si, fi) => pattern(si, fi)?.label,
+    getDotText: (si, fi) => pattern(si, fi)?.text ?? '',
+    getDotDescription: (si, fi) => pattern(si, fi)?.description,
+    getAccentLabel: (si, fi) => accent(si, fi)?.label,
+    getAccentName: (si, fi) => accent(si, fi)?.name ?? '',
+  };
+}
+
+/** The answers as a page passes them one callback at a time */
+function fromCallbacks(props: FretboardDisplayProps): CellSource {
+  const { getDotLabel, isKeyNote = never, keyNoteIndicator = 'R' } = props;
+  return {
+    showOverlay: props.showOverlay ?? false,
+    shouldShowDot: props.shouldShowDot ?? never,
+    getDotStyle: props.getDotStyle ?? (() => undefined),
+    isKeyNote,
+    shouldShowOverlayDot: props.shouldShowOverlayDot,
+    showScaleOverlay: props.showScaleOverlay ?? false,
+    shouldShowScaleDot: props.shouldShowScaleDot,
+    getDotLabel,
+    getDotText: (si, fi) => getDotLabel?.(si, fi) ?? (isKeyNote(si, fi) ? keyNoteIndicator : ''),
+    getDotDescription: props.getDotDescription,
+    getAccentLabel: props.getAccentLabel,
+    getAccentName: () => 'Blue note',
+  };
+}
+
 /**
  * Shared guitar fretboard display component for all learning systems
  *
@@ -109,26 +193,22 @@ const ACCENT_CLASSES =
  * - Minimal DOM updates through conditional rendering of overlays
  * - Efficient iteration over fixed fretboard dimensions (6 strings × 21 frets)
  */
-function FretboardDisplay({
-  showOverlay = false,
-  showNoteNames,
-  shouldShowDot,
-  getDotStyle,
-  isKeyNote,
-  shouldShowOverlayDot,
-  shouldShowNoteName,
-  getNoteNameAtFret,
-  showScaleOverlay = false,
-  shouldShowScaleDot,
-  ariaLabel,
-  keyNoteIndicator = 'R',
-  getDotLabel,
-  getDotDescription,
-  scrollToFret,
-  getAccentLabel,
-  onFretSelect,
-  joined = false,
-}: FretboardDisplayProps) {
+function FretboardDisplay(props: FretboardDisplayProps) {
+  const { showNoteNames, ariaLabel, scrollToFret, onFretSelect, joined = false } = props;
+  const {
+    showOverlay,
+    shouldShowDot,
+    getDotStyle,
+    isKeyNote,
+    shouldShowOverlayDot,
+    showScaleOverlay,
+    shouldShowScaleDot,
+    getDotLabel,
+    getDotText,
+    getDotDescription,
+    getAccentLabel,
+    getAccentName,
+  } = props.neck ? fromNeck(props.neck) : fromCallbacks(props);
   /** The dot's description as a suffix for its aria-label, or nothing */
   const describe = (si: StringIndex, fi: FretNumber) => {
     const description = getDotDescription?.(si, fi);
@@ -223,7 +303,7 @@ function FretboardDisplay({
         <span
           className={`${badgeBase} ${ACCENT_CLASSES}`}
           style={ringShadow ? { boxShadow: ringShadow } : undefined}
-          aria-label={`${openLabel} (blue note ${accentLabel})`}
+          aria-label={`${openLabel} (${getAccentName(si, 0).toLowerCase()} ${accentLabel})`}
         >
           {stringName}
         </span>
@@ -276,7 +356,7 @@ function FretboardDisplay({
           style={ringShadow ? { ...baseStyle, boxShadow: ringShadow } : baseStyle}
           aria-label={`${isKey ? 'Key note' : 'Pattern note'}${dotLabel ? ` ${dotLabel}` : ''}${isPent ? ' (also overlay note)' : ''}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}${describe(si, fi)}`}
         >
-          {dotLabel ?? (isKey ? keyNoteIndicator : '')}
+          {getDotText(si, fi)}
         </div>
       );
     } else if (accentLabel) {
@@ -286,7 +366,7 @@ function FretboardDisplay({
         <div
           className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold fretboard-rings ${ACCENT_CLASSES}`}
           style={ringShadow ? { boxShadow: ringShadow } : undefined}
-          aria-label={`Blue note ${accentLabel}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
+          aria-label={`${getAccentName(si, fi)} ${accentLabel}${isScale ? ' (also scale note)' : ''} on ${stringName} string, ${fretLabel}`}
         >
           {accentLabel}
         </div>
