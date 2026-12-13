@@ -4,6 +4,7 @@ import { CAGED_HELP } from '@/systems/caged/constants/help';
 import { CHORDS_HELP } from '@/systems/chords/constants/help';
 import { FIFTHS_HELP } from '@/systems/fifths/constants/help';
 import { METRONOME_HELP } from '@/systems/metronome/constants/help';
+import { FIND_NOTES_HELP } from '@/systems/find-notes/constants/help';
 import { INTERVALS_HELP } from '@/systems/intervals/constants/help';
 import { NOTES_HELP } from '@/systems/notes/constants/help';
 import { PROGRESSIONS_HELP } from '@/systems/progressions/constants/help';
@@ -27,4 +28,5 @@ export const PAGE_HELP: Record<AppPage, HelpContent> = {
   metronome: METRONOME_HELP,
   notes: NOTES_HELP,
   intervals: INTERVALS_HELP,
+  find: FIND_NOTES_HELP,
 };
