@@ -63,6 +63,11 @@ const PAGES: Record<AppPage, { Component: ComponentType; name: string; loading: 
     name: 'NotesPage',
     loading: 'Loading notes...',
   },
+  intervals: {
+    Component: lazy(() => import('@/systems/intervals/components/IntervalsPage')),
+    name: 'IntervalsPage',
+    loading: 'Loading intervals...',
+  },
 };
 
 function AppContent() {
