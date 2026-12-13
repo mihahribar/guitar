@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
@@ -6,7 +5,6 @@ import { sortByOrder, visibleByAnchor } from '@/shared/utils/anchoredSelection';
 import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
 import { STANDARD_TUNING, getNoteAtFret } from '@/shared/utils/musicTheory';
-import { createSplitColorStyle } from '@/shared/utils/splitColor';
 import { chordToneLabel } from '@/shared/utils/voicings';
 import { ARPEGGIO_TYPES, type ArpeggioType } from '../constants/types';
 import type { ArpeggioNote, ArpeggioPosition } from '../types';
@@ -95,9 +93,4 @@ export function buildPositionMap(positions: readonly ArpeggioPosition[]): Map<st
     }
   }
   return map;
-}
-
-/** Solid colour for one shape, hard-edged stripes for notes shared by several */
-export function createShapeStyle(shapes: readonly ChordType[]): CSSProperties | undefined {
-  return createSplitColorStyle(shapes.map((shape) => CAGED_SHAPE_DATA[shape].color));
 }
