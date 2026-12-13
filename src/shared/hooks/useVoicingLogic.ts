@@ -1,13 +1,12 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { VoicingSelection, VoicingSystem } from '../types/voicing';
-import { centerFret, fretKey, fretSpan } from '../utils/fretPositions';
+import { centerFret, coverageMap, fretSpan } from '../utils/fretPositions';
 import { getNoteAtFret } from '../utils/musicTheory';
-import { createSplitColorStyle } from '../utils/splitColor';
-import { coverageMap } from '../utils/fretPositions';
+import { buildNeckDots, type PatternNote } from '../utils/neckDots';
 import { chordToneLabel, visibleVoicings } from '../utils/voicings';
 
 /**
- * Derived voicing data and fretboard callbacks for the current state.
+ * Derived voicing data and the neck to draw for the current state.
  */
 export function useVoicingLogic<Q extends string, I extends number, S extends string | number>(
   system: VoicingSystem<Q, I, S>,
@@ -27,39 +26,21 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
     [sequences, inversions, anchorFret, wholeNeck]
   );
 
-  const positionMap = useMemo(
-    () => coverageMap(voicings, (voicing) => voicing.inversion),
-    [voicings]
-  );
-
-  const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),
-    [positionMap]
-  );
-
-  const getDotStyle = useCallback(
-    (stringIndex: number, fret: number) =>
-      createSplitColorStyle(
-        (positionMap.get(fretKey(stringIndex, fret)) ?? []).map(
-          (inversion) => system.inversions[inversion].color
-        )
-      ),
-    [positionMap, system.inversions]
-  );
-
-  const getDotLabel = useCallback(
-    (stringIndex: number, fret: number) =>
-      shouldShowDot(stringIndex, fret)
-        ? chordToneLabel(system.qualities[quality], root, getNoteAtFret(stringIndex, fret))
-        : undefined,
-    [shouldShowDot, system.qualities, root, quality]
-  );
-
-  const isKeyNote = useCallback(
-    (stringIndex: number, fret: number) =>
-      shouldShowDot(stringIndex, fret) && getNoteAtFret(stringIndex, fret) === root,
-    [shouldShowDot, root]
-  );
+  // Every voicing note in its inversions' colours, labelled with its chord tone
+  const neck = useMemo(() => {
+    const pattern = new Map<string, PatternNote>();
+    const chord = system.qualities[quality];
+    for (const [key, ids] of coverageMap(voicings, (voicing) => voicing.inversion)) {
+      const [stringIndex, fret] = key.split('-').map(Number);
+      const pitchClass = getNoteAtFret(stringIndex, fret);
+      pattern.set(key, {
+        colors: ids.map((inversion) => system.inversions[inversion].color),
+        label: chordToneLabel(chord, root, pitchClass),
+        key: pitchClass === root ? 'R' : undefined,
+      });
+    }
+    return buildNeckDots({ pattern });
+  }, [voicings, system, quality, root]);
 
   const fretRange = useMemo(
     () => fretSpan(voicings.flatMap((voicing) => voicing.notes.map((note) => note.fret))),
@@ -70,10 +51,7 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
 
   return {
     fretRange,
-    shouldShowDot,
-    getDotStyle,
-    getDotLabel,
-    isKeyNote,
+    neck,
     scrollToFret,
   };
 }

@@ -3,7 +3,7 @@ import { useSelectionKeyboard } from '../../hooks/useSelectionKeyboard';
 import { useVoicingLogic } from '../../hooks/useVoicingLogic';
 import { useVoicingState } from '../../hooks/useVoicingState';
 import type { VoicingSystem } from '../../types/voicing';
-import { NOTE_NAMES, getNoteNameAtFret, shouldShowNoteName } from '../../utils/musicTheory';
+import { NOTE_NAMES } from '../../utils/musicTheory';
 import VoicingNavigation from './VoicingNavigation';
 import VoicingToggles from './VoicingToggles';
 
@@ -21,8 +21,7 @@ export default function VoicingPage<Q extends string, I extends number, S extend
 }) {
   const { state, actions } = useVoicingState(system);
   const { root, quality, stringSets, inversions, wholeNeck, showAllNotes } = state;
-  const { fretRange, shouldShowDot, getDotStyle, getDotLabel, isKeyNote, scrollToFret } =
-    useVoicingLogic(system, state);
+  const { fretRange, neck, scrollToFret } = useVoicingLogic(system, state);
 
   useSelectionKeyboard({
     count: system.inversions.length,
@@ -65,12 +64,7 @@ export default function VoicingPage<Q extends string, I extends number, S extend
       <FretboardDisplay
         joined
         showNoteNames={showAllNotes}
-        shouldShowDot={shouldShowDot}
-        getDotStyle={getDotStyle}
-        getDotLabel={getDotLabel}
-        isKeyNote={isKeyNote}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
+        neck={neck}
         ariaLabel={`Guitar fretboard showing ${rootName} ${selectionLabel}${
           wholeNeck ? ' along the whole neck' : ''
         }`}
