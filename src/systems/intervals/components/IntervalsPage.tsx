@@ -8,12 +8,7 @@ import TogglesPanel from '@/shared/components/TogglesPanel';
 import InfoDetails, { NoteMark, type LegendRow } from '@/shared/components/InfoDetails';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import { NOTE_NAME_ROW, patternRows } from '@/shared/components/neckLegend';
-import {
-  fieldClass,
-  fieldLabelClass,
-  fieldRowClass,
-  ROOT_COLOR,
-} from '@/shared/components/voicing/styles';
+import { fieldClass, fieldLabelClass, ROOT_COLOR } from '@/shared/components/voicing/styles';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import { accidentals } from '@/shared/utils/accidentals';
@@ -53,6 +48,12 @@ function describeIntervals(semitones: readonly number[]): string {
   const labels = semitones.map(intervalLabel);
   return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
 }
+
+/**
+ * Root, String and Quality share one row on a phone too. The root's arrows
+ * hide there, because the arrows beside the chips do the same.
+ */
+const controlsRowClass = 'flex flex-wrap items-start gap-x-2 gap-y-4 sm:justify-center sm:gap-6';
 
 /** Digits 2 to 8 toggle the interval with that number */
 const DIGIT_KEYS = Object.fromEntries(INTERVAL_NUMBERS.map((n) => [String(n.number), n.number]));
@@ -150,7 +151,7 @@ export default function IntervalsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:p-8">
       <div className="mb-6 flex flex-col gap-4">
-        <div className={fieldRowClass}>
+        <div className={controlsRowClass}>
           <div className={fieldClass}>
             <span className={fieldLabelClass}>Root</span>
             <NeckStepper
@@ -158,7 +159,7 @@ export default function IntervalsPage() {
               onUp={actions.nextRoot}
               downLabel="Move the root down a fret"
               upLabel="Move the root up a fret"
-              className="gap-2"
+              className="gap-2 [&>button]:hidden sm:[&>button]:block"
             >
               <PillSelect
                 value={rootPcOf(state)}
