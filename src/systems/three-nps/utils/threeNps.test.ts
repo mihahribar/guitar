@@ -4,7 +4,7 @@ import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { StringIndex } from '@/shared/types/core';
 import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
 import type { ModeDegree, NpsPattern } from '../types';
-import { buildPattern, buildSequence, createModeStyle, visiblePatterns } from './threeNps';
+import { buildPattern, buildSequence, visiblePatterns } from './threeNps';
 import {
   createInitialThreeNpsState,
   decodeThreeNps,
@@ -131,13 +131,11 @@ describe('buildSequence', () => {
   });
 });
 
-describe('coverageMap / createModeStyle', () => {
+describe('coverageMap', () => {
   it('collects every mode covering a position', () => {
     const map = coverageMap(buildSequence(C, { kind: 'pair', lowString: 5 }), (p) => p.degree);
     // E on low E string fret 12 belongs to Ionian (3rd), Dorian (2nd), Phrygian (1st)
     expect(map.get('5-12')).toEqual([0, 1, 2]);
-    expect(createModeStyle([0])).toHaveProperty('backgroundColor');
-    expect(createModeStyle([0, 1, 2])).toHaveProperty('background');
   });
 });
 
@@ -166,7 +164,6 @@ describe('visiblePatterns', () => {
     expect(map.get('5-8')).toEqual([0]);
     // Fret 10 belongs to both dominoes
     expect(map.get('5-10')).toEqual([0, 1]);
-    expect(createModeStyle(map.get('5-10') ?? [])).toHaveProperty('background');
   });
 });
 

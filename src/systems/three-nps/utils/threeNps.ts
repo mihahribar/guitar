@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { visibleByAnchor } from '@/shared/utils/anchoredSelection';
 import type { StringIndex } from '@/shared/types/core';
 import {
@@ -6,9 +5,8 @@ import {
   STANDARD_TUNING,
   absoluteOpenPitches,
 } from '@/shared/utils/musicTheory';
-import { createSplitColorStyle } from '@/shared/utils/splitColor';
 import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
-import { MODES, NOTES_PER_STRING } from '../constants';
+import { NOTES_PER_STRING } from '../constants';
 import type { ModeDegree, NpsNote, NpsPattern, NpsScope } from '../types';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
@@ -116,9 +114,4 @@ export function visiblePatterns(
     positionOf: (pattern) => pattern.startFret,
   });
   return patterns.length > 0 ? patterns : sequence.slice(0, 1);
-}
-
-/** Solid colour for one mode, hard-edged stripes for positions shared by several */
-export function createModeStyle(degrees: readonly ModeDegree[]): CSSProperties | undefined {
-  return createSplitColorStyle(degrees.map((degree) => MODES[degree].color));
 }

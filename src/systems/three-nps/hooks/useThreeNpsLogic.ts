@@ -1,12 +1,14 @@
-import { useCallback, useMemo } from 'react';
-import { centerFret, coverageMap, fretKey, fretSpan } from '@/shared/utils/fretPositions';
+import { useMemo } from 'react';
+import { centerFret, coverageMap, fretSpan } from '@/shared/utils/fretPositions';
+import { buildNeckDots, type PatternNote } from '@/shared/utils/neckDots';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import type { ThreeNpsState } from '../types';
-import { buildSequence, createModeStyle, modeRoot, visiblePatterns } from '../utils/threeNps';
+import { MODES } from '../constants';
+import { buildSequence, modeRoot, visiblePatterns } from '../utils/threeNps';
 import { getScope } from './useThreeNpsState';
 
 /**
- * Derived 3NPS data and fretboard callbacks for the current state.
+ * Derived 3NPS data and the neck to draw for the current state.
  */
 export function useThreeNpsLogic(state: ThreeNpsState) {
   const { root, lowString, degrees, anchorFret, wholeNeck, allStrings } = state;
@@ -21,31 +23,23 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
     [sequence, degrees, anchorFret, wholeNeck]
   );
 
-  const positionMap = useMemo(() => coverageMap(patterns, (pattern) => pattern.degree), [patterns]);
-
-  const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => positionMap.has(fretKey(stringIndex, fret)),
-    [positionMap]
-  );
-
-  const getDotStyle = useCallback(
-    (stringIndex: number, fret: number) =>
-      createModeStyle(positionMap.get(fretKey(stringIndex, fret)) ?? []),
-    [positionMap]
-  );
-
   /** One mode selected: mark its tonic (M). Several: no single tonic, mark the key root (R). */
   const soloDegree = degrees.length === 1 ? degrees[0] : undefined;
-
   const markedPitchClass = soloDegree === undefined ? root : modeRoot(root, soloDegree);
+  const keyMark = soloDegree === undefined ? 'R' : 'M';
 
-  const isKeyNote = useCallback(
-    (stringIndex: number, fret: number) =>
-      shouldShowDot(stringIndex, fret) && getNoteAtFret(stringIndex, fret) === markedPitchClass,
-    [shouldShowDot, markedPitchClass]
-  );
-
-  const keyNoteIndicator = soloDegree === undefined ? 'R' : 'M';
+  // Every pattern note in its modes' colours, the marked pitch as the key note
+  const neck = useMemo(() => {
+    const pattern = new Map<string, PatternNote>();
+    for (const [key, ids] of coverageMap(patterns, (p) => p.degree)) {
+      const [stringIndex, fret] = key.split('-').map(Number);
+      pattern.set(key, {
+        colors: ids.map((degree) => MODES[degree].color),
+        key: getNoteAtFret(stringIndex, fret) === markedPitchClass ? keyMark : undefined,
+      });
+    }
+    return buildNeckDots({ pattern });
+  }, [patterns, markedPitchClass, keyMark]);
 
   const fretRange = useMemo(
     () => fretSpan(patterns.flatMap((pattern) => pattern.notes.map((note) => note.fret))),
@@ -57,10 +51,7 @@ export function useThreeNpsLogic(state: ThreeNpsState) {
   return {
     soloDegree,
     fretRange,
-    shouldShowDot,
-    getDotStyle,
-    isKeyNote,
-    keyNoteIndicator,
+    neck,
     scrollToFret,
   };
 }
