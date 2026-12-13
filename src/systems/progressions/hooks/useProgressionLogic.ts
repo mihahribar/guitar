@@ -1,22 +1,15 @@
-import { useCallback, useMemo, type CSSProperties } from 'react';
+import { useMemo } from 'react';
 import type { Voicing } from '@/shared/types/voicing';
 import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
+import { buildNeckDots, type PatternNote } from '@/shared/utils/neckDots';
 import { FAMILIES } from '../system';
 import { chordInKey, type KeyChord } from '../utils/harmony';
 import { MIN_CHORDS, type ProgressionState } from '../utils/progressionState';
 import { voiceLeadLoop } from '../utils/voiceLeading';
 
-/** One dot on the fretboard and the part it plays */
-interface Dot {
-  /** Chord tone label, e.g. "R" or "♭7" */
-  label: string;
-  style: CSSProperties;
-  description: string;
-}
-
 /**
- * The voice-led progression and the fretboard callbacks: the current chord as
- * solid dots, coloured by inversion or CAGED shape.
+ * The voice-led progression and the neck to draw: the current chord as solid
+ * dots, coloured by inversion or CAGED shape.
  */
 export function useProgressionLogic(state: ProgressionState) {
   const { key, mode, family, degrees, stringSet, startFret, step } = state;
@@ -37,40 +30,20 @@ export function useProgressionLogic(state: ProgressionState) {
   const current = path[step];
   const currentChord = chords[step];
 
-  const dots = useMemo(() => {
-    const map = new Map<string, Dot>();
-    if (!current || !currentChord) return map;
-    for (const note of current.notes) {
-      map.set(fretKey(note.stringIndex, note.fret), {
-        label: currentChord.info.toneLabels[note.tone],
-        style: { backgroundColor: info.inversions[current.inversion].color },
-        description: currentChord.name,
-      });
+  // The current chord as solid dots in its inversion's or shape's colour, never ringed as key notes
+  const neck = useMemo(() => {
+    const pattern = new Map<string, PatternNote>();
+    if (current && currentChord) {
+      for (const note of current.notes) {
+        pattern.set(fretKey(note.stringIndex, note.fret), {
+          colors: [info.inversions[current.inversion].color],
+          label: currentChord.info.toneLabels[note.tone],
+          description: currentChord.name,
+        });
+      }
     }
-    return map;
+    return buildNeckDots({ pattern });
   }, [current, currentChord, info]);
-
-  const dot = useCallback(
-    (stringIndex: number, fret: number) => dots.get(fretKey(stringIndex, fret)),
-    [dots]
-  );
-
-  const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => dot(stringIndex, fret) !== undefined,
-    [dot]
-  );
-  const getDotStyle = useCallback(
-    (stringIndex: number, fret: number) => dot(stringIndex, fret)?.style,
-    [dot]
-  );
-  const getDotLabel = useCallback(
-    (stringIndex: number, fret: number) => dot(stringIndex, fret)?.label,
-    [dot]
-  );
-  const getDotDescription = useCallback(
-    (stringIndex: number, fret: number) => dot(stringIndex, fret)?.description,
-    [dot]
-  );
 
   const scrollToFret = useMemo(
     () => centerFret(fretSpan(current?.notes.map((note) => note.fret) ?? [])),
@@ -84,10 +57,7 @@ export function useProgressionLogic(state: ProgressionState) {
     current,
     currentChord,
     isDraft,
-    shouldShowDot,
-    getDotStyle,
-    getDotLabel,
-    getDotDescription,
+    neck,
     scrollToFret,
   };
 }

@@ -1,6 +1,5 @@
 import { accidentals } from '@/shared/utils/accidentals';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { useProgressionKeyboard } from '../hooks/useProgressionKeyboard';
 import { useProgressionLogic } from '../hooks/useProgressionLogic';
 import { useProgressionState } from '../hooks/useProgressionState';
@@ -12,8 +11,6 @@ import ProgressionToolbar from './ProgressionToolbar';
 import { NoteMark } from '@/shared/components/InfoDetails';
 import { NOTE_NAME_ROW } from '@/shared/components/neckLegend';
 
-const never = () => false;
-
 /**
  * Chords in a major or minor key, one at a time, coloured by inversion or, for full
  * chords, by CAGED shape. Each chord's voicing is chosen so the fingers move as little
@@ -21,19 +18,8 @@ const never = () => false;
  */
 export default function ProgressionsPage() {
   const { state, actions } = useProgressionState();
-  const {
-    chords,
-    inversions,
-    describe,
-    current,
-    currentChord,
-    isDraft,
-    shouldShowDot,
-    getDotStyle,
-    getDotLabel,
-    getDotDescription,
-    scrollToFret,
-  } = useProgressionLogic(state);
+  const { chords, inversions, describe, current, currentChord, isDraft, neck, scrollToFret } =
+    useProgressionLogic(state);
   useProgressionKeyboard(actions);
 
   const keyName = `${accidentals(KEY_NAMES[state.mode][state.key])} ${state.mode}`;
@@ -53,13 +39,7 @@ export default function ProgressionsPage() {
       <FretboardDisplay
         joined
         showNoteNames={state.showAllNotes}
-        shouldShowDot={shouldShowDot}
-        getDotStyle={getDotStyle}
-        getDotLabel={getDotLabel}
-        getDotDescription={getDotDescription}
-        isKeyNote={never}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
+        neck={neck}
         ariaLabel={`Guitar fretboard in ${keyName} showing ${showing}`}
         scrollToFret={scrollToFret}
       />
