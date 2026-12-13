@@ -1,5 +1,5 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import { NOTE_NAMES, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
+import { NOTE_NAMES } from '@/shared/utils/musicTheory';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { useThreeNpsLogic } from '../hooks/useThreeNpsLogic';
 import { useThreeNpsState } from '../hooks/useThreeNpsState';
@@ -18,15 +18,7 @@ import ThreeNpsToggles from './ThreeNpsToggles';
 export default function ThreeNpsPage() {
   const { state, actions } = useThreeNpsState();
   const { root, lowString, degrees, wholeNeck, allStrings, showAllNotes } = state;
-  const {
-    soloDegree,
-    fretRange,
-    shouldShowDot,
-    getDotStyle,
-    isKeyNote,
-    keyNoteIndicator,
-    scrollToFret,
-  } = useThreeNpsLogic(state);
+  const { soloDegree, fretRange, neck, scrollToFret } = useThreeNpsLogic(state);
 
   useSelectionKeyboard({
     count: MODES.length,
@@ -68,15 +60,10 @@ export default function ThreeNpsPage() {
       <FretboardDisplay
         joined
         showNoteNames={showAllNotes}
-        shouldShowDot={shouldShowDot}
-        getDotStyle={getDotStyle}
-        isKeyNote={isKeyNote}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
+        neck={neck}
         ariaLabel={`Guitar fretboard showing ${rootName} major 3 notes per string ${selectionLabel}${
           wholeNeck ? ' along the whole neck' : ''
         }`}
-        keyNoteIndicator={keyNoteIndicator}
         scrollToFret={scrollToFret}
       />
 
