@@ -1,5 +1,4 @@
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
-import { getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
 import { useSelectionKeyboard } from '@/shared/hooks/useSelectionKeyboard';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { useArpeggiosLogic } from '../hooks/useArpeggiosLogic';
@@ -18,8 +17,7 @@ import ArpeggiosToggles from './ArpeggiosToggles';
 export default function ArpeggiosPage() {
   const { state, actions } = useArpeggiosState();
   const { root, quality, shapes, wholeNeck, showAllNotes } = state;
-  const { fretRange, shouldShowDot, getDotStyle, getDotLabel, isKeyNote, scrollToFret } =
-    useArpeggiosLogic(state);
+  const { fretRange, neck, scrollToFret } = useArpeggiosLogic(state);
 
   useSelectionKeyboard({
     count: FULL_CAGED_SEQUENCE.length,
@@ -56,12 +54,7 @@ export default function ArpeggiosPage() {
       <FretboardDisplay
         joined
         showNoteNames={showAllNotes}
-        shouldShowDot={shouldShowDot}
-        getDotStyle={getDotStyle}
-        isKeyNote={isKeyNote}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
-        getDotLabel={getDotLabel}
+        neck={neck}
         ariaLabel={`Guitar fretboard showing the ${selectionLabel} arpeggio${
           wholeNeck ? ' along the whole neck' : ''
         }`}

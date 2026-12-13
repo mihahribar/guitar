@@ -1,15 +1,12 @@
-import { useCallback, useMemo } from 'react';
-import { centerFret, fretKey, fretSpan } from '@/shared/utils/fretPositions';
+import { useMemo } from 'react';
+import { CAGED_SHAPE_DATA } from '@/shared/constants/cagedShapes';
+import { centerFret, fretSpan } from '@/shared/utils/fretPositions';
+import { buildNeckDots, type PatternNote } from '@/shared/utils/neckDots';
 import type { ArpeggiosState } from '../types';
-import {
-  buildPositionMap,
-  buildSequence,
-  createShapeStyle,
-  visiblePositions,
-} from '../utils/arpeggios';
+import { buildPositionMap, buildSequence, visiblePositions } from '../utils/arpeggios';
 
 /**
- * Derived arpeggio data and fretboard callbacks for the current state.
+ * Derived arpeggio data and the neck to draw for the current state.
  */
 export function useArpeggiosLogic(state: ArpeggiosState) {
   const { root, quality, shapes, anchorFret, wholeNeck } = state;
@@ -21,28 +18,18 @@ export function useArpeggiosLogic(state: ArpeggiosState) {
     [sequence, shapes, anchorFret, wholeNeck]
   );
 
-  const dotMap = useMemo(() => buildPositionMap(positions), [positions]);
-
-  const shouldShowDot = useCallback(
-    (stringIndex: number, fret: number) => dotMap.has(fretKey(stringIndex, fret)),
-    [dotMap]
-  );
-
-  const getDotStyle = useCallback(
-    (stringIndex: number, fret: number) =>
-      createShapeStyle(dotMap.get(fretKey(stringIndex, fret))?.shapes ?? []),
-    [dotMap]
-  );
-
-  const getDotLabel = useCallback(
-    (stringIndex: number, fret: number) => dotMap.get(fretKey(stringIndex, fret))?.toneLabel,
-    [dotMap]
-  );
-
-  const isKeyNote = useCallback(
-    (stringIndex: number, fret: number) => getDotLabel(stringIndex, fret) === 'R',
-    [getDotLabel]
-  );
+  // Every arpeggio note in its shapes' colours, labelled with its chord tone
+  const neck = useMemo(() => {
+    const pattern = new Map<string, PatternNote>();
+    for (const [key, dot] of buildPositionMap(positions)) {
+      pattern.set(key, {
+        colors: dot.shapes.map((shape) => CAGED_SHAPE_DATA[shape].color),
+        label: dot.toneLabel,
+        key: dot.toneLabel === 'R' ? 'R' : undefined,
+      });
+    }
+    return buildNeckDots({ pattern });
+  }, [positions]);
 
   const fretRange = useMemo(
     () => fretSpan(positions.flatMap((position) => position.notes.map((note) => note.fretNumber))),
@@ -53,10 +40,7 @@ export function useArpeggiosLogic(state: ArpeggiosState) {
 
   return {
     fretRange,
-    shouldShowDot,
-    getDotStyle,
-    getDotLabel,
-    isKeyNote,
+    neck,
     scrollToFret,
   };
 }

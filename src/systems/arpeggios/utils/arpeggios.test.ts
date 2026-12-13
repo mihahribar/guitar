@@ -15,7 +15,6 @@ import {
   buildArpeggio,
   buildPositionMap,
   buildSequence,
-  createShapeStyle,
   shapeWindow,
   visiblePositions,
 } from './arpeggios';
@@ -135,7 +134,6 @@ describe('visiblePositions', () => {
     const map = buildPositionMap(visiblePositions(sequence, ['E', 'D'], 8, false));
     const shared = [...map.values()].find((dot) => dot.shapes.length === 2);
     expect(shared?.shapes).toEqual(['E', 'D']);
-    expect(createShapeStyle(shared!.shapes)).toHaveProperty('background');
   });
 });
 
