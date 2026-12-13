@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import { AllNotesSwitch } from '@/shared/components/ViewSwitches';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
-import { getNoteAtFret, getNoteNameAtFret, shouldShowNoteName } from '@/shared/utils/musicTheory';
+import { getNoteAtFret } from '@/shared/utils/musicTheory';
+import { buildNeckDots, positionsWhere } from '@/shared/utils/neckDots';
 import { ROOT_COLOR } from '@/shared/components/voicing/styles';
 import Toolbar from '@/shared/components/Toolbar';
 import InfoDetails, { NoteMark } from '@/shared/components/InfoDetails';
@@ -25,8 +26,6 @@ const SHORTCUTS: readonly ShortcutGroup[] = [
   },
 ];
 
-const rootStyle = { backgroundColor: ROOT_COLOR };
-
 /**
  * Note explorer
  *
@@ -44,12 +43,14 @@ export default function NotesPage() {
     onToggleAllNotes: actions.toggleAllNotes,
   });
 
-  const isSelectedNote = useCallback(
-    (stringIndex: StringIndex, fret: FretNumber) => getNoteAtFret(stringIndex, fret) === rootPc,
-    [rootPc]
-  );
-  const getDotStyle = useCallback(() => rootStyle, []);
-  const getDotLabel = useCallback(() => name, [name]);
+  // Every place the note sits, named and ringed as the key note
+  const neck = useMemo(() => {
+    const note = { colors: [ROOT_COLOR], label: name, key: 'R' };
+    const places = positionsWhere(
+      (stringIndex, fret) => getNoteAtFret(stringIndex, fret) === rootPc
+    );
+    return buildNeckDots({ pattern: new Map([...places].map((key) => [key, note])) });
+  }, [rootPc, name]);
   const { setRoot } = actions;
   const selectFret = useCallback(
     (stringIndex: StringIndex, fret: FretNumber) => setRoot(getNoteAtFret(stringIndex, fret)),
@@ -68,12 +69,7 @@ export default function NotesPage() {
       <FretboardDisplay
         joined
         showNoteNames={showAllNotes}
-        shouldShowDot={isSelectedNote}
-        getDotStyle={getDotStyle}
-        isKeyNote={isSelectedNote}
-        shouldShowNoteName={shouldShowNoteName}
-        getNoteNameAtFret={getNoteNameAtFret}
-        getDotLabel={getDotLabel}
+        neck={neck}
         onFretSelect={selectFret}
         ariaLabel={`Guitar fretboard showing every ${name}${showAllNotes ? ', with note names' : ''}`}
       />
