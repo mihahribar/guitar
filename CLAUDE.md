@@ -28,6 +28,7 @@ changing any of them:
 - **Group walk**: `←`/`→` move _every_ selected entry one step along the sequence, so a stacked selection keeps its spacing as it travels up the neck. With one selected this is plain next/previous.
 - **Selection is state, "show all" is derived**: CAGED stores `selectedPositions: number[]` (indices into the walk) and derives `showAllShapes` from "every position selected". 3NPS stores `degrees: ModeDegree[]` plus an `anchorFret`, with `wholeNeck` as a separate toggle; Triads and 7ths follow 3NPS with `inversions` and `stringSets`, through one shared reducer (`src/shared/utils/voicingSelection.ts`). They share their whole UI too: `src/shared/components/voicing/VoicingPage.tsx` and the `useVoicing*` hooks, driven by each system's `VoicingSystem` definition in `system.ts`. Arpeggios follows 3NPS with `shapes: ChordType[]` (CAGED letters) plus an `anchorFret`.
 - **Overlapping notes split their colour**: the shared `createSplitColorStyle` renders hard-edged segments, one per pattern covering that position, on all five pages.
+- **One drawing of the neck**: each page describes its layers (pattern, accent, pentatonic overlay, scale) to `buildNeckDots` (`src/shared/utils/neckDots.ts`), which decides what shows at each position. `FretboardDisplay` draws the resulting `neck` map and holds no rules of its own.
 - **Overlays follow the selection**: CAGED's pentatonic and scale overlays box themselves around the union of the selected shapes, falling back to full-neck maps when everything is selected.
 
 ## Shareable URLs
@@ -76,3 +77,4 @@ strings on the right, frets 21 to 1, high E still on top.
 - Run `npm run lint`, `npm run knip` and `npm run test:run` before committing. CI runs these plus `npm run format:check` and the build on every pull request, as the required `check` job, and again before each deploy from `main`.
 - Pure logic is tested: pattern builders and reducers are pure functions kept outside components so they can be tested directly.
 - Components are not: UI is verified by hand, in desktop and mobile layouts.
+- The neck pages are pinned by golden tables (`src/app/neckGolden.test.tsx`, `src/app/__golden__/`). A diff there is a change to what a page draws. Update the tables with `npx vitest run -u src/app` only when that change is intended.
