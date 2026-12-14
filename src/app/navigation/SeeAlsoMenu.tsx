@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useDismiss } from '@/shared/hooks/dismiss';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useNavigation } from './navigationContext';
 import { hasRelatedLinks, type AppPage } from './pages';
 import type { RelatedLink } from './relatedLinks';
@@ -48,6 +49,7 @@ function isPlainClick(event: MouseEvent) {
  */
 export default function SeeAlsoMenu() {
   const { currentPage, navigateTo } = useNavigation();
+  const { fretCount } = useFretCount();
   // The page the menu was opened on, so moving to another page closes it
   const [openOn, setOpenOn] = useState<{ page: AppPage; links: RelatedLink[] } | null>(null);
   const open = openOn?.page === currentPage;
@@ -73,7 +75,7 @@ export default function SeeAlsoMenu() {
     const page = currentPage;
     const search = window.location.search;
     loadRelatedLinks().then(
-      ({ relatedLinks }) => setOpenOn({ page, links: relatedLinks(page, search) }),
+      ({ relatedLinks }) => setOpenOn({ page, links: relatedLinks(page, search, fretCount) }),
       // A chunk missing after a deploy leaves the menu closed, and the next click tries again
       () => undefined
     );
