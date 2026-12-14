@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const MESSAGE_DURATION_MS = 2000;
 
 /** A chain link, the share button's icon */
-export function ShareIcon() {
+function ShareIcon() {
   return (
     <svg
       className="w-5 h-5 text-gray-800 dark:text-gray-200"
@@ -26,8 +26,8 @@ export function ShareIcon() {
 /**
  * Shares the current page with its settings. The address bar always holds
  * them, so the link is simply the current URL. Phones get the share sheet,
- * everything else copies to the clipboard. It sits at the bottom-left of the
- * sidebar and the drawer, so "Link copied" appears above it.
+ * everything else copies to the clipboard. It sits in the page header next to
+ * See also, so "Link copied" appears below it.
  */
 export default function ShareButton() {
   const [message, setMessage] = useState('');
@@ -60,7 +60,7 @@ export default function ShareButton() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <button
         type="button"
         onClick={share}
@@ -72,7 +72,7 @@ export default function ShareButton() {
       </button>
       <span
         role="status"
-        className={`absolute left-0 bottom-full mb-2 whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-xs text-white dark:bg-gray-100 dark:text-gray-900 ${message ? '' : 'sr-only'}`}
+        className={`absolute right-0 top-full mt-2 z-30 whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-xs text-white dark:bg-gray-100 dark:text-gray-900 ${message ? '' : 'sr-only'}`}
       >
         {message}
       </span>

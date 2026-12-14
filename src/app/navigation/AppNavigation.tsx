@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ShareButton from './ShareButton';
 import SettingsMenu from './SettingsMenu';
-import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';
 import { useNavigation } from './navigationContext';
 import { initialSidebarCollapsed, NAV_GROUPS } from './navItems';
 import PageHeading from './PageHeading';
@@ -118,7 +117,6 @@ function PageList({
 export default function AppNavigation() {
   const { currentPage, navigateTo } = useNavigation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [settingsHelpOpen, setSettingsHelpOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(() => {
     // Storage throws in private windows and when site data is blocked
@@ -179,7 +177,8 @@ export default function AppNavigation() {
           <MenuIcon path={ICON_MENU} />
         </button>
         <PageHeading />
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <ShareButton />
           <SeeAlsoMenu />
         </div>
       </header>
@@ -216,20 +215,8 @@ export default function AppNavigation() {
           <nav className="flex-1 overflow-y-auto" aria-label="Pages">
             <PageList compact={false} currentPage={currentPage} onSelect={selectFromDrawer} />
           </nav>
-          {/* Relative, so the settings menu opens above this row */}
-          <div className="relative flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
-            <ShareButton />
-            <SettingsMenu />
-            {/* The help is not a <dialog>, so it can't sit above one. Closing the drawer
-                here, before the help renders, also lets the help keep focus: closing it
-                in the effect would hand focus back to the menu button afterwards. */}
-            <SettingsHelpButton
-              onClick={() => {
-                drawerRef.current?.close();
-                setDrawerOpen(false);
-                setSettingsHelpOpen(true);
-              }}
-            />
+          <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+            <SettingsMenu opens="up" />
           </div>
         </div>
       </dialog>
@@ -237,7 +224,7 @@ export default function AppNavigation() {
       {/* Desktop: sidebar */}
       <aside
         className={`
-          hidden md:flex flex-col shrink-0 sticky top-0 h-dvh p-3 gap-3
+          hidden md:flex flex-col shrink-0 sticky top-0 z-20 h-dvh p-3 gap-3
           bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700
           transition-[width] duration-200
           ${collapsed ? 'w-20' : 'w-56'}
@@ -270,15 +257,10 @@ export default function AppNavigation() {
         <nav id="app-sidebar-pages" className="flex-1 overflow-y-auto" aria-label="Main navigation">
           <PageList compact={collapsed} currentPage={currentPage} onSelect={navigateTo} />
         </nav>
-        <div
-          className={`relative flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}
-        >
-          <ShareButton />
-          <SettingsMenu />
-          <SettingsHelpButton onClick={() => setSettingsHelpOpen(true)} />
+        <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+          <SettingsMenu compact={collapsed} opens="right" />
         </div>
       </aside>
-      <SettingsHelp isOpen={settingsHelpOpen} onClose={() => setSettingsHelpOpen(false)} />
     </>
   );
 }
