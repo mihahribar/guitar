@@ -54,6 +54,28 @@ describe('cagedShapeOf', () => {
     ]);
   });
 
+  it('gives every major and minor chord all five shapes from the finder', () => {
+    for (const quality of ['major', 'minor'] as const) {
+      for (let root = 0; root < 12; root++) {
+        const letters = findVoicings({
+          root,
+          type: type(quality === 'major' ? '' : 'm'),
+          bass: root,
+        })
+          .map((shape) => cagedShapeOf(shape, root, quality))
+          .filter(Boolean);
+        expect(new Set(letters), `${root} ${quality}`).toEqual(new Set(['C', 'A', 'G', 'E', 'D']));
+      }
+    }
+  });
+
+  it('plays the minor G shape with its muted B string', () => {
+    // Am at fret 2: the search alone found 5 3 2 2 5 x, which is no CAGED shape
+    const am = findVoicings({ root: 9, type: type('m'), bass: 9 });
+    expect(am).toContainEqual(frets(5, 3, 2, 2, null, 5));
+    expect(cagedShapeOf(frets(5, 3, 2, 2, null, 5), 9, 'minor')).toBe('G');
+  });
+
   it('names the minor shapes with their own patterns', () => {
     // Am at the nut, Am as an E-shape barre at 5, Dm as the D shape at the nut
     expect(cagedShapeOf(frets(null, 0, 2, 2, 1, 0), 9, 'minor')).toBe('A');
