@@ -9,10 +9,14 @@
  * at most 4 fingers, where the notes on the lowest fret may share one barre.
  * Open strings only join shapes fretted at fret 4 or below, as open chords are.
  * The best-scoring shape at each position is kept, so the result walks the
- * chord up the neck.
+ * chord up the neck. A major or minor chord takes the CAGED page's shape at
+ * each of its CAGED positions, even where the search would not find it, as
+ * with the minor G shape and its muted B string.
  */
 
+import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { buildCagedPositions, shapeFret } from '@/shared/utils/cagedPositions';
 import { nearest } from '@/shared/utils/fretPositions';
 import {
   absoluteOpenPitches,
@@ -131,6 +135,20 @@ function* shapesAt(low: number, allowed: ReadonlySet<number>): Generator<FretSta
   yield* walk(0);
 }
 
+/** The CAGED page's shapes of a plain major or minor triad, and none for any other chord */
+function cagedShapes(spec: ChordSpec): ChordShape[] {
+  if (spec.bass !== spec.root) return [];
+  const quality = spec.type.suffix === '' ? 'major' : spec.type.suffix === 'm' ? 'minor' : null;
+  if (!quality) return [];
+  const patterns = CAGED_SHAPES_BY_QUALITY[quality];
+  return buildCagedPositions(spec.root, LAST_FRET).map(({ shape, basePosition }) =>
+    patterns[shape].pattern.map((fret) => {
+      const absolute = shapeFret(fret, basePosition);
+      return absolute === -1 ? null : absolute;
+    })
+  );
+}
+
 /**
  * Playable voicings of a chord, one per position, lowest on the neck first
  *
@@ -156,6 +174,10 @@ export function findVoicings(spec: ChordSpec): ChordShape[] {
       const current = best.get(position);
       if (!current || score > current.score) best.set(position, { shape, score });
     }
+  }
+  // A CAGED shape wins its position, so the chord walks the shapes the CAGED page draws
+  for (const shape of cagedShapes(spec)) {
+    best.set(shapePosition(shape), { shape, score: Infinity });
   }
   return [...best.entries()].sort(([a], [b]) => a - b).map(([, candidate]) => candidate.shape);
 }
