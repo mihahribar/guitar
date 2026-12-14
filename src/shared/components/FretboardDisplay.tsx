@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import type { StringIndex, FretNumber } from '../types/core';
 import { STRING_NAMES, getNoteNameAtFret, shouldShowNoteName } from '../utils/musicTheory';
-import { fretKey } from '../utils/fretPositions';
+import { fretKey, inlayStrings } from '../utils/fretPositions';
 import type { NeckDot } from '../utils/neckDots';
 import { createSplitColorStyle } from '../utils/splitColor';
 import { UI_CONSTANTS } from '../constants/fretboard';
@@ -206,8 +206,8 @@ function FretboardDisplay({
     }
   };
 
-  // Render the contents of a single fret cell (string line, dot/overlays, note
-  // name).
+  // Render the contents of a single fret cell (inlay, string line, dot/overlays,
+  // note name).
   const renderCellInner = (si: StringIndex, fi: FretNumber, stringName: string) => {
     const fretLabel = `fret ${fi}`;
     const where = `on ${stringName} string, ${fretLabel}`;
@@ -268,6 +268,15 @@ function FretboardDisplay({
 
     return (
       <>
+        {/* Inlay dot on the line below this string. Drawn first so every later layer, the
+            next string's cells included, paints over it */}
+        {inlayStrings(fi).includes(si) && (
+          <div
+            className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-3 h-3 rounded-full bg-gray-200 dark:bg-gray-700 pointer-events-none"
+            aria-hidden="true"
+          />
+        )}
+
         {/* String line */}
         <div
           className="absolute top-1/2 left-0 right-0 transform -translate-y-1/2 border-t border-gray-400 dark:border-gray-500 pointer-events-none"

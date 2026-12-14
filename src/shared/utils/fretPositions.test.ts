@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { centerFret, coverageMap, fretKey, fretSpan, nearest } from './fretPositions';
+import { centerFret, coverageMap, fretKey, fretSpan, inlayStrings, nearest } from './fretPositions';
 
 describe('fretKey', () => {
   it('joins string and fret', () => {
@@ -53,5 +53,19 @@ describe('coverageMap', () => {
     expect(map.get('0-5')).toEqual([0, 2]);
     expect(map.get('0-7')).toEqual([0]);
     expect(map.has('0-4')).toBe(false);
+  });
+});
+
+describe('inlayStrings', () => {
+  it('puts one dot between G and D on a marker fret', () => {
+    for (const fret of [3, 5, 7, 9, 15, 17, 19, 21]) expect(inlayStrings(fret)).toEqual([2]);
+  });
+
+  it('puts two dots at the octave, below B and below D', () => {
+    expect(inlayStrings(12)).toEqual([1, 3]);
+  });
+
+  it('draws nothing on other frets', () => {
+    for (const fret of [1, 2, 4, 11, 13, 20]) expect(inlayStrings(fret)).toEqual([]);
   });
 });
