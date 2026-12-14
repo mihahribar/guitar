@@ -13,6 +13,7 @@ export const APP_PAGES = [
   'notes',
   'intervals',
   'scales',
+  'find',
 ] as const;
 
 export type AppPage = (typeof APP_PAGES)[number];

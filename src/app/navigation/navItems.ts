@@ -114,6 +114,12 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Practice rhythm patterns',
       },
       {
+        page: 'find',
+        label: 'Find notes',
+        shortLabel: 'Find',
+        description: 'Mark the notes asked for on the neck',
+      },
+      {
         page: 'metronome',
         label: 'Metronome',
         shortLabel: 'Metro',

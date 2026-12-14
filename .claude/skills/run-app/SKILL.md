@@ -26,7 +26,7 @@ session.
 - `browser_navigate` to `<your URL>/<page>/`. Pages are listed in `APP_PAGES` in
   `src/app/navigation/pages.ts`: `caged`, `3nps`, `triads`, `sevenths`, `arpeggios`,
   `chords`, `fifths`, `progressions`, `rhythm`, `metronome`, `notes`,
-  `intervals`.
+  `intervals`, `find`.
 - `browser_snapshot` returns the accessibility tree with element refs. Use it to find and
   click chips and buttons. It is cheaper than a screenshot. A ref is valid only in the browser
   session that took the snapshot, so take a fresh snapshot before clicking.
