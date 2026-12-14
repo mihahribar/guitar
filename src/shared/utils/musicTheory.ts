@@ -83,9 +83,9 @@ export function getNoteAtFret(stringIndex: number, fretNumber: number): number {
       `Invalid string index: ${stringIndex}. Must be 0-${STANDARD_TUNING.length - 1}`
     );
   }
-  if (fretNumber < 0 || fretNumber > FRETBOARD_CONSTANTS.MAX_FRET) {
+  if (fretNumber < 0 || fretNumber > FRETBOARD_CONSTANTS.HIGHEST_FRET) {
     throw new Error(
-      `Invalid fret number: ${fretNumber}. Must be 0-${FRETBOARD_CONSTANTS.MAX_FRET}`
+      `Invalid fret number: ${fretNumber}. Must be 0-${FRETBOARD_CONSTANTS.HIGHEST_FRET}`
     );
   }
 

@@ -5,7 +5,7 @@ import {
   STANDARD_TUNING,
   absoluteOpenPitches,
 } from '@/shared/utils/musicTheory';
-import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
+import { MAJOR_SCALE_STEPS, type FretCount } from '@/shared/constants/fretboard';
 import { NOTES_PER_STRING } from '../constants';
 import type { ModeDegree, NpsNote, NpsPattern, NpsScope } from '../types';
 
@@ -75,7 +75,11 @@ export function buildPattern(
  * All patterns of every mode that fit on the fretboard for the given scope,
  * ordered up the neck (which cycles Ionian → Dorian → … naturally).
  */
-export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
+export function buildSequence(
+  root: number,
+  scope: NpsScope,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): NpsPattern[] {
   const { lowString, stringCount } = scopeStrings(scope);
   const patterns: NpsPattern[] = [];
 
@@ -83,15 +87,9 @@ export function buildSequence(root: number, scope: NpsScope): NpsPattern[] {
     const pitchClass = modeRoot(root, degree);
     const firstFret = (pitchClass - STANDARD_TUNING[lowString] + OCTAVE) % OCTAVE;
 
-    for (
-      let startFret = firstFret;
-      startFret <= FRETBOARD_CONSTANTS.MAX_FRET;
-      startFret += OCTAVE
-    ) {
+    for (let startFret = firstFret; startFret <= fretCount; startFret += OCTAVE) {
       const pattern = buildPattern(root, degree, lowString, stringCount, startFret);
-      const fits = pattern.notes.every(
-        ({ fret }) => fret >= 0 && fret <= FRETBOARD_CONSTANTS.MAX_FRET
-      );
+      const fits = pattern.notes.every(({ fret }) => fret >= 0 && fret <= fretCount);
       if (fits) patterns.push(pattern);
     }
   }

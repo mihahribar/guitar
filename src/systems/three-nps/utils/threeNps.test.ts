@@ -298,3 +298,25 @@ describe('3NPS URL settings', () => {
     expect(decode('key=Q&modes=blues&pair=1&strings=some&at=x&neck=on')).toEqual(initial);
   });
 });
+
+describe('3NPS on a longer neck', () => {
+  it('reads `at` past a 21-fret neck as its last fret, then snaps to a real pattern', () => {
+    const params = new URLSearchParams('modes=ionian&at=23');
+    // C Ionian on the low E pair sits at 8 and 20; 20 is past a 21-fret neck's reach
+    expect(decodeThreeNps(params, 21).anchorFret).toBe(8);
+    expect(decodeThreeNps(params, 24).anchorFret).toBe(20);
+  });
+
+  it('re-anchors to the nearest pattern left when the neck gets shorter', () => {
+    const state = decodeThreeNps(new URLSearchParams('modes=ionian&at=20'), 24);
+    const shorter = threeNpsReducer(state, { type: 'SET_FRET_COUNT', payload: 21 });
+    expect(shorter).toMatchObject({ fretCount: 21, anchorFret: 8 });
+  });
+
+  it('walks up to the new top pattern on a 24-fret neck', () => {
+    let state = decodeThreeNps(new URLSearchParams('modes=locrian&at=19'), 24);
+    expect(state.anchorFret).toBe(19);
+    state = threeNpsReducer(state, { type: 'NEXT' });
+    expect(state).toMatchObject({ degrees: [0], anchorFret: 20 });
+  });
+});

@@ -1,3 +1,4 @@
+import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared/types/voicing';
 import { NOTE_NAMES, STRING_NAMES } from '@/shared/utils/musicTheory';
 import { createVoicingSelection } from '@/shared/utils/voicingSelection';
@@ -23,7 +24,10 @@ const SEVENTHS_URL: VoicingUrlConfig<SeventhQuality, Inversion, StringSetId> = {
   },
   qualities: QUALITY_ORDER,
   stringSetNames: STRING_SET_ORDER.map((id) => [id, id] as const),
-  initial: (root): VoicingSelection<SeventhQuality, Inversion, StringSetId> =>
+  initial: (
+    root,
+    fretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+  ): VoicingSelection<SeventhQuality, Inversion, StringSetId> =>
     // Root position at its lowest spot on the A-D-G-B strings
     createVoicingSelection(SEVENTHS_URL.selection, {
       root,
@@ -32,6 +36,7 @@ const SEVENTHS_URL: VoicingUrlConfig<SeventhQuality, Inversion, StringSetId> = {
       inversions: [0],
       wholeNeck: false,
       showAllNotes: false,
+      fretCount,
     }),
 };
 

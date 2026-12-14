@@ -1,3 +1,4 @@
+import type { FretCount } from '../constants/fretboard';
 import type { StringIndex } from '../types/core';
 import type { VoicingLayout } from '../types/voicing';
 import { buildVoicingSequence } from './voicings';
@@ -20,12 +21,14 @@ function closeVoicing(lowString: StringIndex): VoicingLayout {
 export function buildSequence(
   root: number,
   quality: TriadQuality,
-  lowString: StringIndex
+  lowString: StringIndex,
+  fretCount?: FretCount
 ): Triad[] {
   return buildVoicingSequence(
     root,
     TRIAD_QUALITIES[quality].intervals,
     closeVoicing(lowString),
-    ALL_INVERSIONS
+    ALL_INVERSIONS,
+    fretCount
   );
 }

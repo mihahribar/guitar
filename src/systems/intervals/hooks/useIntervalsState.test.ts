@@ -70,6 +70,7 @@ describe('intervals links', () => {
       numbers: [3, 5, 7],
       quality: 'minor',
       showAllNotes: true,
+      fretCount: 21,
     };
     expect(encodeIntervals(state).toString()).toBe('str=3&at=5&ints=3%2C5%2C7&q=minor&notes=1');
     expect(decodeIntervals(encodeIntervals(state))).toEqual(state);

@@ -1,3 +1,4 @@
+import type { FretCount } from '@/shared/constants/fretboard';
 import type { ChordType, StringIndex } from '@/shared/types/core';
 import type { ArpeggioType } from '../constants/types';
 
@@ -26,4 +27,6 @@ export interface ArpeggiosState {
   anchorFret: number;
   wholeNeck: boolean;
   showAllNotes: boolean;
+  /** Frets on the player's neck; from the settings, never from a link */
+  fretCount: FretCount;
 }

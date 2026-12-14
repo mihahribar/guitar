@@ -1,5 +1,6 @@
-import { useMemo, useReducer } from 'react';
-import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { useEffect, useMemo, useReducer } from 'react';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { anchoredSelection } from '@/shared/utils/anchoredSelection';
 import { nearest } from '@/shared/utils/fretPositions';
@@ -7,7 +8,7 @@ import {
   encodeRoot,
   parseEnum,
   parseFlag,
-  parseInteger,
+  parseFret,
   parseList,
   parseRoot,
   withoutDefaults,
@@ -38,6 +39,8 @@ export interface ScalesState {
   wholeNeck: boolean;
   labels: LabelMode;
   showAllNotes: boolean;
+  /** Frets on the player's neck; from the settings, never from a link */
+  fretCount: FretCount;
 }
 
 const scaleOf = (state: Pick<ScalesState, 'scaleId'>) => scaleById(state.scaleId) ?? SCALES[0];
@@ -48,7 +51,7 @@ function selectionFor(state: ScalesState) {
     allIds: positionIds(scaleOf(state), state.system),
     getIds: (s) => s.ids,
     withIds: (s, ids) => ({ ...s, ids }),
-    sequence: (s) => buildPositions(s.root, scaleOf(s), s.system),
+    sequence: (s) => buildPositions(s.root, scaleOf(s), s.system, s.fretCount),
     idOf: (position) => position.id,
     positionOf: (position) => position.startFret,
   });
@@ -62,12 +65,14 @@ function refit(state: ScalesState): ScalesState {
   const allIds = positionIds(scaleOf(state), state.system);
   const kept = state.ids.filter((id) => allIds.includes(id));
   if (kept.length > 0) return selectionFor(state).reanchor({ ...state, ids: kept });
-  const sequence = buildPositions(state.root, scaleOf(state), state.system);
+  const sequence = buildPositions(state.root, scaleOf(state), state.system, state.fretCount);
   const closest = nearest(sequence, (p) => p.startFret, state.anchorFret) ?? sequence[0];
   return { ...state, ids: [closest.id], anchorFret: closest.startFret };
 }
 
-function createInitialScalesState(): ScalesState {
+function createInitialScalesState(
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ScalesState {
   const state: ScalesState = {
     // A minor pentatonic, box 1 at fret 5: where most players meet scales
     root: 9,
@@ -78,6 +83,7 @@ function createInitialScalesState(): ScalesState {
     wholeNeck: false,
     labels: 'degrees',
     showAllNotes: false,
+    fretCount,
   };
   return selectionFor(state).anchorNear(state, 5);
 }
@@ -99,17 +105,20 @@ export function encodeScales(state: ScalesState): URLSearchParams {
   return withoutDefaults(encodeAll(state), encodeAll(createInitialScalesState()));
 }
 
-/** State from a link; anything unrecognised keeps its default */
-export function decodeScales(params: URLSearchParams): ScalesState {
-  const defaults = createInitialScalesState();
+/** State from a link on the player's neck; anything unrecognised keeps its default */
+export function decodeScales(
+  params: URLSearchParams,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ScalesState {
+  const defaults = createInitialScalesState(fretCount);
   const base: ScalesState = {
     ...defaults,
     root: parseRoot(params.get('key')) ?? defaults.root,
     scaleId: parseEnum(params.get('scale'), SCALE_IDS) ?? defaults.scaleId,
     system: parseEnum(params.get('sys'), SYSTEMS) ?? defaults.system,
     ids: parseList(params.get('pos'), (id) => id) ?? defaults.ids,
-    anchorFret:
-      parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? defaults.anchorFret,
+    // Never trusted as given: refit snaps it to the nearest real position
+    anchorFret: parseFret(params.get('at'), fretCount) ?? defaults.anchorFret,
     wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
     labels: parseEnum(params.get('labels'), LABEL_MODES) ?? defaults.labels,
     showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
@@ -129,7 +138,8 @@ type ScalesAction =
   | { type: 'SOLO_POSITION'; payload: string }
   | { type: 'TOGGLE_ALL_POSITIONS' }
   | { type: 'TOGGLE_WHOLE_NECK' }
-  | { type: 'TOGGLE_SHOW_ALL_NOTES' };
+  | { type: 'TOGGLE_SHOW_ALL_NOTES' }
+  | { type: 'SET_FRET_COUNT'; payload: FretCount };
 
 function scalesReducer(state: ScalesState, action: ScalesAction): ScalesState {
   const selection = selectionFor(state);
@@ -161,15 +171,19 @@ function scalesReducer(state: ScalesState, action: ScalesAction): ScalesState {
       return { ...state, wholeNeck: !state.wholeNeck };
     case 'TOGGLE_SHOW_ALL_NOTES':
       return { ...state, showAllNotes: !state.showAllNotes };
+    case 'SET_FRET_COUNT':
+      return selection.setFretCount(state, action.payload);
     default:
       return state;
   }
 }
 
 export function useScalesState() {
+  const { fretCount } = useFretCount();
   const [state, dispatch] = useReducer(scalesReducer, window.location.search, (search) =>
-    decodeScales(new URLSearchParams(search))
+    decodeScales(new URLSearchParams(search), fretCount)
   );
+  useEffect(() => dispatch({ type: 'SET_FRET_COUNT', payload: fretCount }), [fretCount]);
   useUrlSync(useMemo(() => encodeScales(state), [state]));
 
   const actions = useMemo(

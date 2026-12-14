@@ -55,10 +55,11 @@ export default function CAGEDVisualizer() {
     showAllNotes,
     showScale,
     selectedScale,
+    fretCount,
   } = state;
 
   const rootName = NOTE_NAMES[root];
-  const cagedSequence = useCAGEDSequence(root);
+  const cagedSequence = useCAGEDSequence(root, fretCount);
 
   // Entries of the (extended) CAGED walk that are currently drawn. The shape letter
   // and the actual base fret both come from the tuple — the same shape can appear
@@ -87,6 +88,7 @@ export default function CAGEDVisualizer() {
           showBlues,
           showScale,
           selectedScale,
+          fretCount,
         })
       ),
     [
@@ -98,6 +100,7 @@ export default function CAGEDVisualizer() {
       showBlues,
       showScale,
       selectedScale,
+      fretCount,
     ]
   );
 

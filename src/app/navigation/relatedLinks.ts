@@ -24,7 +24,11 @@ import { findVoicings, nearestShape } from '@/shared/utils/chordShapes';
 import { decodeKey, KEY_NAMES, mod, pitchClass, tonic, type KeyMode } from '@/shared/utils/keys';
 import { encodeRoot } from '@/shared/utils/urlParams';
 import { decodeVoicingSelection, encodeVoicingSelection } from '@/shared/utils/voicingUrl';
-import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
+import {
+  FRETBOARD_CONSTANTS,
+  MAJOR_SCALE_STEPS,
+  type FretCount,
+} from '@/shared/constants/fretboard';
 import { decodeArpeggios, encodeArpeggios } from '@/systems/arpeggios/hooks/useArpeggiosState';
 import { familyOf, typeInFamily, type ArpeggioType } from '@/systems/arpeggios/constants/types';
 import {
@@ -154,6 +158,7 @@ const walkKey = ({ shape, basePosition }: CAGEDPosition) => `${shape}@${basePosi
  * overlay params and `overlay` names that overlay in the detail.
  */
 function cagedLink(
+  fretCount: FretCount,
   root: number,
   quality: ChordQuality,
   positions: readonly number[] = [],
@@ -162,8 +167,8 @@ function cagedLink(
 ): RelatedLink {
   const params = new URLSearchParams({ key: encodeRoot(root), q: quality, ...extra });
   if (positions.length > 0) params.set('pos', positions.join(','));
-  const state = decodeCAGED(params);
-  const walk = buildCagedPositions(root);
+  const state = decodeCAGED(params, fretCount);
+  const walk = buildCagedPositions(root, fretCount);
   const shapes =
     positions.length === 0
       ? ''
@@ -185,6 +190,7 @@ function cagedLink(
  * the walk positions as shape letters and an anchor
  */
 function arpeggiosLink(
+  fretCount: FretCount,
   root: number,
   type: ArpeggioType,
   positions: readonly CAGEDPosition[] = [],
@@ -198,7 +204,11 @@ function arpeggiosLink(
       shapes: FULL_CAGED_SEQUENCE.join(',').toLowerCase(),
       neck: '1',
     });
-    return link('arpeggios', `${detail}, every shape`, encodeArpeggios(decodeArpeggios(params)));
+    return link(
+      'arpeggios',
+      `${detail}, every shape`,
+      encodeArpeggios(decodeArpeggios(params, fretCount))
+    );
   }
   if (positions.length > 0) {
     const lowest = Math.min(...positions.map((p) => p.basePosition));
@@ -207,9 +217,9 @@ function arpeggiosLink(
       shapes: positions.map((p) => p.shape.toLowerCase()).join(','),
       at: String(lowest),
     });
-    const state = decodeArpeggios(params);
+    const state = decodeArpeggios(params, fretCount);
     const shown = visiblePositions(
-      buildArpeggios(root, type),
+      buildArpeggios(root, type, fretCount),
       state.shapes,
       state.anchorFret,
       state.wholeNeck
@@ -222,7 +232,11 @@ function arpeggiosLink(
       return link('arpeggios', `${detail}${shapes}`, encodeArpeggios(state));
     }
   }
-  return link('arpeggios', detail, encodeArpeggios(decodeArpeggios(new URLSearchParams(base))));
+  return link(
+    'arpeggios',
+    detail,
+    encodeArpeggios(decodeArpeggios(new URLSearchParams(base), fretCount))
+  );
 }
 
 /** The voicing pages: the key and the quality, with every other setting at its default */
@@ -307,7 +321,7 @@ function progressionsLink(root: number, mode: KeyMode): RelatedLink {
 function shownScalePositions(state: ScalesState): ScalePosition[] {
   const scale = scaleById(state.scaleId);
   if (!scale) return [];
-  const sequence = buildPositions(state.root, scale, state.system);
+  const sequence = buildPositions(state.root, scale, state.system, state.fretCount);
   const shown = visibleByAnchor(sequence, state.ids, state.anchorFret, state.wholeNeck, {
     idOf: (p) => p.id,
     positionOf: (p) => p.startFret,
@@ -330,20 +344,25 @@ function walkIndexOfScalePosition(walk: readonly CAGEDPosition[], position: Scal
 
 /** Scales in CAGED positions, with the walk positions when the page can show exactly those */
 function scalesLink(
+  fretCount: FretCount,
   root: number,
   scaleId: string,
   detail: string,
   positions: readonly number[] = []
 ): RelatedLink {
   const base = { key: encodeRoot(root), scale: scaleId, sys: 'caged' };
-  const walk = buildCagedPositions(root);
+  const walk = buildCagedPositions(root, fretCount);
   if (positions.length === walk.length) {
     const params = new URLSearchParams({ ...base, pos: FULL_CAGED_SEQUENCE.join(','), neck: '1' });
-    return link('scales', `${detail}, every position`, encodeScales(decodeScales(params)));
+    return link(
+      'scales',
+      `${detail}, every position`,
+      encodeScales(decodeScales(params, fretCount))
+    );
   }
   if (positions.length > 0) {
     const scale = scaleById(scaleId)!;
-    const sequence = buildPositions(root, scale, 'caged');
+    const sequence = buildPositions(root, scale, 'caged', fretCount);
     const wanted = positions.map((index) => walk[index]);
     const lowest = wanted.reduce((low, p) => (p.basePosition < low.basePosition ? p : low));
     const lead = sequence.find(
@@ -354,7 +373,7 @@ function scalesLink(
       pos: wanted.map((p) => p.shape).join(','),
       at: String(lead?.startFret ?? lowest.basePosition),
     });
-    const state = decodeScales(params);
+    const state = decodeScales(params, fretCount);
     const shown = shownScalePositions(state).map((p) =>
       walkKey(walk[walkIndexOfScalePosition(walk, p)])
     );
@@ -368,31 +387,36 @@ function scalesLink(
   }
   // Without a position the page opens in its own default system
   const params = new URLSearchParams({ key: base.key, scale: scaleId });
-  return link('scales', detail, encodeScales(decodeScales(params)));
+  return link('scales', detail, encodeScales(decodeScales(params, fretCount)));
 }
 
 /**
  * 3NPS shows the modes of a major scale, keyed by that parent major scale.
  * A mode of it, such as A Aeolian, opens as the parent key with that mode.
  */
-function threeNpsLink(root: number, modeIndex: number, detail: string): RelatedLink {
+function threeNpsLink(
+  fretCount: FretCount,
+  root: number,
+  modeIndex: number,
+  detail: string
+): RelatedLink {
   const parent = mod(root - MAJOR_SCALE_STEPS[modeIndex], 12);
   const params = new URLSearchParams({ key: encodeRoot(parent), modes: MODE_IDS[modeIndex] });
-  return link('3nps', detail, encodeThreeNps(decodeThreeNps(params)));
+  return link('3nps', detail, encodeThreeNps(decodeThreeNps(params, fretCount)));
 }
 
 // --- Sources -------------------------------------------------------------
 
-function fromCaged(params: URLSearchParams): RelatedLink[] {
-  const { root, chordQuality: quality, selectedPositions } = decodeCAGED(params);
-  const walk = buildCagedPositions(root);
+function fromCaged(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
+  const { root, chordQuality: quality, selectedPositions } = decodeCAGED(params, fretCount);
+  const walk = buildCagedPositions(root, fretCount);
   const selected = selectedPositions.map((index) => walk[index]);
   const everyPosition = selected.length === walk.length;
   const key = `${noteName(root, quality)} ${quality}`;
   const lead = selected[0];
   const links = [
-    scalesLink(root, KEY_SCALE[quality], key, selectedPositions),
-    arpeggiosLink(root, quality, everyPosition ? [] : selected, everyPosition),
+    scalesLink(fretCount, root, KEY_SCALE[quality], key, selectedPositions),
+    arpeggiosLink(fretCount, root, quality, everyPosition ? [] : selected, everyPosition),
     triadsLink(root, quality),
     chordsLink(
       root,
@@ -406,24 +430,24 @@ function fromCaged(params: URLSearchParams): RelatedLink[] {
   return links.filter((item): item is RelatedLink => item !== undefined);
 }
 
-function fromVoicing(root: number, quality: Quality): RelatedLink[] {
+function fromVoicing(fretCount: FretCount, root: number, quality: Quality): RelatedLink[] {
   const other = typeInFamily(quality, familyOf(quality) === 'triads' ? 'sevenths' : 'triads');
   // An augmented triad has no seventh chord here that holds it
   const otherFits = quality !== 'augmented';
   return [
-    isMajorOrMinor(quality) ? cagedLink(root, quality) : undefined,
-    arpeggiosLink(root, quality),
+    isMajorOrMinor(quality) ? cagedLink(fretCount, root, quality) : undefined,
+    arpeggiosLink(fretCount, root, quality),
     otherFits ? voicingLink(root, other) : undefined,
     chordsLink(root, quality, 0),
   ].filter((item): item is RelatedLink => item !== undefined);
 }
 
-function fromArpeggios(params: URLSearchParams): RelatedLink[] {
-  const state = decodeArpeggios(params);
+function fromArpeggios(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
+  const state = decodeArpeggios(params, fretCount);
   const { root, quality } = state;
-  const walk = buildCagedPositions(root);
+  const walk = buildCagedPositions(root, fretCount);
   const shown = visiblePositions(
-    buildArpeggios(root, quality),
+    buildArpeggios(root, quality, fretCount),
     state.shapes,
     state.anchorFret,
     state.wholeNeck
@@ -432,7 +456,7 @@ function fromArpeggios(params: URLSearchParams): RelatedLink[] {
     .map((position) => walk.findIndex((entry) => walkKey(entry) === walkKey(position)))
     .filter((index) => index !== -1);
   return [
-    isMajorOrMinor(quality) ? cagedLink(root, quality, positions) : undefined,
+    isMajorOrMinor(quality) ? cagedLink(fretCount, root, quality, positions) : undefined,
     voicingLink(root, quality),
     chordsLink(root, quality, state.anchorFret),
   ].filter((item): item is RelatedLink => item !== undefined);
@@ -458,7 +482,7 @@ function walkIndexOfChordShape(shape: ChordShape, root: number, quality: ChordQu
   );
 }
 
-function fromChords(params: URLSearchParams): RelatedLink[] {
+function fromChords(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
   const { shape, as } = decodeChords(params);
   const recognition = recognise(shape);
   if (recognition.kind !== 'chord') return [];
@@ -470,22 +494,22 @@ function fromChords(params: URLSearchParams): RelatedLink[] {
   let caged: RelatedLink | undefined;
   if (isMajorOrMinor(quality)) {
     const index = walkIndexOfChordShape(shape, root, quality);
-    caged = cagedLink(root, quality, index === -1 ? [] : [index]);
+    caged = cagedLink(fretCount, root, quality, index === -1 ? [] : [index]);
   }
-  return [caged, arpeggiosLink(root, quality), voicingLink(root, quality)].filter(
+  return [caged, arpeggiosLink(fretCount, root, quality), voicingLink(root, quality)].filter(
     (item): item is RelatedLink => item !== undefined
   );
 }
 
-function fromProgressions(params: URLSearchParams): RelatedLink[] {
+function fromProgressions(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
   const { key, mode, family } = decodeProgression(params);
   const chords = DEGREES.map((degree) => {
     const chord = chordInKey(key, mode, degree, family);
     return chordsLink(chord.root, chord.quality, 0, undefined, `${chord.name} (${chord.numeral})`);
   });
   return [
-    cagedLink(key, mode),
-    scalesLink(key, KEY_SCALE[mode], `${noteName(key, mode)} ${mode}`),
+    cagedLink(fretCount, key, mode),
+    scalesLink(fretCount, key, KEY_SCALE[mode], `${noteName(key, mode)} ${mode}`),
     ...chords,
   ].filter((item): item is RelatedLink => item !== undefined);
 }
@@ -519,21 +543,22 @@ function majorModeOf(scaleId: string): number {
   return MODE_IDS.indexOf(id);
 }
 
-function fromScales(params: URLSearchParams): RelatedLink[] {
-  const state = decodeScales(params);
+function fromScales(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
+  const state = decodeScales(params, fretCount);
   const scale = scaleById(state.scaleId);
   if (!scale) return [];
   const caged = SCALE_ON_CAGED[scale.id];
   const name = noteName(state.root, caged?.q ?? 'major');
   const links: RelatedLink[] = [];
   if (caged) {
-    const walk = buildCagedPositions(state.root);
+    const walk = buildCagedPositions(state.root, fretCount);
     const positions =
       state.system === 'caged'
         ? shownScalePositions(state).map((position) => walkIndexOfScalePosition(walk, position))
         : [];
     links.push(
       cagedLink(
+        fretCount,
         state.root,
         caged.q,
         positions,
@@ -544,16 +569,16 @@ function fromScales(params: URLSearchParams): RelatedLink[] {
   }
   const modeIndex = majorModeOf(scale.id);
   if (modeIndex !== -1) {
-    links.push(threeNpsLink(state.root, modeIndex, `${name} ${scaleInSentence(scale)}`));
+    links.push(threeNpsLink(fretCount, state.root, modeIndex, `${name} ${scaleInSentence(scale)}`));
   }
   return links;
 }
 
-function fromThreeNps(params: URLSearchParams): RelatedLink[] {
-  const { root } = decodeThreeNps(params);
+function fromThreeNps(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
+  const { root } = decodeThreeNps(params, fretCount);
   const key = `${noteName(root)} major`;
   return [
-    cagedLink(root, 'major'),
+    cagedLink(fretCount, root, 'major'),
     link(
       'scales',
       key,
@@ -562,12 +587,12 @@ function fromThreeNps(params: URLSearchParams): RelatedLink[] {
   ];
 }
 
-function fromFifths(params: URLSearchParams): RelatedLink[] {
+function fromFifths(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
   const key = decodeKey(params);
   const root = pitchClass(tonic(key));
   return [
-    cagedLink(root, key.mode),
-    scalesLink(root, KEY_SCALE[key.mode], `${noteName(root, key.mode)} ${key.mode}`),
+    cagedLink(fretCount, root, key.mode),
+    scalesLink(fretCount, root, KEY_SCALE[key.mode], `${noteName(root, key.mode)} ${key.mode}`),
     progressionsLink(root, key.mode),
   ];
 }
@@ -578,24 +603,26 @@ function fromNotes(params: URLSearchParams): RelatedLink[] {
   return [link('intervals', `Intervals from ${noteName(rootPc)}`, encodeIntervals(target))];
 }
 
-function fromIntervals(params: URLSearchParams): RelatedLink[] {
-  const rootPc = rootPcOf(decodeIntervals(params));
+function fromIntervals(params: URLSearchParams, fretCount: FretCount): RelatedLink[] {
+  const rootPc = rootPcOf(decodeIntervals(params, fretCount));
   const target = decodeNotes(new URLSearchParams({ key: encodeRoot(rootPc) }));
   return [link('notes', `Every ${noteName(rootPc)}`, encodeNotes(target))];
 }
 
-const SOURCES: Partial<Record<AppPage, (params: URLSearchParams) => RelatedLink[]>> = {
+const SOURCES: Partial<
+  Record<AppPage, (params: URLSearchParams, fretCount: FretCount) => RelatedLink[]>
+> = {
   caged: fromCaged,
   scales: fromScales,
   '3nps': fromThreeNps,
   arpeggios: fromArpeggios,
-  triads: (params) => {
+  triads: (params, fretCount) => {
     const { root, quality } = decodeVoicingSelection(TRIADS.url, params);
-    return fromVoicing(root, quality);
+    return fromVoicing(fretCount, root, quality);
   },
-  sevenths: (params) => {
+  sevenths: (params, fretCount) => {
     const { root, quality } = decodeVoicingSelection(SEVENTHS.url, params);
-    return fromVoicing(root, quality);
+    return fromVoicing(fretCount, root, quality);
   },
   chords: fromChords,
   progressions: fromProgressions,
@@ -608,6 +635,10 @@ const SOURCES: Partial<Record<AppPage, (params: URLSearchParams) => RelatedLink[
  * Links to the other pages that show what `page` shows with the settings in
  * `search`, e.g. `?key=C&pos=3` on CAGED. Empty for pages with nothing related.
  */
-export function relatedLinks(page: AppPage, search: string): RelatedLink[] {
-  return SOURCES[page]?.(new URLSearchParams(search)) ?? [];
+export function relatedLinks(
+  page: AppPage,
+  search: string,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): RelatedLink[] {
+  return SOURCES[page]?.(new URLSearchParams(search), fretCount) ?? [];
 }

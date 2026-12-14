@@ -12,12 +12,12 @@ export function useVoicingLogic<Q extends string, I extends number, S extends st
   system: VoicingSystem<Q, I, S>,
   state: VoicingSelection<Q, I, S>
 ) {
-  const { root, quality, stringSets, inversions, anchorFret, wholeNeck } = state;
+  const { root, quality, stringSets, inversions, anchorFret, wholeNeck, fretCount } = state;
   const { buildSequence } = system.url.selection;
 
   const sequences = useMemo(
-    () => stringSets.map((set) => buildSequence(root, quality, set)),
-    [buildSequence, root, quality, stringSets]
+    () => stringSets.map((set) => buildSequence(root, quality, set, fretCount)),
+    [buildSequence, root, quality, stringSets, fretCount]
   );
 
   const voicings = useMemo(

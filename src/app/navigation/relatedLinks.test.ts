@@ -336,6 +336,22 @@ describe('relatedLinks', () => {
     });
   });
 
+  it('reads and builds positions on a 24-fret neck', () => {
+    // D major's top CAGED shape, E at fret 22, exists only on a 24-fret neck
+    const links = relatedLinks('caged', '?key=D&pos=9', 24);
+    const state = decodeArpeggios(queryOf(only(links, 'arpeggios')), 24);
+    const boxes = visiblePositions(
+      buildSequence(state.root, state.quality, 24),
+      state.shapes,
+      state.anchorFret,
+      state.wholeNeck
+    ).map((p) => `${p.shape}@${p.basePosition}`);
+    expect(boxes).toEqual(['E@22']);
+    // A note above fret 21 keeps its pitch on Notes
+    const notes = only(relatedLinks('intervals', '?str=6&at=22', 24), 'notes');
+    expect(decodeNotes(queryOf(notes)).rootPc).toBe(2);
+  });
+
   it('opens the selected note as the root on Intervals, and back', () => {
     const intervals = only(relatedLinks('notes', '?key=Db'), 'intervals');
     expect(rootPcOf(decodeIntervals(queryOf(intervals)))).toBe(1);

@@ -29,6 +29,11 @@ const HAND_SPAN = 4;
 const MAX_FINGERS = 4;
 /** A shape with an open string is an open-position chord, fretted no higher than this */
 const OPEN_POSITION_MAX_FRET = 4;
+/**
+ * The finder searches the default 21-fret neck, whatever the player's fret count:
+ * the chord dictionary and Progressions' full chords stay below the 21st fret
+ */
+const LAST_FRET = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT;
 const MIN_SOUNDING = 3;
 
 const OPEN_PITCHES = absoluteOpenPitches();
@@ -107,7 +112,7 @@ function* shapesAt(low: number, allowed: ReadonlySet<number>): Generator<FretSta
   const options = Array.from({ length: STRING_COUNT }, (_, string) => {
     const choices: FretState[] = [null];
     if (low <= OPEN_POSITION_MAX_FRET && allowed.has(getNoteAtFret(string, 0))) choices.push(0);
-    for (let fret = low; fret < low + HAND_SPAN && fret <= FRETBOARD_CONSTANTS.MAX_FRET; fret++) {
+    for (let fret = low; fret < low + HAND_SPAN && fret <= LAST_FRET; fret++) {
       if (allowed.has(getNoteAtFret(string, fret))) choices.push(fret);
     }
     return choices;
@@ -143,7 +148,7 @@ export function findVoicings(spec: ChordSpec): ChordShape[] {
   const required = tones.filter((semitones) => !spec.type.optional.includes(semitones));
 
   const best = new Map<number, Candidate>();
-  for (let low = 1; low <= FRETBOARD_CONSTANTS.MAX_FRET; low++) {
+  for (let low = 1; low <= LAST_FRET; low++) {
     for (const shape of shapesAt(low, allowed)) {
       const score = scoreShape(shape, spec, required);
       if (score === undefined) continue;

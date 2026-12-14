@@ -1,3 +1,4 @@
+import type { FretCount } from '../constants/fretboard';
 /**
  * Chord voicings on string sets, shared by the Triads and 7ths systems
  *
@@ -55,7 +56,8 @@ export function buildVoicingSequence<I extends number>(
   root: number,
   intervals: readonly number[],
   layout: VoicingLayout,
-  inversions: readonly I[]
+  inversions: readonly I[],
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): Voicing<I>[] {
   const voicings: Voicing<I>[] = [];
 
@@ -64,11 +66,9 @@ export function buildVoicingSequence<I extends number>(
     const bassPitchClass = (root + intervals[bassTone]) % OCTAVE;
     const firstFret = (bassPitchClass - STANDARD_TUNING[layout.strings[0]] + OCTAVE) % OCTAVE;
 
-    for (let bassFret = firstFret; bassFret <= FRETBOARD_CONSTANTS.MAX_FRET; bassFret += OCTAVE) {
+    for (let bassFret = firstFret; bassFret <= fretCount; bassFret += OCTAVE) {
       const voicing = buildVoicing(root, intervals, layout, inversion, bassFret);
-      const fits = voicing.notes.every(
-        ({ fret }) => fret >= 0 && fret <= FRETBOARD_CONSTANTS.MAX_FRET
-      );
+      const fits = voicing.notes.every(({ fret }) => fret >= 0 && fret <= fretCount);
       if (fits) voicings.push(voicing);
     }
   }

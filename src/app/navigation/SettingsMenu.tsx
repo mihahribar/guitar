@@ -1,5 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useDismiss } from '@/shared/hooks/dismiss';
+import { FRET_COUNTS } from '@/shared/constants/fretboard';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useHandedness } from '@/shared/hooks/handedness';
 import { useTheme } from '../theme/themeContext';
 
@@ -82,14 +84,15 @@ function SettingRow({ label, options }: { label: string; options: readonly Optio
 }
 
 /**
- * The gear button and its menu of per-player settings, the theme and the
- * handedness. Both stay on this device and out of shared links. The menu opens
+ * The gear button and its menu of per-player settings: the theme, the
+ * handedness and the fret count. All three stay on this device and out of shared links. The menu opens
  * upwards from the nearest positioned ancestor, the row of header buttons, so
  * it lines up with the row's left edge in the sidebar and in the drawer.
  */
 export default function SettingsMenu() {
   const { theme, toggleTheme } = useTheme();
   const { leftHanded, toggleHandedness } = useHandedness();
+  const { fretCount, setFretCount } = useFretCount();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -167,6 +170,14 @@ export default function SettingsMenu() {
                 onSelect: () => !leftHanded && toggleHandedness(),
               },
             ]}
+          />
+          <SettingRow
+            label="Frets"
+            options={FRET_COUNTS.map((count) => ({
+              label: String(count),
+              selected: fretCount === count,
+              onSelect: () => setFretCount(count),
+            }))}
           />
         </div>
       )}

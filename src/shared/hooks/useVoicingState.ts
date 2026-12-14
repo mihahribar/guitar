@@ -1,4 +1,5 @@
-import { useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
+import { useFretCount } from './fretCount';
 import type { VoicingSelection, VoicingSelectionAction, VoicingSystem } from '../types/voicing';
 import { voicingSelectionReducer } from '../utils/voicingSelection';
 import { decodeVoicingSelection, encodeVoicingSelection } from '../utils/voicingUrl';
@@ -15,12 +16,14 @@ export function useVoicingState<Q extends string, I extends number, S extends st
   system: VoicingSystem<Q, I, S>
 ) {
   const { url } = system;
+  const { fretCount } = useFretCount();
   const [state, dispatch] = useReducer(
     (state: VoicingSelection<Q, I, S>, action: VoicingSelectionAction<Q, I, S>) =>
       voicingSelectionReducer(url.selection, state, action),
     window.location.search,
-    (search) => decodeVoicingSelection(url, new URLSearchParams(search))
+    (search) => decodeVoicingSelection(url, new URLSearchParams(search), fretCount)
   );
+  useEffect(() => dispatch({ type: 'SET_FRET_COUNT', payload: fretCount }), [fretCount]);
   useUrlSync(useMemo(() => encodeVoicingSelection(url, state), [url, state]));
 
   const actions = useMemo(

@@ -9,9 +9,12 @@ import { buildPositionMap, buildSequence, visiblePositions } from '../utils/arpe
  * Derived arpeggio data and the neck to draw for the current state.
  */
 export function useArpeggiosLogic(state: ArpeggiosState) {
-  const { root, quality, shapes, anchorFret, wholeNeck } = state;
+  const { root, quality, shapes, anchorFret, wholeNeck, fretCount } = state;
 
-  const sequence = useMemo(() => buildSequence(root, quality), [root, quality]);
+  const sequence = useMemo(
+    () => buildSequence(root, quality, fretCount),
+    [root, quality, fretCount]
+  );
 
   const positions = useMemo(
     () => visiblePositions(sequence, shapes, anchorFret, wholeNeck),

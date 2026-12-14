@@ -4,7 +4,7 @@
  * `FretboardDisplay` draws the result without rules of its own.
  */
 
-import { FRETBOARD_CONSTANTS } from '../constants/fretboard';
+import { FRETBOARD_CONSTANTS, type FretCount } from '../constants/fretboard';
 import { STANDARD_TUNING } from './musicTheory';
 import { fretKey } from './fretPositions';
 
@@ -103,11 +103,14 @@ export function buildNeckDots(layers: NeckLayers): Map<string, NeckDot> {
   return dots;
 }
 
-/** Every position on the neck, open strings included, where `test` holds */
-export function positionsWhere(test: (stringIndex: number, fret: number) => boolean): Set<string> {
+/** Every position on a neck of `fretCount` frets, open strings included, where `test` holds */
+export function positionsWhere(
+  test: (stringIndex: number, fret: number) => boolean,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): Set<string> {
   const keys = new Set<string>();
   for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
-    for (let fret = 0; fret <= FRETBOARD_CONSTANTS.MAX_FRET; fret++) {
+    for (let fret = 0; fret <= fretCount; fret++) {
       if (test(stringIndex, fret)) keys.add(fretKey(stringIndex, fret));
     }
   }

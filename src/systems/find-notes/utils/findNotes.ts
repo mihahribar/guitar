@@ -5,7 +5,7 @@
  * only when the player says done. Flash judges each tap at once.
  */
 
-import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
 import { getNoteAtFret, STANDARD_TUNING } from '@/shared/utils/musicTheory';
 import { fretKey } from '@/shared/utils/fretPositions';
 import { positionsWhere } from '@/shared/utils/neckDots';
@@ -41,9 +41,9 @@ export function noteAt(key: string): number {
 }
 
 /** Every fret key on the target's string where its note sits, open string included */
-function placesOf({ stringIndex, pc }: Target): string[] {
+function placesOf({ stringIndex, pc }: Target, fretCount: FretCount): string[] {
   const places: string[] = [];
-  for (let fret = 0; fret <= FRETBOARD_CONSTANTS.MAX_FRET; fret++) {
+  for (let fret = 0; fret <= fretCount; fret++) {
     if (getNoteAtFret(stringIndex, fret) === pc) places.push(fretKey(stringIndex, fret));
   }
   return places;
@@ -86,18 +86,24 @@ export function checklistTargets(random: () => number): ChecklistTarget[] {
 }
 
 /** A checklist entry is found at any fret of its note on its string (3 or 15 for C on A) */
-export function checklistGoals(targets: readonly ChecklistTarget[]): Goal[] {
+export function checklistGoals(
+  targets: readonly ChecklistTarget[],
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): Goal[] {
   return targets.map((target) => ({
-    accept: placesOf(target),
+    accept: placesOf(target, fretCount),
     reveal: fretKey(target.stringIndex, target.fret),
   }));
 }
 
-/** Whole neck: every place the note sits, frets 0 to 21, each one to mark */
-export function wholeNeckGoals(pc: number): Goal[] {
-  return [...positionsWhere((stringIndex, fret) => getNoteAtFret(stringIndex, fret) === pc)].map(
-    (key) => ({ accept: [key], reveal: key })
-  );
+/** Whole neck: every place the note sits, from the open string to the last fret, each one to mark */
+export function wholeNeckGoals(
+  pc: number,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): Goal[] {
+  return [
+    ...positionsWhere((stringIndex, fret) => getNoteAtFret(stringIndex, fret) === pc, fretCount),
+  ].map((key) => ({ accept: [key], reveal: key }));
 }
 
 /** Tap a fret to mark it, and tap it again to take the mark away */

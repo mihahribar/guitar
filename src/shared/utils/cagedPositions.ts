@@ -7,7 +7,7 @@ import {
   CHROMATIC_VALUES,
   FULL_CAGED_SEQUENCE,
 } from '@/shared/constants/cagedShapes';
-import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
 
 /** Fewer strings than this is a fragment of a chord, not a CAGED shape */
 const MIN_CAGED_STRINGS = 4;
@@ -17,8 +17,8 @@ const MIN_CAGED_STRINGS = 4;
  *
  * For each of the five CAGED shapes (C/A/G/E/D) we compute its natural base fret
  * for the selected root using chromatic distance, then add octave-up repetitions
- * (basePosition + 12, +24, ...) for as long as the shape still fits within
- * `FRETBOARD_CONSTANTS.MAX_FRET`. The combined list is sorted by basePosition so the
+ * (basePosition + 12, +24, ...) for as long as the shape still fits on a neck of
+ * `fretCount` frets. The combined list is sorted by basePosition so the
  * sequence walks left-to-right up the neck.
  *
  * Position 0 is always the lowest-fret shape. For the five CAGED roots that is the
@@ -30,8 +30,12 @@ const MIN_CAGED_STRINGS = 4;
  * the minor variants.
  *
  * @param root - Pitch class of the chord root (0 = C … 11 = B)
+ * @param fretCount - Frets on the neck; a longer neck can fit one more shape at the top
  */
-export function buildCagedPositions(root: number): CAGEDPosition[] {
+export function buildCagedPositions(
+  root: number,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): CAGEDPosition[] {
   const positions: CAGEDPosition[] = [];
 
   for (const shape of FULL_CAGED_SEQUENCE) {
@@ -42,7 +46,7 @@ export function buildCagedPositions(root: number): CAGEDPosition[] {
     // Walk this shape up the neck in octave steps until it no longer fits.
     for (
       let basePosition = naturalPosition;
-      basePosition + maxPatternFret <= FRETBOARD_CONSTANTS.MAX_FRET;
+      basePosition + maxPatternFret <= fretCount;
       basePosition += FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE
     ) {
       positions.push({ shape, basePosition });

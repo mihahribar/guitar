@@ -47,6 +47,7 @@ describe('cagedNeckLayers', () => {
     showBlues: false,
     showScale: false,
     selectedScale: 'major' as const,
+    fretCount: 21 as const,
   };
 
   it('leaves out every overlay that is off', () => {

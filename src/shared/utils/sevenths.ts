@@ -1,3 +1,4 @@
+import type { FretCount } from '../constants/fretboard';
 import type { StringIndex } from '../types/core';
 import type { VoicingLayout } from '../types/voicing';
 import { buildVoicingSequence } from './voicings';
@@ -14,13 +15,15 @@ export const ALL_INVERSIONS: readonly Inversion[] = [0, 1, 2, 3];
 export function buildSequence(
   root: number,
   quality: SeventhQuality,
-  stringSet: StringSetId
+  stringSet: StringSetId,
+  fretCount?: FretCount
 ): SeventhChord[] {
   return buildVoicingSequence(
     root,
     SEVENTH_QUALITIES[quality].intervals,
     STRING_SETS[stringSet],
-    ALL_INVERSIONS
+    ALL_INVERSIONS,
+    fretCount
   );
 }
 

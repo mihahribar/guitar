@@ -3,12 +3,13 @@
  * G-B major 3rd shifts every shape that crosses it without a special case.
  */
 
+import type { FretCount } from '@/shared/constants/fretboard';
 import { absoluteOpenPitches, FRETBOARD_CONSTANTS } from '@/shared/utils/musicTheory';
 import { mod } from '@/shared/utils/keys';
 import { INTERVAL_NUMBERS, type IntervalQuality } from '../constants/intervals';
 
 const OPEN = absoluteOpenPitches();
-const MAX_FRET = FRETBOARD_CONSTANTS.MAX_FRET;
+const DEFAULT_FRETS = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT;
 
 export interface FretSpot {
   stringIndex: number;
@@ -20,11 +21,16 @@ function pitchAt({ stringIndex, fret }: FretSpot): number {
   return OPEN[stringIndex] + fret;
 }
 
-/** The fret on a string with pitch class `pc` nearest `fret` */
-export function nearestFretOfPitchClass(stringIndex: number, pc: number, fret: number): number {
+/** The fret on a string with pitch class `pc` nearest `fret`, on a neck of `fretCount` frets */
+export function nearestFretOfPitchClass(
+  stringIndex: number,
+  pc: number,
+  fret: number,
+  fretCount: FretCount = DEFAULT_FRETS
+): number {
   const first = mod(pc - OPEN[stringIndex], 12);
   let best = first;
-  for (let f = first; f <= MAX_FRET; f += 12) {
+  for (let f = first; f <= fretCount; f += 12) {
     if (Math.abs(f - fret) < Math.abs(best - fret)) best = f;
   }
   return best;
@@ -34,18 +40,25 @@ export function nearestFretOfPitchClass(stringIndex: number, pc: number, fret: n
  * The same pitch on another string, or when that is off the string, the same
  * note at the fret nearest the one it came from
  */
-export function moveToString(root: FretSpot, stringIndex: number): FretSpot {
+export function moveToString(
+  root: FretSpot,
+  stringIndex: number,
+  fretCount: FretCount = DEFAULT_FRETS
+): FretSpot {
   const fret = pitchAt(root) - OPEN[stringIndex];
-  if (fret >= 0 && fret <= MAX_FRET) return { stringIndex, fret };
+  if (fret >= 0 && fret <= fretCount) return { stringIndex, fret };
   return {
     stringIndex,
-    fret: nearestFretOfPitchClass(stringIndex, mod(pitchAt(root), 12), root.fret),
+    fret: nearestFretOfPitchClass(stringIndex, mod(pitchAt(root), 12), root.fret, fretCount),
   };
 }
 
 /** Frets searched for intervals: a hand position around the root, kept on the neck */
-export function shapeWindow(rootFret: number): [number, number] {
-  return [Math.max(0, rootFret - 3), Math.min(MAX_FRET, rootFret + 4)];
+export function shapeWindow(
+  rootFret: number,
+  fretCount: FretCount = DEFAULT_FRETS
+): [number, number] {
+  return [Math.max(0, rootFret - 3), Math.min(fretCount, rootFret + 4)];
 }
 
 /** Semitones of the selected interval numbers in one quality, in chip order */
@@ -68,8 +81,12 @@ export interface ShapeTarget extends FretSpot {
  * octave matches the root's pitch class anywhere but the root's own pitch.
  * The selected semitones are distinct as pitch classes, so a spot sounds one.
  */
-export function shapeTargets(root: FretSpot, semitones: readonly number[]): ShapeTarget[] {
-  const [low, high] = shapeWindow(root.fret);
+export function shapeTargets(
+  root: FretSpot,
+  semitones: readonly number[],
+  fretCount: FretCount = DEFAULT_FRETS
+): ShapeTarget[] {
+  const [low, high] = shapeWindow(root.fret, fretCount);
   const rootPitch = pitchAt(root);
   const targets: ShapeTarget[] = [];
   for (let stringIndex = 0; stringIndex < OPEN.length; stringIndex++) {

@@ -6,6 +6,7 @@ import type { NeckDot } from '../utils/neckDots';
 import { createSplitColorStyle } from '../utils/splitColor';
 import { UI_CONSTANTS } from '../constants/fretboard';
 import { useHandedness } from '../hooks/handedness';
+import { useFretCount } from '../hooks/fretCount';
 import { fretCenterX, fretOrder } from '../utils/handedness';
 import { neckCardClass } from './voicing/styles';
 
@@ -73,7 +74,7 @@ const scaleRing = (dot: NeckDot) => (dot.rings.scale ? `0 0 0 2px var(--ring-sca
  * @performance
  * - Uses React.memo for props-based re-rendering optimization
  * - Minimal DOM updates through conditional rendering of overlays
- * - Efficient iteration over fixed fretboard dimensions (6 strings × 21 frets)
+ * - Efficient iteration over the player's neck (6 strings × 21, 22 or 24 frets)
  */
 function FretboardDisplay({
   neck,
@@ -89,9 +90,10 @@ function FretboardDisplay({
   const describe = (description: string | undefined) => (description ? `, ${description}` : '');
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  // Left-handed, the frets run 21 to 1 and the string labels sit right of the neck
+  // Left-handed, the frets run from the last to 1 and the string labels sit right of the neck
   const { leftHanded } = useHandedness();
-  const frets = fretOrder(leftHanded);
+  const { fretCount } = useFretCount();
+  const frets = fretOrder(leftHanded, fretCount);
 
   // Smooth-scroll the active fret into the horizontal center of the viewport when
   // `scrollToFret` changes. No-op if the table already fits inside the container, so
@@ -105,11 +107,11 @@ function FretboardDisplay({
     const overflow = scrollWidth - clientWidth;
     if (overflow <= 0) return; // already fully visible
 
-    const centerX = fretCenterX(scrollToFret, scrollWidth, leftHanded);
+    const centerX = fretCenterX(scrollToFret, scrollWidth, leftHanded, fretCount);
     const target = Math.max(0, Math.min(overflow, centerX - clientWidth / 2));
 
     container.scrollTo({ left: target, behavior: 'smooth' });
-  }, [scrollToFret, leftHanded]);
+  }, [scrollToFret, leftHanded, fretCount]);
 
   // Build stacked rings via box-shadow (each ring +2px wider than previous).
   // Order: innermost = key note, then pentatonic, then scale.
@@ -379,5 +381,5 @@ function FretboardDisplay({
 }
 
 // Memoize FretboardDisplay to prevent unnecessary re-renders when props haven't changed
-// This is especially important since the component renders 126 cells (6 strings × 21 frets)
+// This is especially important since the component renders up to 144 cells (6 strings × 24 frets)
 export default memo(FretboardDisplay);

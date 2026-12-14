@@ -302,3 +302,50 @@ describe('useCAGEDState - blues', () => {
     expect(state.showBlues).toBe(true);
   });
 });
+
+describe('cagedReducer - fret count', () => {
+  const D = 2;
+  const on24 = (query: string) => decodeCAGED(new URLSearchParams(query), 24);
+
+  it('reads a link against the player’s neck, so the top shapes of a 24-fret neck can be linked', () => {
+    // D on 24 frets: the 21-fret walk, then G at 19 and E at 22
+    const length21 = cagedSequenceLength(D, 21);
+    expect(on24(`key=D&pos=${length21 + 1}`).selectedPositions).toEqual([length21 + 1]);
+    expect(
+      decodeCAGED(new URLSearchParams(`key=D&pos=${length21 + 1}`), 21).selectedPositions
+    ).toEqual([0]);
+  });
+
+  it('keeps a selection on the shorter neck and drops the shapes past its last fret', () => {
+    const length21 = cagedSequenceLength(D, 21);
+    const state = on24(`key=D&pos=0,${length21}`);
+    expect(cagedReducer(state, { type: 'SET_FRET_COUNT', payload: 21 }).selectedPositions).toEqual([
+      0,
+    ]);
+  });
+
+  it('falls back to the top shape left when every selected shape is gone', () => {
+    const length21 = cagedSequenceLength(D, 21);
+    const state = on24(`key=D&pos=${length21 + 1}`);
+    const shorter = cagedReducer(state, { type: 'SET_FRET_COUNT', payload: 21 });
+    expect(shorter.selectedPositions).toEqual([length21 - 1]);
+    expect(shorter.fretCount).toBe(21);
+  });
+
+  it('keeps "all shapes" across a change of neck', () => {
+    const state = on24('key=D&pos=all');
+    const shorter = cagedReducer(state, { type: 'SET_FRET_COUNT', payload: 21 });
+    expect(shorter.selectedPositions).toHaveLength(cagedSequenceLength(D, 21));
+    const longer = cagedReducer(shorter, { type: 'SET_FRET_COUNT', payload: 24 });
+    expect(longer.selectedPositions).toHaveLength(cagedSequenceLength(D, 24));
+  });
+
+  it('walks to the new top shapes and wraps back to the first', () => {
+    const length24 = cagedSequenceLength(D, 24);
+    let state = on24(`key=D&pos=${length24 - 2}`);
+    state = cagedReducer(state, { type: 'NEXT_POSITION' });
+    expect(state.selectedPositions).toEqual([length24 - 1]);
+    state = cagedReducer(state, { type: 'NEXT_POSITION' });
+    expect(state.selectedPositions).toEqual([0]);
+  });
+});

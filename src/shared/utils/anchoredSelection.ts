@@ -9,12 +9,15 @@
  * selection keeps it.
  */
 
+import type { FretCount } from '../constants/fretboard';
 import { nearest } from './fretPositions';
 import { mod } from './keys';
 
 interface AnchoredState {
   root: number;
   anchorFret: number;
+  /** Frets on the player's neck; from the settings, never from a link */
+  fretCount: FretCount;
 }
 
 /** How to read a pattern's id and its place on the neck */
@@ -123,5 +126,23 @@ export function anchoredSelection<S extends AnchoredState, Id, Item>(
   /** Keep the selection, re-anchoring to its lowest spot in the new key */
   const setRoot = (state: S, root: number): S => anchorNear({ ...state, root }, 0);
 
-  return { sortIds, lead, anchorNear, reanchor, step, toggle, solo, toggleAll, setRoot };
+  /**
+   * Follow the player's neck. Patterns past a shorter neck's last fret are gone,
+   * so the lead re-anchors to the nearest one left.
+   */
+  const setFretCount = (state: S, fretCount: FretCount): S =>
+    state.fretCount === fretCount ? state : reanchor({ ...state, fretCount });
+
+  return {
+    sortIds,
+    lead,
+    anchorNear,
+    reanchor,
+    step,
+    toggle,
+    solo,
+    toggleAll,
+    setRoot,
+    setFretCount,
+  };
 }

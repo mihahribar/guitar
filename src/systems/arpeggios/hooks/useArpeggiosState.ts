@@ -1,6 +1,7 @@
-import { useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
 import { FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
-import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { anchoredSelection } from '@/shared/utils/anchoredSelection';
 import type { ChordType } from '@/shared/types/core';
@@ -8,7 +9,7 @@ import {
   encodeRoot,
   parseEnum,
   parseFlag,
-  parseInteger,
+  parseFret,
   parseList,
   parseRoot,
   withoutKeyDefaults,
@@ -36,19 +37,23 @@ type ArpeggiosAction =
   | { type: 'SOLO_SHAPE'; payload: ChordType }
   | { type: 'TOGGLE_ALL_SHAPES' }
   | { type: 'TOGGLE_WHOLE_NECK' }
-  | { type: 'TOGGLE_SHOW_ALL_NOTES' };
+  | { type: 'TOGGLE_SHOW_ALL_NOTES' }
+  | { type: 'SET_FRET_COUNT'; payload: FretCount };
 
 const selection = anchoredSelection<ArpeggiosState, ChordType, ArpeggioPosition>({
   allIds: FULL_CAGED_SEQUENCE,
   getIds: (state) => state.shapes,
   withIds: (state, shapes) => ({ ...state, shapes }),
-  sequence: (state) => buildSequence(state.root, state.quality),
+  sequence: (state) => buildSequence(state.root, state.quality, state.fretCount),
   idOf: (position) => position.shape,
   positionOf: (position) => position.basePosition,
 });
 const { anchorNear } = selection;
 
-export function createInitialArpeggiosState(root = 0): ArpeggiosState {
+export function createInitialArpeggiosState(
+  root = 0,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ArpeggiosState {
   // C major in the E shape: the simplest arpeggio, in the box most books start from
   return anchorNear(
     {
@@ -58,6 +63,7 @@ export function createInitialArpeggiosState(root = 0): ArpeggiosState {
       anchorFret: 0,
       wholeNeck: false,
       showAllNotes: false,
+      fretCount,
     },
     0
   );
@@ -82,10 +88,13 @@ export function encodeArpeggios(state: ArpeggiosState): URLSearchParams {
   return withoutKeyDefaults(state, encodeAll, createInitialArpeggiosState);
 }
 
-/** State from a link; anything missing or unrecognised keeps its default */
-export function decodeArpeggios(params: URLSearchParams): ArpeggiosState {
+/** State from a link on the player's neck; anything missing or unrecognised keeps its default */
+export function decodeArpeggios(
+  params: URLSearchParams,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ArpeggiosState {
   const root = parseRoot(params.get('key')) ?? createInitialArpeggiosState().root;
-  const defaults = createInitialArpeggiosState(root);
+  const defaults = createInitialArpeggiosState(root, fretCount);
   const shapes = parseList(params.get('shapes'), (item) => {
     const index = SHAPE_NAMES.indexOf(item.toLowerCase());
     return index === -1 ? undefined : FULL_CAGED_SEQUENCE[index];
@@ -98,9 +107,10 @@ export function decodeArpeggios(params: URLSearchParams): ArpeggiosState {
       anchorFret: 0,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
+      fretCount,
     },
     // Never trusted as given: snaps to the nearest real position
-    parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? defaults.anchorFret
+    parseFret(params.get('at'), fretCount) ?? defaults.anchorFret
   );
 }
 
@@ -139,6 +149,8 @@ export function arpeggiosReducer(state: ArpeggiosState, action: ArpeggiosAction)
       return { ...state, wholeNeck: !state.wholeNeck };
     case 'TOGGLE_SHOW_ALL_NOTES':
       return { ...state, showAllNotes: !state.showAllNotes };
+    case 'SET_FRET_COUNT':
+      return selection.setFretCount(state, action.payload);
     default:
       return state;
   }
@@ -152,9 +164,11 @@ export function arpeggiosReducer(state: ArpeggiosState, action: ArpeggiosAction)
  * keeps the same shapes at the same spot on the neck.
  */
 export function useArpeggiosState() {
+  const { fretCount } = useFretCount();
   const [state, dispatch] = useReducer(arpeggiosReducer, window.location.search, (search) =>
-    decodeArpeggios(new URLSearchParams(search))
+    decodeArpeggios(new URLSearchParams(search), fretCount)
   );
+  useEffect(() => dispatch({ type: 'SET_FRET_COUNT', payload: fretCount }), [fretCount]);
   useUrlSync(useMemo(() => encodeArpeggios(state), [state]));
 
   const actions = useMemo(

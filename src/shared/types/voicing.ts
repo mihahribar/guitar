@@ -2,6 +2,7 @@
  * Types for chord voicings walked up the neck on string sets (Triads, 7ths)
  */
 
+import type { FretCount } from '../constants/fretboard';
 import type { StringIndex } from './core';
 
 /** Where a voicing sits: its strings and the order its chord tones stack in */
@@ -45,6 +46,8 @@ export interface VoicingSelection<Q extends string, I extends number, S> {
   /** Show every occurrence of the selected inversions instead of the one nearest the anchor */
   wholeNeck: boolean;
   showAllNotes: boolean;
+  /** Frets on the player's neck; from the settings, never from a link */
+  fretCount: FretCount;
 }
 
 export type VoicingSelectionAction<Q extends string, I extends number, S> =
@@ -60,7 +63,8 @@ export type VoicingSelectionAction<Q extends string, I extends number, S> =
   | { type: 'SETS_UP' }
   | { type: 'SETS_DOWN' }
   | { type: 'TOGGLE_WHOLE_NECK' }
-  | { type: 'TOGGLE_SHOW_ALL_NOTES' };
+  | { type: 'TOGGLE_SHOW_ALL_NOTES' }
+  | { type: 'SET_FRET_COUNT'; payload: FretCount };
 
 /** What a voicing visualizer plugs into the shared selection reducer */
 export interface VoicingSelectionConfig<Q extends string, I extends number, S> {
@@ -68,8 +72,8 @@ export interface VoicingSelectionConfig<Q extends string, I extends number, S> {
   inversions: readonly I[];
   /** Every string set, lowest first; "sets up" moves one step along this list */
   stringSets: readonly S[];
-  /** Every voicing of every inversion on one string set, ordered up the neck */
-  buildSequence: (root: number, quality: Q, stringSet: S) => Voicing<I>[];
+  /** Every voicing of every inversion on one string set, ordered up a neck of `fretCount` frets */
+  buildSequence: (root: number, quality: Q, stringSet: S, fretCount?: FretCount) => Voicing<I>[];
 }
 
 /** What a voicing visualizer plugs into the shared URL encoding */
@@ -78,8 +82,8 @@ export interface VoicingUrlConfig<Q extends string, I extends number, S> {
   qualities: readonly Q[];
   /** Each string set with the name it has in a link */
   stringSetNames: readonly (readonly [S, string])[];
-  /** The page's starting state for a key */
-  initial: (root: number) => VoicingSelection<Q, I, S>;
+  /** The page's starting state for a key, on a neck of `fretCount` frets */
+  initial: (root: number, fretCount?: FretCount) => VoicingSelection<Q, I, S>;
 }
 
 export interface InversionInfo {

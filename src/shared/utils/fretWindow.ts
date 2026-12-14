@@ -1,3 +1,4 @@
+import type { FretCount } from '@/shared/constants/fretboard';
 import {
   FRETBOARD_CONSTANTS,
   STANDARD_TUNING,
@@ -43,13 +44,16 @@ export function dedupeUnisonsByLowestFret<T extends FretPosition>(
 /**
  * Fret window a shape's scale overlay is collected from: one fret either side of
  * the shape, kept on the neck. A shape reaching the last fret (C# has the G shape
- * at fret 18, spanning 18-21) must not ask for a fret past it.
+ * at fret 18, spanning 18-21 on a 21-fret neck) must not ask for a fret past it.
  *
  * @param shapeFrets - Absolute frets the shape plays (non-empty)
  */
-export function scaleWindow(shapeFrets: readonly number[]): { minFret: number; maxFret: number } {
+export function scaleWindow(
+  shapeFrets: readonly number[],
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): { minFret: number; maxFret: number } {
   return {
     minFret: Math.max(0, Math.min(...shapeFrets) - 1),
-    maxFret: Math.min(FRETBOARD_CONSTANTS.MAX_FRET, Math.max(...shapeFrets) + 1),
+    maxFret: Math.min(fretCount, Math.max(...shapeFrets) + 1),
   };
 }

@@ -52,7 +52,9 @@ describe('useCAGEDSequence', () => {
       const { result } = renderHook(() => useCAGEDSequence(root));
       for (const { shape, basePosition } of result.current) {
         const maxPatternFret = Math.max(...CAGED_SHAPE_DATA[shape].pattern.filter((f) => f !== -1));
-        expect(basePosition + maxPatternFret).toBeLessThanOrEqual(FRETBOARD_CONSTANTS.MAX_FRET);
+        expect(basePosition + maxPatternFret).toBeLessThanOrEqual(
+          FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+        );
       }
     }
   });

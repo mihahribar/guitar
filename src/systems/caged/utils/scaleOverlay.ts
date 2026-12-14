@@ -1,4 +1,5 @@
 import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
 import { expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { fretKey } from '@/shared/utils/fretPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
@@ -51,11 +52,13 @@ export function isInRanges(fretNumber: number, ranges: readonly FretRange[] | nu
  * B), so the box stays tight.
  *
  * @param isScaleNote - Whether the note at a string and fret is in the scale
+ * @param fretCount - Frets on the neck; a box never reaches past the last one
  */
 export function scaleKeysInBoxes(
   entries: readonly CAGEDPosition[],
   chordQuality: ChordQuality,
-  isScaleNote: (stringIndex: number, fretNumber: number) => boolean
+  isScaleNote: (stringIndex: number, fretNumber: number) => boolean,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): Set<string> {
   const keys = new Set<string>();
   for (const { shape, basePosition } of entries) {
@@ -65,7 +68,7 @@ export function scaleKeysInBoxes(
     );
     if (shapeFrets.length === 0) continue;
 
-    const { minFret, maxFret } = scaleWindow(shapeFrets);
+    const { minFret, maxFret } = scaleWindow(shapeFrets, fretCount);
     const candidates: { stringIndex: number; fretNumber: number }[] = [];
     for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
       for (let fretNumber = minFret; fretNumber <= maxFret; fretNumber++) {

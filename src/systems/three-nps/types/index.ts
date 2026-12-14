@@ -1,3 +1,4 @@
+import type { FretCount } from '@/shared/constants/fretboard';
 import type { StringIndex } from '@/shared/types/core';
 
 /** Scale degree a pattern starts on: 0 = Ionian … 6 = Locrian */
@@ -47,4 +48,6 @@ export interface ThreeNpsState {
   wholeNeck: boolean;
   allStrings: boolean;
   showAllNotes: boolean;
+  /** Frets on the player's neck; from the settings, never from a link */
+  fretCount: FretCount;
 }

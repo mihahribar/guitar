@@ -43,7 +43,7 @@ const SETTINGS: readonly { name: string; icons: ReactNode; text: string }[] = [
         <GearIcon />
       </Tile>
     ),
-    text: 'Opens the theme, light or dark, and the neck. A left-handed neck is mirrored, as is the chord box, so the nut sits on the right, as you see your own guitar. The arrow keys follow the screen, so ← moves up the neck. This device remembers both choices, and a shared link never changes them.',
+    text: 'Opens the theme, light or dark, the neck and the frets. A left-handed neck is mirrored, as is the chord box, so the nut sits on the right, as you see your own guitar. The arrow keys follow the screen, so ← moves up the neck. Frets sets how long the neck is, 21, 22 or 24 frets, and the patterns run up to the last one. The chord dictionary stays on 21 frets. This device remembers each choice, and a shared link never changes them.',
   },
 ];
 
