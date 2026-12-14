@@ -2,6 +2,8 @@
  * Small helpers the pattern pages share for placing notes on the neck.
  */
 
+import { UI_CONSTANTS } from '../constants/fretboard';
+
 /** Stable string-fret key for membership lookups, e.g. `2-13` */
 export function fretKey(stringIndex: number, fret: number): string {
   return `${stringIndex}-${fret}`;
@@ -59,4 +61,14 @@ export function nearest<T>(
     }
   }
   return best;
+}
+
+/**
+ * The strings an inlay dot sits just below at `fret`, by string index with high e
+ * at 0: below G (between G and D) on a single-dot fret, below B and below D at the
+ * octave, and none on a fret without a marker.
+ */
+export function inlayStrings(fret: number): readonly number[] {
+  if (!(UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fret)) return [];
+  return fret % 12 === 0 ? [1, 3] : [2];
 }
