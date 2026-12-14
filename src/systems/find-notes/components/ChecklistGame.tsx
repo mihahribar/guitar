@@ -7,24 +7,38 @@ import {
   type ChecklistTarget,
 } from '../utils/findNotes';
 import { useMarkedRound } from '../hooks/useMarkedRound';
-import { GameNeck, GradeLegend } from './GameNeck';
+import { GameNeck, GradeLegend, NeckCover } from './GameNeck';
 import { panelClass, primaryButtonClass } from '../constants/styles';
 import { clock } from '../hooks/useSeconds';
 import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 
+/** Taps before Go do nothing */
+const ignoreTap = () => {};
+
 /**
- * Checklist: twelve notes, one for each fret from 1 to 12, each named with its
- * string. The player marks them in any order and sees what was right on Done.
+ * Checklist: one note on each string, such as C on the A string. The list
+ * shows at once and a card covers the neck until Go, which starts the clock.
+ * The player marks the notes in any order and sees what was right on Done.
  */
 export default function ChecklistGame() {
   const [targets, setTargets] = useState(() => checklistTargets(Math.random));
   const goals = useMemo(() => checklistGoals(targets), [targets]);
   const round = useMarkedRound(goals);
   const { result } = round;
+  const [live, setLive] = useState(false);
 
+  const go = () => {
+    setLive(true);
+    round.begin();
+  };
+  /** Clear the marks and cover the neck again; the list stays */
+  const startOver = () => {
+    round.reset();
+    setLive(false);
+  };
   const newList = () => {
     setTargets(checklistTargets(Math.random));
-    round.reset();
+    startOver();
   };
   const right = result ? result.found.filter(Boolean).length : 0;
 
@@ -33,58 +47,69 @@ export default function ChecklistGame() {
       <section className={panelClass} aria-label="Notes to find">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 className="text-sm text-gray-600 dark:text-gray-400">
-            One note on each of the first twelve frets. Mark them all, then press Done.
+            One note on each string. Mark them all, then press Done.
           </h2>
           <span className="font-mono text-sm tabular-nums text-gray-600 dark:text-gray-400">
             {clock(round.seconds)}
           </span>
         </div>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {targets.map((target, index) => (
             <TargetCard
-              key={`${target.fret}`}
+              key={target.stringIndex}
               target={target}
               found={result ? result.found[index] : undefined}
             />
           ))}
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {result ? (
-            <>
-              <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                {right} of {targets.length} right in {clock(round.seconds)}
-                {result.wrong.size > 0 && `, ${result.wrong.size} wrong`}.
-              </p>
-              <button type="button" onClick={newList} className={primaryButtonClass}>
-                New list
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={round.check}
-                disabled={round.marks.size === 0}
-                className={primaryButtonClass}
-              >
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={newList}
-                className={`${toolbarButtonClass} ${toolbarStateClass(false)}`}
-              >
-                New list
-              </button>
-            </>
+          {result && (
+            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+              {right} of {targets.length} right in {clock(round.seconds)}
+              {result.wrong.size > 0 && `, ${result.wrong.size} wrong`}.
+            </p>
           )}
+          {live && !result && (
+            <button
+              type="button"
+              onClick={round.check}
+              disabled={round.marks.size === 0}
+              className={primaryButtonClass}
+            >
+              Done
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={newList}
+            className={
+              result ? primaryButtonClass : `${toolbarButtonClass} ${toolbarStateClass(false)}`
+            }
+          >
+            New list
+          </button>
         </div>
       </section>
 
       <GameNeck
         neck={round.neck}
-        onFretSelect={round.selectFret}
-        onStartOver={round.reset}
+        onFretSelect={live ? round.selectFret : ignoreTap}
+        onStartOver={startOver}
+        cover={
+          !live && (
+            <NeckCover>
+              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                Read the list first
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                The neck opens and the clock starts when you press Go.
+              </p>
+              <button type="button" onClick={go} className={primaryButtonClass}>
+                Go
+              </button>
+            </NeckCover>
+          )
+        }
         status={result ? <GradeLegend /> : `${round.marks.size} marked`}
       />
     </>

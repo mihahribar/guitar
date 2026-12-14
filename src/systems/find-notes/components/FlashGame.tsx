@@ -13,7 +13,7 @@ import {
   type FlashTime,
 } from '../utils/findNotes';
 import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
-import { GameNeck } from './GameNeck';
+import { GameNeck, NeckCover } from './GameNeck';
 import { panelClass, primaryButtonClass } from '../constants/styles';
 import { clock, useSeconds } from '../hooks/useSeconds';
 import { flashNeck } from '../utils/gameNeck';
@@ -33,7 +33,8 @@ interface FlashGameProps {
 /**
  * Flash: one note on one string at a time, judged at once, as many as fit in
  * the chosen time. The round and the clock start when the player presses Go;
- * until then the neck takes no taps and no prompt shows.
+ * until then a card with the time picker and Go covers the neck, and shows
+ * the score when the time runs out.
  */
 export default function FlashGame({ time, onTimeChange }: FlashGameProps) {
   const [game, setGame] = useState(() => newFlash(randomTarget(Math.random)));
@@ -56,6 +57,10 @@ export default function FlashGame({ time, onTimeChange }: FlashGameProps) {
     [game, playing]
   );
 
+  const neck = useMemo(() => flashNeck(game.found, game.miss), [game]);
+  const current = currentTarget(game);
+  const score = flashScore(game);
+
   const go = () => {
     setGame(newFlash(randomTarget(Math.random)));
     setStartedAt(Date.now());
@@ -67,9 +72,23 @@ export default function FlashGame({ time, onTimeChange }: FlashGameProps) {
     setStartedAt(null);
   };
 
-  const neck = useMemo(() => flashNeck(game.found, game.miss), [game]);
-  const current = currentTarget(game);
-  const score = flashScore(game);
+  const summary = done
+    ? `${score} notes in ${TIME_LABELS[time]}${game.mistakes > 0 ? `, ${game.mistakes} wrong` : ''}`
+    : 'Find each note as it shows';
+  const startCard = (
+    <>
+      <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{summary}</p>
+      <SegmentedSwitch
+        ariaLabel="Time"
+        value={time}
+        onChange={onTimeChange}
+        segments={FLASH_TIMES.map((value) => ({ value, label: TIME_LABELS[value] }))}
+      />
+      <button type="button" onClick={go} className={primaryButtonClass}>
+        {done ? 'Go again' : 'Go'}
+      </button>
+    </>
+  );
 
   return (
     <>
@@ -89,22 +108,9 @@ export default function FlashGame({ time, onTimeChange }: FlashGameProps) {
             </span>
           </p>
         ) : (
-          <div className="flex flex-col items-center gap-4">
-            <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-              {done
-                ? `${score} notes in ${TIME_LABELS[time]}${game.mistakes > 0 ? `, ${game.mistakes} wrong` : ''}`
-                : 'Find each note as it shows'}
-            </p>
-            <SegmentedSwitch
-              ariaLabel="Time"
-              value={time}
-              onChange={onTimeChange}
-              segments={FLASH_TIMES.map((value) => ({ value, label: TIME_LABELS[value] }))}
-            />
-            <button type="button" onClick={go} className={primaryButtonClass}>
-              {done ? 'Go again' : 'Go'}
-            </button>
-          </div>
+          <p className="mt-1 mb-6 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+            {done ? summary : 'Ready'}
+          </p>
         )}
       </section>
 
@@ -112,6 +118,7 @@ export default function FlashGame({ time, onTimeChange }: FlashGameProps) {
         neck={neck}
         onFretSelect={selectFret}
         onStartOver={startOver}
+        cover={!playing && <NeckCover>{startCard}</NeckCover>}
         status={game.mistakes === 0 ? 'No mistakes' : `${game.mistakes} wrong`}
       />
     </>

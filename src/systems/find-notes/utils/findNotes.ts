@@ -63,21 +63,24 @@ export interface ChecklistTarget extends Target {
   fret: number;
 }
 
-/** Frets the checklist covers: one note each, so twelve notes */
-export const CHECKLIST_FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+/** The highest fret a checklist note is drawn from; it may also sit an octave up */
+export const CHECKLIST_TOP_FRET = 12;
 
 /**
- * A checklist: one note for each fret from 1 to 12, each on a random string,
- * listed in random order so the list does not give the frets away.
+ * A checklist: one note on each string, at a random fret from 1 to 12, no note
+ * twice. Listed as the neck draws the strings, high E first.
  */
 export function checklistTargets(random: () => number): ChecklistTarget[] {
-  const targets = CHECKLIST_FRETS.map((fret) => {
-    const stringIndex = Math.floor(random() * STANDARD_TUNING.length);
-    return { stringIndex, pc: getNoteAtFret(stringIndex, fret), fret };
-  });
-  for (let i = targets.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [targets[i], targets[j]] = [targets[j], targets[i]];
+  const used = new Set<number>();
+  const targets: ChecklistTarget[] = [];
+  for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
+    let fret: number;
+    do {
+      fret = 1 + Math.floor(random() * CHECKLIST_TOP_FRET);
+    } while (used.has(getNoteAtFret(stringIndex, fret)));
+    const pc = getNoteAtFret(stringIndex, fret);
+    used.add(pc);
+    targets.push({ stringIndex, pc, fret });
   }
   return targets;
 }

@@ -1,32 +1,71 @@
-import { useMemo, useState } from 'react';
-import SegmentedSwitch from '@/shared/components/SegmentedSwitch';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { noteName, wholeNeckGoals } from '../utils/findNotes';
 import { useMarkedRound } from '../hooks/useMarkedRound';
-import { GameNeck, GradeLegend } from './GameNeck';
+import { GameNeck, GradeLegend, NeckCover } from './GameNeck';
 import { panelClass, primaryButtonClass } from '../constants/styles';
 import { clock } from '../hooks/useSeconds';
 
-/** A perfect fourth: Next walks the notes round the cycle of fourths, as the classic drill does */
-const FOURTH = 5;
+/** How long Go spins through the notes before it lands, and how fast */
+const SPIN_TICKS = 14;
+const SPIN_TICK_MS = 70;
 
-const NOTE_SEGMENTS = Array.from({ length: 12 }, (_, pc) => ({ value: pc, label: noteName(pc) }));
+/** A random note other than `avoid` */
+const randomNote = (avoid?: number) => {
+  if (avoid === undefined) return Math.floor(Math.random() * 12);
+  const pc = Math.floor(Math.random() * 11);
+  return pc >= avoid ? pc + 1 : pc;
+};
+
+/** Taps before the note lands do nothing */
+const ignoreTap = () => {};
 
 /**
  * Whole neck: one note, every place it sits on every string, frets 0 to 21.
- * The player marks them all and sees what was right on Done. The round opens
- * on a random note; the note buttons pick another, and Next moves a fourth up.
+ * A card covers the neck until Go, which spins to a random note and starts the
+ * clock as it lands. The player marks every place and sees what was right on
+ * Done; Next spins to another note and starts again.
  */
 export default function WholeNeckGame() {
-  const [pc, setPc] = useState(() => Math.floor(Math.random() * 12));
-  const goals = useMemo(() => wholeNeckGoals(pc), [pc]);
+  const [pc, setPc] = useState<number | null>(null);
+  const goals = useMemo(() => (pc === null ? [] : wholeNeckGoals(pc)), [pc]);
   const round = useMarkedRound(goals);
   const { result } = round;
-  const note = noteName(pc);
+  const [live, setLive] = useState(false);
 
-  const pick = (next: number) => {
-    setPc(next);
+  // The note the spin shows while it runs
+  const [spinning, setSpinning] = useState<number | null>(null);
+  const spinTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearInterval(spinTimer.current), []);
+
+  /** Cover the neck, spin to a new note, and start the round when it lands */
+  const go = () => {
     round.reset();
+    setLive(false);
+    let ticks = 0;
+    window.clearInterval(spinTimer.current);
+    spinTimer.current = window.setInterval(() => {
+      ticks += 1;
+      if (ticks < SPIN_TICKS) {
+        setSpinning(randomNote());
+        return;
+      }
+      window.clearInterval(spinTimer.current);
+      setSpinning(null);
+      setPc((current) => randomNote(current ?? undefined));
+      round.begin();
+      setLive(true);
+    }, SPIN_TICK_MS);
   };
+
+  /** Clear the marks and cover the neck again, to wait for Go */
+  const startOver = () => {
+    window.clearInterval(spinTimer.current);
+    setSpinning(null);
+    round.reset();
+    setLive(false);
+  };
+
+  const note = pc === null || !live ? '…' : noteName(pc);
   const right = result ? result.found.filter(Boolean).length : 0;
 
   return (
@@ -40,45 +79,63 @@ export default function WholeNeckGame() {
             {clock(round.seconds)}
           </span>
         </div>
-        <div className="mt-3 flex justify-start">
-          <SegmentedSwitch ariaLabel="Note" value={pc} onChange={pick} segments={NOTE_SEGMENTS} />
-        </div>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           Every string, open strings and frets up to 21. Press Done when you have them all.
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          {result ? (
-            <>
-              <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                {right} of {goals.length} {note}s in {clock(round.seconds)}
-                {result.wrong.size > 0 && `, ${result.wrong.size} wrong`}.
-              </p>
+        {live && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {result ? (
+              <>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  {right} of {goals.length} {note}s in {clock(round.seconds)}
+                  {result.wrong.size > 0 && `, ${result.wrong.size} wrong`}.
+                </p>
+                <button type="button" onClick={go} className={primaryButtonClass}>
+                  Next
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={() => pick((pc + FOURTH) % 12)}
+                onClick={round.check}
+                disabled={round.marks.size === 0}
                 className={primaryButtonClass}
               >
-                Next: {noteName((pc + FOURTH) % 12)}
+                Done
               </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={round.check}
-              disabled={round.marks.size === 0}
-              className={primaryButtonClass}
-            >
-              Done
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </section>
 
       <GameNeck
         neck={round.neck}
-        onFretSelect={round.selectFret}
-        onStartOver={round.reset}
+        onFretSelect={live ? round.selectFret : ignoreTap}
+        onStartOver={startOver}
         status={result ? <GradeLegend /> : `${round.marks.size} marked`}
+        cover={
+          !live && (
+            <NeckCover>
+              <p
+                className="w-24 rounded-lg bg-gray-100 py-3 text-4xl font-semibold tabular-nums text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+                aria-live="polite"
+              >
+                {spinning === null ? '?' : noteName(spinning)}
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Go picks a note. The round starts as soon as it lands.
+              </p>
+              <button
+                type="button"
+                onClick={go}
+                disabled={spinning !== null}
+                className={primaryButtonClass}
+              >
+                Go
+              </button>
+            </NeckCover>
+          )
+        }
       />
     </>
   );

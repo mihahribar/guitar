@@ -12,19 +12,24 @@ interface GameNeckProps {
   onStartOver: () => void;
   /** What the right end of the toolbar says, such as the mistakes so far */
   status: ReactNode;
+  /** Drawn over the neck, blocking taps, such as the card with Go */
+  cover?: ReactNode;
 }
 
 /** The neck to tap, with Start over and the round's status under it; never note names */
-export function GameNeck({ neck, onFretSelect, onStartOver, status }: GameNeckProps) {
+export function GameNeck({ neck, onFretSelect, onStartOver, status, cover }: GameNeckProps) {
   return (
     <>
-      <FretboardDisplay
-        joined
-        showNoteNames={false}
-        neck={neck}
-        onFretSelect={onFretSelect}
-        ariaLabel="Guitar fretboard: tap the frets of the notes asked for"
-      />
+      <div className="relative">
+        <FretboardDisplay
+          joined
+          showNoteNames={false}
+          neck={neck}
+          onFretSelect={onFretSelect}
+          ariaLabel="Guitar fretboard: tap the frets of the notes asked for"
+        />
+        {cover}
+      </div>
       <Toolbar label="Game controls" joined>
         <button
           type="button"
@@ -59,5 +64,16 @@ export function GradeLegend() {
         </span>
       ))}
     </span>
+  );
+}
+
+/** A card over the neck that blocks taps until the player starts the round */
+export function NeckCover({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute inset-0 z-40 flex items-center justify-center rounded-t-lg bg-amber-50/70 p-4 backdrop-blur-[3px] dark:bg-gray-800/70">
+      <div className="flex max-w-md flex-col items-center gap-3 rounded-lg bg-white px-6 py-5 text-center shadow-lg ring-1 ring-gray-900/10 dark:bg-gray-800 dark:ring-white/10">
+        {children}
+      </div>
+    </div>
   );
 }

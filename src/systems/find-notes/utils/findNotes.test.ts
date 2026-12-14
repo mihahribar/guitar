@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getNoteAtFret } from '@/shared/utils/musicTheory';
 import {
-  CHECKLIST_FRETS,
+  CHECKLIST_TOP_FRET,
   checklistGoals,
   checklistTargets,
   extendFlash,
@@ -24,11 +24,16 @@ function seeded(seed = 1) {
 }
 
 describe('checklist', () => {
-  it('gives every fret from 1 to 12 exactly one note', () => {
-    const targets = checklistTargets(seeded());
-    expect(targets.map((t) => t.fret).sort((a, b) => a - b)).toEqual(CHECKLIST_FRETS);
-    for (const { stringIndex, fret, pc } of targets) {
-      expect(getNoteAtFret(stringIndex, fret)).toBe(pc);
+  it('gives each string one note, high E first as on the neck, no note twice', () => {
+    for (let seed = 1; seed < 50; seed++) {
+      const targets = checklistTargets(seeded(seed));
+      expect(targets.map((t) => t.stringIndex)).toEqual([0, 1, 2, 3, 4, 5]);
+      expect(new Set(targets.map((t) => t.pc)).size).toBe(6);
+      for (const { stringIndex, fret, pc } of targets) {
+        expect(fret).toBeGreaterThanOrEqual(1);
+        expect(fret).toBeLessThanOrEqual(CHECKLIST_TOP_FRET);
+        expect(getNoteAtFret(stringIndex, fret)).toBe(pc);
+      }
     }
   });
 
