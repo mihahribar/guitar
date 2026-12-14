@@ -3,7 +3,8 @@ import type { AppPage } from './pages';
 
 interface NavigationContextType {
   currentPage: AppPage;
-  navigateTo: (page: AppPage) => void;
+  /** Opens `page`; `search`, e.g. `?key=G`, carries settings to it */
+  navigateTo: (page: AppPage, search?: string) => void;
 }
 
 export const NavigationContext = createContext<NavigationContextType | undefined>(undefined);

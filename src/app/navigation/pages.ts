@@ -44,3 +44,25 @@ export function canonicalUrl({
 }): string {
   return `${pathForPage(pageFromPath(pathname))}${search}${hash}`;
 }
+
+/**
+ * Pages whose See also menu has links; the others hide the button. Kept here,
+ * apart from the link builder, so the header knows without loading it.
+ */
+const SEE_ALSO_PAGES: ReadonlySet<AppPage> = new Set<AppPage>([
+  'caged',
+  'scales',
+  '3nps',
+  'arpeggios',
+  'triads',
+  'sevenths',
+  'chords',
+  'progressions',
+  'fifths',
+  'notes',
+  'intervals',
+]);
+
+export function hasRelatedLinks(page: AppPage): boolean {
+  return SEE_ALSO_PAGES.has(page);
+}

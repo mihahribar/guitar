@@ -45,6 +45,11 @@ its settings in the query string, so a teacher can send a link to an exact setup
   position (`at`) snaps to the nearest real pattern.
 - **The params are a public format**: renaming a param, a pattern id or a string set label
   breaks links already sent to students. Keep the old name working when one has to change.
+- **See also**: the header's See also menu links the current setup to related pages.
+  `relatedLinks` (`src/app/navigation/relatedLinks.ts`) reads the current query with the
+  page's own decoder and writes each link with the target's own encoder. It carries a key,
+  quality or position only when both pages mean the same thing by it. A page missing from
+  its `SOURCES` hides the button.
 
 ## Left-handed mode
 
