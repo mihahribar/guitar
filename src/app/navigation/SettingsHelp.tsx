@@ -2,10 +2,9 @@ import type { ReactNode } from 'react';
 import Modal from '@/shared/components/Modal';
 import { InfoIcon } from '@/shared/components/InfoOverlay';
 import { ShareIcon } from './ShareButton';
-import { NeckIcon } from '../handedness/HandednessToggle';
-import { MoonIcon, SunIcon } from '../theme/ThemeToggle';
+import { GearIcon } from './SettingsMenu';
 
-/** The ⓘ next to the share, theme and handedness buttons */
+/** The ⓘ next to the share and settings buttons */
 export function SettingsHelpButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -38,43 +37,24 @@ const SETTINGS: readonly { name: string; icons: ReactNode; text: string }[] = [
     text: 'Copies a link to this page with everything you have set on it, such as the key, the shapes and the position on the neck. Whoever opens it sees exactly what you see. On a phone it opens the share sheet.',
   },
   {
-    name: 'Light or dark',
+    name: 'Settings',
     icons: (
-      <>
-        <Tile>
-          <MoonIcon />
-        </Tile>
-        <Tile>
-          <SunIcon />
-        </Tile>
-      </>
+      <Tile>
+        <GearIcon />
+      </Tile>
     ),
-    text: 'Switches the colours between light and dark. The button shows the moon in light mode and the sun in dark mode. This device remembers your choice.',
-  },
-  {
-    name: 'Left-handed',
-    icons: (
-      <>
-        <Tile>
-          <NeckIcon />
-        </Tile>
-        <Tile>
-          <NeckIcon leftHanded />
-        </Tile>
-      </>
-    ),
-    text: 'Mirrors the neck and the chord box, so the nut sits on the right, as you see your own guitar. The icon shows which side the nut is on. The arrow keys follow the screen, so ← moves up the neck. This device remembers your choice, and a shared link never changes it.',
+    text: 'Opens the theme, light or dark, and the neck. A left-handed neck is mirrored, as is the chord box, so the nut sits on the right, as you see your own guitar. The arrow keys follow the screen, so ← moves up the neck. This device remembers both choices, and a shared link never changes them.',
   },
 ];
 
-/** Explains the share, theme and handedness buttons */
+/** Explains the share and settings buttons */
 export function SettingsHelp({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="What these buttons do">
       <ul className="p-4 space-y-5 text-sm leading-relaxed">
         {SETTINGS.map(({ name, icons, text }) => (
           <li key={name} className="flex gap-3">
-            <div className="flex shrink-0 gap-1 self-start w-[5.25rem]">{icons}</div>
+            <div className="flex shrink-0 gap-1 self-start">{icons}</div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-gray-100">{name}</h3>
               <p className="text-gray-700 dark:text-gray-300">{text}</p>
