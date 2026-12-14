@@ -179,7 +179,8 @@ export default function AppNavigation() {
           <MenuIcon path={ICON_MENU} />
         </button>
         <PageHeading />
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <ShareButton />
           <SeeAlsoMenu />
         </div>
       </header>
@@ -218,7 +219,6 @@ export default function AppNavigation() {
           </nav>
           {/* Relative, so the settings menu opens above this row */}
           <div className="relative flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
-            <ShareButton />
             <SettingsMenu />
             {/* The help is not a <dialog>, so it can't sit above one. Closing the drawer
                 here, before the help renders, also lets the help keep focus: closing it
@@ -273,7 +273,6 @@ export default function AppNavigation() {
         <div
           className={`relative flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}
         >
-          <ShareButton />
           <SettingsMenu />
           <SettingsHelpButton onClick={() => setSettingsHelpOpen(true)} />
         </div>

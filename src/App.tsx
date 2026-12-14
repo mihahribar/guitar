@@ -5,6 +5,7 @@ import { ErrorBoundary } from './app/ErrorBoundary';
 import AppNavigation from './app/navigation/AppNavigation';
 import PageHeading from './app/navigation/PageHeading';
 import SeeAlsoMenu from './app/navigation/SeeAlsoMenu';
+import ShareButton from './app/navigation/ShareButton';
 import { useNavigation } from './app/navigation/navigationContext';
 import type { AppPage } from './app/navigation/pages';
 import { NavigationProvider } from './app/navigation/NavigationProvider';
@@ -95,7 +96,8 @@ function AppContent() {
         {/* Desktop: page header, level with the sidebar's logo row; mobile has its top bar */}
         <header className="hidden md:flex items-center h-14 px-6 border-b border-gray-200 dark:border-gray-700">
           <PageHeading />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <ShareButton />
             <SeeAlsoMenu />
           </div>
         </header>

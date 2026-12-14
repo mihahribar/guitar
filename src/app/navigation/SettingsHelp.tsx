@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import Modal from '@/shared/components/Modal';
 import { InfoIcon } from '@/shared/components/InfoOverlay';
-import { ShareIcon } from './ShareButton';
 import { GearIcon } from './SettingsMenu';
 
-/** The ⓘ next to the share and settings buttons */
+/** The ⓘ next to the settings button */
 export function SettingsHelpButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -28,15 +27,6 @@ function Tile({ children }: { children: ReactNode }) {
 
 const SETTINGS: readonly { name: string; icons: ReactNode; text: string }[] = [
   {
-    name: 'Share link',
-    icons: (
-      <Tile>
-        <ShareIcon />
-      </Tile>
-    ),
-    text: 'Copies a link to this page with everything you have set on it, such as the key, the shapes and the position on the neck. Whoever opens it sees exactly what you see. On a phone it opens the share sheet.',
-  },
-  {
     name: 'Settings',
     icons: (
       <Tile>
@@ -47,7 +37,7 @@ const SETTINGS: readonly { name: string; icons: ReactNode; text: string }[] = [
   },
 ];
 
-/** Explains the share and settings buttons */
+/** Explains the settings button */
 export function SettingsHelp({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="What these buttons do">
