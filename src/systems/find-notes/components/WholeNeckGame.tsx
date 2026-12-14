@@ -1,139 +1,140 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { noteName, wholeNeckGoals } from '../utils/findNotes';
 import { useMarkedRound } from '../hooks/useMarkedRound';
-import { GameNeck, GradeLegend, NeckCover } from './GameNeck';
-import { panelClass, primaryButtonClass } from '../constants/styles';
+import { useSpaceKey } from '../hooks/useSpaceKey';
+import { GameNeck, GradeLegend, SpaceKey } from './GameNeck';
+import {
+  clockClass,
+  primaryButtonClass,
+  promptClass,
+  quietButtonClass,
+  stripClass,
+  subClass,
+} from '../constants/styles';
 import { clock } from '../hooks/useSeconds';
 
-/** How long Go spins through the notes before it lands, and how fast */
-const SPIN_TICKS = 14;
-const SPIN_TICK_MS = 70;
+const PITCH_CLASSES = Array.from({ length: 12 }, (_, pc) => pc);
 
 /** A random note other than `avoid` */
-const randomNote = (avoid?: number) => {
-  if (avoid === undefined) return Math.floor(Math.random() * 12);
+const randomNote = (avoid: number | null) => {
+  if (avoid === null) return Math.floor(Math.random() * 12);
   const pc = Math.floor(Math.random() * 11);
   return pc >= avoid ? pc + 1 : pc;
 };
 
-/** Taps before the note lands do nothing */
-const ignoreTap = () => {};
+const noteKeyClass =
+  'h-9 min-w-10 cursor-pointer rounded-lg px-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-900/15 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-100 dark:ring-white/15 dark:hover:bg-gray-700';
 
 /**
  * Whole neck: one note, every place it sits on every string, frets 0 to 21.
- * A card covers the neck until Go, which spins to a random note and starts the
- * clock as it lands. The player marks every place and sees what was right on
- * Done; Next spins to another note and starts again.
+ * The player picks the note, or lets Random pick one, and the clock starts with
+ * the pick. The player marks every place and sees what was right on Done.
  */
 export default function WholeNeckGame() {
+  // The note asked last, kept while the picker shows so Random can avoid it
   const [pc, setPc] = useState<number | null>(null);
+  const [live, setLive] = useState(false);
   const goals = useMemo(() => (pc === null ? [] : wholeNeckGoals(pc)), [pc]);
   const round = useMarkedRound(goals);
-  const { result } = round;
-  const [live, setLive] = useState(false);
+  const { result, reset, begin, check } = round;
 
-  // The note the spin shows while it runs
-  const [spinning, setSpinning] = useState<number | null>(null);
-  const spinTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearInterval(spinTimer.current), []);
-
-  /** Cover the neck, spin to a new note, and start the round when it lands */
-  const go = () => {
-    round.reset();
-    setLive(false);
-    let ticks = 0;
-    window.clearInterval(spinTimer.current);
-    spinTimer.current = window.setInterval(() => {
-      ticks += 1;
-      if (ticks < SPIN_TICKS) {
-        setSpinning(randomNote());
-        return;
-      }
-      window.clearInterval(spinTimer.current);
-      setSpinning(null);
-      setPc((current) => randomNote(current ?? undefined));
-      round.begin();
+  const pick = useCallback(
+    (next: number) => {
+      reset();
+      setPc(next);
       setLive(true);
-    }, SPIN_TICK_MS);
-  };
-
-  /** Clear the marks and cover the neck again, to wait for Go */
-  const startOver = () => {
-    window.clearInterval(spinTimer.current);
-    setSpinning(null);
-    round.reset();
+      begin();
+    },
+    [reset, begin]
+  );
+  const random = useCallback(() => pick(randomNote(pc)), [pick, pc]);
+  /** Back to the picker */
+  const choose = useCallback(() => {
+    reset();
     setLive(false);
-  };
+  }, [reset]);
+  const canCheck = live && !result && round.marks.size > 0;
+  useSpaceKey(!live ? random : result ? choose : canCheck ? check : null);
 
-  const note = pc === null || !live ? '…' : noteName(pc);
   const right = result ? result.found.filter(Boolean).length : 0;
+  const note = pc === null ? '' : noteName(pc);
 
   return (
     <>
-      <section className={panelClass} aria-label="Note to find">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-            Mark every {note} on the neck
-          </h2>
-          <span className="font-mono text-sm tabular-nums text-gray-600 dark:text-gray-400">
-            {clock(round.seconds)}
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          Every string, open strings and frets up to 21. Press Done when you have them all.
-        </p>
-        {live && (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+      <section className={stripClass} aria-label="Note to find">
+        {!live ? (
+          <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+            <p className={`mb-2 ${subClass}`}>Which note? The clock starts when you pick</p>
+            <div className="flex flex-wrap gap-1" role="group" aria-label="Note">
+              {PITCH_CLASSES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => pick(value)}
+                  className={noteKeyClass}
+                >
+                  {noteName(value)}
+                </button>
+              ))}
+              <button type="button" onClick={random} className={`${noteKeyClass} px-3 font-normal`}>
+                Random
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="w-full min-w-0 sm:w-auto sm:flex-1" aria-live="polite">
+              <span className={promptClass}>Every {note}</span>
+              <span className={`ml-3 ${subClass}`}>
+                {result
+                  ? `${right} of ${goals.length} in ${clock(round.seconds)}${result.wrong.size > 0 ? `, ${result.wrong.size} wrong` : ''}`
+                  : 'open string to fret 21'}
+              </span>
+            </p>
+            <span className={clockClass}>{clock(round.seconds)}</span>
             {result ? (
               <>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {right} of {goals.length} {note}s in {clock(round.seconds)}
-                  {result.wrong.size > 0 && `, ${result.wrong.size} wrong`}.
-                </p>
-                <button type="button" onClick={go} className={primaryButtonClass}>
-                  Next
+                <button
+                  type="button"
+                  onClick={() => pc !== null && pick(pc)}
+                  className={quietButtonClass}
+                >
+                  Same note again
+                </button>
+                <button type="button" onClick={choose} className={primaryButtonClass}>
+                  Next note <SpaceKey />
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={round.check}
-                disabled={round.marks.size === 0}
-                className={primaryButtonClass}
-              >
-                Done
-              </button>
+              <>
+                <button type="button" onClick={choose} className={quietButtonClass}>
+                  Change note
+                </button>
+                <button
+                  type="button"
+                  onClick={check}
+                  disabled={!canCheck}
+                  className={primaryButtonClass}
+                >
+                  Done <SpaceKey />
+                </button>
+              </>
             )}
-          </div>
+          </>
         )}
       </section>
 
       <GameNeck
         neck={round.neck}
-        onFretSelect={live ? round.selectFret : ignoreTap}
-        onStartOver={startOver}
-        status={result ? <GradeLegend /> : `${round.marks.size} marked`}
-        cover={
-          !live && (
-            <NeckCover>
-              <p
-                className="w-24 rounded-lg bg-gray-100 py-3 text-4xl font-semibold tabular-nums text-gray-900 dark:bg-gray-700 dark:text-gray-100"
-                aria-live="polite"
-              >
-                {spinning === null ? '?' : noteName(spinning)}
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Go picks a note. The round starts as soon as it lands.
-              </p>
-              <button
-                type="button"
-                onClick={go}
-                disabled={spinning !== null}
-                className={primaryButtonClass}
-              >
-                Go
-              </button>
-            </NeckCover>
+        onFretSelect={round.selectFret}
+        idle={!live}
+        status={
+          result ? (
+            <GradeLegend />
+          ) : live ? (
+            `${round.marks.size} marked`
+          ) : (
+            'Space picks a random note'
           )
         }
       />

@@ -3,46 +3,43 @@ import FretboardDisplay from '@/shared/components/FretboardDisplay';
 import Toolbar from '@/shared/components/Toolbar';
 import type { FretNumber, StringIndex } from '@/shared/types/core';
 import type { NeckDot } from '@/shared/utils/neckDots';
-import { toolbarButtonClass, toolbarStateClass } from '@/shared/components/voicing/styles';
 import { MISSED_COLOR, RIGHT_COLOR, WRONG_COLOR } from '../utils/gameNeck';
 
 interface GameNeckProps {
   neck: ReadonlyMap<string, NeckDot>;
   onFretSelect: (stringIndex: StringIndex, fret: FretNumber) => void;
-  onStartOver: () => void;
-  /** What the right end of the toolbar says, such as the mistakes so far */
+  /** What the line under the neck says, such as the marks so far */
   status: ReactNode;
-  /** Drawn over the neck, blocking taps, such as the card with Go */
-  cover?: ReactNode;
+  /** Dimmed and deaf to taps, for a round that has not started */
+  idle?: boolean;
 }
 
-/** The neck to tap, with Start over and the round's status under it; never note names */
-export function GameNeck({ neck, onFretSelect, onStartOver, status, cover }: GameNeckProps) {
+/** Taps on an idle neck do nothing */
+const ignoreTap = () => {};
+
+/** The neck to tap, with the round's status under it; never note names */
+export function GameNeck({ neck, onFretSelect, status, idle = false }: GameNeckProps) {
   return (
-    <>
-      <div className="relative">
-        <FretboardDisplay
-          joined
-          showNoteNames={false}
-          neck={neck}
-          onFretSelect={onFretSelect}
-          ariaLabel="Guitar fretboard: tap the frets of the notes asked for"
-        />
-        {cover}
-      </div>
-      <Toolbar label="Game controls" joined>
-        <button
-          type="button"
-          onClick={onStartOver}
-          className={`${toolbarButtonClass} ${toolbarStateClass(false)}`}
+    <div
+      className={`transition-opacity duration-200 ${idle ? 'pointer-events-none opacity-50' : ''}`}
+      aria-disabled={idle || undefined}
+    >
+      <FretboardDisplay
+        joined
+        showNoteNames={false}
+        neck={neck}
+        onFretSelect={idle ? ignoreTap : onFretSelect}
+        ariaLabel="Guitar fretboard: tap the frets of the notes asked for"
+      />
+      <Toolbar label="Round status" joined>
+        <span
+          className="ml-auto min-h-9 px-2 py-2 text-sm text-gray-600 dark:text-gray-400"
+          aria-live="polite"
         >
-          Start over
-        </button>
-        <span className="ml-auto px-2 text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
           {status}
         </span>
       </Toolbar>
-    </>
+    </div>
   );
 }
 
@@ -67,13 +64,19 @@ export function GradeLegend() {
   );
 }
 
-/** A card over the neck that blocks taps until the player starts the round */
-export function NeckCover({ children }: { children: ReactNode }) {
+const keyTone = {
+  dark: 'border-white/30 text-white/80 dark:border-gray-900/20 dark:text-gray-600',
+  light: 'border-gray-900/15 text-gray-500 dark:border-white/15 dark:text-gray-400',
+};
+
+/** The Space keycap inside the button Space presses, dark or light like the button */
+export function SpaceKey({ tone = 'dark' }: { tone?: keyof typeof keyTone }) {
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center rounded-t-lg bg-amber-50/70 p-4 backdrop-blur-[3px] dark:bg-gray-800/70">
-      <div className="flex max-w-md flex-col items-center gap-3 rounded-lg bg-white px-6 py-5 text-center shadow-lg ring-1 ring-gray-900/10 dark:bg-gray-800 dark:ring-white/10">
-        {children}
-      </div>
-    </div>
+    <kbd
+      aria-hidden="true"
+      className={`hidden rounded border px-1 py-0.5 font-sans sm:inline-block text-[11px] leading-none ${keyTone[tone]}`}
+    >
+      Space
+    </kbd>
   );
 }

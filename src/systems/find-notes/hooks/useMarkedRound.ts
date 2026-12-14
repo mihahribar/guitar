@@ -37,7 +37,7 @@ export function useMarkedRound(goals: readonly Goal[]) {
     setCheckedAt(Date.now());
   }, []);
 
-  /** Start the clock now, for a round that starts on Go rather than the first mark */
+  /** Start the clock now, for a round that starts on a pick rather than the first mark */
   const begin = useCallback(() => setStartedAt(Date.now()), []);
 
   const reset = useCallback(() => {
@@ -47,5 +47,8 @@ export function useMarkedRound(goals: readonly Goal[]) {
     setCheckedAt(null);
   }, []);
 
-  return { marks, result, neck, seconds, selectFret, check, reset, begin };
+  /** True once the clock has started, by `begin` or the first mark */
+  const started = startedAt !== null;
+
+  return { marks, result, neck, seconds, started, selectFret, check, reset, begin };
 }
