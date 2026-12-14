@@ -9,6 +9,7 @@ import { ROOT_COLOR } from '@/shared/components/voicing/styles';
 import Toolbar from '@/shared/components/Toolbar';
 import InfoDetails, { NoteMark } from '@/shared/components/InfoDetails';
 import { NOTE_NAME_ROW } from '@/shared/components/neckLegend';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useNotesKeyboard } from '../hooks/useNotesKeyboard';
 import { useNotesState } from '../hooks/useNotesState';
 import { accidentals } from '@/shared/utils/accidentals';
@@ -36,6 +37,7 @@ export default function NotesPage() {
   const { state, actions } = useNotesState();
   const { rootPc, showAllNotes } = state;
   const name = accidentals(KEY_NAMES.major[rootPc]);
+  const { fretCount } = useFretCount();
 
   useNotesKeyboard({
     onNextRoot: actions.nextRoot,
@@ -47,10 +49,11 @@ export default function NotesPage() {
   const neck = useMemo(() => {
     const note = { colors: [ROOT_COLOR], label: name, key: 'R' };
     const places = positionsWhere(
-      (stringIndex, fret) => getNoteAtFret(stringIndex, fret) === rootPc
+      (stringIndex, fret) => getNoteAtFret(stringIndex, fret) === rootPc,
+      fretCount
     );
     return buildNeckDots({ pattern: new Map([...places].map((key) => [key, note])) });
-  }, [rootPc, name]);
+  }, [rootPc, name, fretCount]);
   const { setRoot } = actions;
   const selectFret = useCallback(
     (stringIndex: StringIndex, fret: FretNumber) => setRoot(getNoteAtFret(stringIndex, fret)),

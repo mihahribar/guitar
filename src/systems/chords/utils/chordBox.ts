@@ -8,8 +8,11 @@ import type { ChordShape, FretState } from '@/shared/types/chordShape';
 /** Frets the box shows at once */
 export const BOX_FRETS = 5;
 
-/** Highest first fret of the window, so the window never runs off the neck */
-export const MAX_WINDOW_START = FRETBOARD_CONSTANTS.MAX_FRET - BOX_FRETS + 1;
+/**
+ * Highest first fret of the window, so the window never runs off the neck. The
+ * chord dictionary stays on the default 21-fret neck, whatever the player's fret count.
+ */
+export const MAX_WINDOW_START = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT - BOX_FRETS + 1;
 
 function frettedFrets(shape: ChordShape): number[] {
   return shape.filter((fret): fret is number => fret !== null && fret > 0);

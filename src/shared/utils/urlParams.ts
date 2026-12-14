@@ -5,6 +5,7 @@
  * anything it doesn't recognise, so the caller falls back to its default.
  */
 
+import { FRETBOARD_CONSTANTS, type FretCount } from '../constants/fretboard';
 import { CHROMATIC_TO_NOTE_NAME } from './musicTheory';
 
 const NATURAL_PITCH: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
@@ -68,6 +69,16 @@ export function parseFlag(value: string | null): boolean | undefined {
 export function parseInteger(value: string | null, min: number, max: number): number | undefined {
   if (!value || !/^-?\d+$/.test(value)) return undefined;
   return Math.min(max, Math.max(min, Number(value)));
+}
+
+/**
+ * A fret from a link (`at`), held to the player's neck. It is read against the
+ * longest neck first, so a fret past the player's last one lands on that last
+ * fret, and the page then snaps it to its nearest real pattern.
+ */
+export function parseFret(value: string | null, fretCount: FretCount): number | undefined {
+  const fret = parseInteger(value, 0, FRETBOARD_CONSTANTS.HIGHEST_FRET);
+  return fret === undefined ? undefined : Math.min(fret, fretCount);
 }
 
 /** Only the params whose value differs from the defaults, so untouched settings keep the URL short */

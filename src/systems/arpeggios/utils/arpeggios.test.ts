@@ -83,7 +83,7 @@ describe('buildArpeggio', () => {
             expect(note.fretNumber).toBeGreaterThanOrEqual(minFret);
             expect(note.fretNumber).toBeLessThanOrEqual(maxFret);
             expect(note.fretNumber).toBeGreaterThanOrEqual(0);
-            expect(note.fretNumber).toBeLessThanOrEqual(FRETBOARD_CONSTANTS.MAX_FRET);
+            expect(note.fretNumber).toBeLessThanOrEqual(FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT);
           }
           expect(new Set(pitches).size).toBe(pitches.length);
           expect(new Set(notes.map((n) => n.toneLabel))).toEqual(new Set(chord.toneLabels));

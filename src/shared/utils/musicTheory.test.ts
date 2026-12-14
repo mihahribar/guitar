@@ -46,7 +46,13 @@ describe('musicTheory utilities', () => {
 
     it('should throw error for invalid fret number', () => {
       expect(() => getNoteAtFret(0, -1)).toThrow('Invalid fret number');
-      expect(() => getNoteAtFret(0, 22)).toThrow('Invalid fret number');
+      expect(() => getNoteAtFret(0, 25)).toThrow('Invalid fret number');
+    });
+
+    it('reads frets up to the 24th, the longest neck a player can pick', () => {
+      // High E: fret 22 is D, fret 24 is E two octaves up
+      expect(getNoteAtFret(0, 22)).toBe(2);
+      expect(getNoteAtFret(0, 24)).toBe(4);
     });
   });
 

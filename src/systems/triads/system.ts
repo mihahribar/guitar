@@ -1,3 +1,4 @@
+import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
 import type { StringIndex } from '@/shared/types/core';
 import type { VoicingSelection, VoicingSystem, VoicingUrlConfig } from '@/shared/types/voicing';
 import { NOTE_NAMES } from '@/shared/utils/musicTheory';
@@ -18,7 +19,10 @@ const TRIADS_URL: VoicingUrlConfig<TriadQuality, Inversion, StringIndex> = {
   },
   qualities: QUALITY_ORDER,
   stringSetNames: STRING_SETS.map((set) => [set.low, set.label] as const),
-  initial: (root): VoicingSelection<TriadQuality, Inversion, StringIndex> =>
+  initial: (
+    root,
+    fretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+  ): VoicingSelection<TriadQuality, Inversion, StringIndex> =>
     // Root position at its lowest spot on the G-B-E strings
     createVoicingSelection(TRIADS_URL.selection, {
       root,
@@ -27,6 +31,7 @@ const TRIADS_URL: VoicingUrlConfig<TriadQuality, Inversion, StringIndex> = {
       inversions: [0],
       wholeNeck: false,
       showAllNotes: false,
+      fretCount,
     }),
 };
 

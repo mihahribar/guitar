@@ -10,6 +10,7 @@ import type { AppPage } from './app/navigation/pages';
 import { NavigationProvider } from './app/navigation/NavigationProvider';
 import { ThemeProvider } from './app/theme/ThemeProvider';
 import { HandednessProvider } from './app/handedness/HandednessProvider';
+import { FretCountProvider } from './app/fretCount/FretCountProvider';
 
 // Lazy load every page but CAGED for a smaller initial bundle
 const PAGES: Record<AppPage, { Component: ComponentType; name: string; loading: string }> = {
@@ -112,9 +113,11 @@ function App() {
   return (
     <ThemeProvider>
       <HandednessProvider>
-        <NavigationProvider>
-          <AppContent />
-        </NavigationProvider>
+        <FretCountProvider>
+          <NavigationProvider>
+            <AppContent />
+          </NavigationProvider>
+        </FretCountProvider>
       </HandednessProvider>
     </ThemeProvider>
   );

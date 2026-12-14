@@ -1,3 +1,4 @@
+import type { FretCount } from '../constants/fretboard';
 import { describe, it, expect } from 'vitest';
 import { anchoredSelection, sortByOrder, visibleByAnchor } from './anchoredSelection';
 
@@ -10,6 +11,7 @@ interface State {
   root: number;
   anchorFret: number;
   ids: Id[];
+  fretCount: FretCount;
 }
 
 // a b c a b c up the neck, three frets apart
@@ -27,7 +29,7 @@ const selection = anchoredSelection<State, Id, Item>({
   positionOf: (item) => item.fret,
 });
 
-const at = (anchorFret: number, ids: Id[]): State => ({ root: 0, anchorFret, ids });
+const at = (anchorFret: number, ids: Id[]): State => ({ root: 0, anchorFret, ids, fretCount: 21 });
 
 const PLACEMENT = { idOf: (item: Item) => item.id, positionOf: (item: Item) => item.fret };
 

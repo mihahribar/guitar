@@ -6,6 +6,7 @@ import {
   stringName,
   type ChecklistTarget,
 } from '../utils/findNotes';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useMarkedRound } from '../hooks/useMarkedRound';
 import { useSpaceKey } from '../hooks/useSpaceKey';
 import { GameNeck, GradeLegend, SpaceKey } from './GameNeck';
@@ -25,7 +26,8 @@ import { clock } from '../hooks/useSeconds';
  */
 export default function ChecklistGame() {
   const [targets, setTargets] = useState(() => checklistTargets(Math.random));
-  const goals = useMemo(() => checklistGoals(targets), [targets]);
+  const { fretCount } = useFretCount();
+  const goals = useMemo(() => checklistGoals(targets, fretCount), [targets, fretCount]);
   const round = useMarkedRound(goals);
   const { result, started, reset, check } = round;
   const canCheck = started && !result && round.marks.size > 0;

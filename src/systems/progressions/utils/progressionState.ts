@@ -255,5 +255,9 @@ export function decodeProgression(params: URLSearchParams): ProgressionState {
     showAllNotes: parseFlag(params.get('notes')) ?? false,
   };
   // Never trusted as given: snaps to the nearest real voicing
-  return snapStart(state, parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? 0);
+  // Progressions stays on the default 21-fret neck, as its full chords come from the chord finder
+  return snapStart(
+    state,
+    parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT) ?? 0
+  );
 }

@@ -11,11 +11,11 @@ import { getScope } from './useThreeNpsState';
  * Derived 3NPS data and the neck to draw for the current state.
  */
 export function useThreeNpsLogic(state: ThreeNpsState) {
-  const { root, lowString, degrees, anchorFret, wholeNeck, allStrings } = state;
+  const { root, lowString, degrees, anchorFret, wholeNeck, allStrings, fretCount } = state;
 
   const sequence = useMemo(
-    () => buildSequence(root, getScope({ allStrings, lowString })),
-    [root, allStrings, lowString]
+    () => buildSequence(root, getScope({ allStrings, lowString }), fretCount),
+    [root, allStrings, lowString, fretCount]
   );
 
   const patterns = useMemo(

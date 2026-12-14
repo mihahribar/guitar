@@ -40,3 +40,19 @@ describe('neckArrows', () => {
     expect(neckArrows(true)).toEqual({ down: 'ArrowRight', up: 'ArrowLeft' });
   });
 });
+
+describe('a 24-fret neck', () => {
+  it('runs frets 1 to 24, and 24 to 1 when left-handed', () => {
+    expect(fretOrder(false, 24)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
+    expect(fretOrder(true, 24)[0]).toBe(24);
+    expect(fretOrder(true, 24).at(-1)).toBe(1);
+  });
+
+  it('centres each fret in its own column, the 24th at the far end', () => {
+    const width = LABEL_COLUMN_WIDTH + 24 * 40;
+    expect(fretCenterX(24, width, false, 24)).toBe(32 + 23 * 40 + 20);
+    // Left-handed, fret 24 is the first column and fret 1 sits beside the labels
+    expect(fretCenterX(24, width, true, 24)).toBe(20);
+    expect(fretCenterX(1, width, true, 24)).toBe(23 * 40 + 20);
+  });
+});

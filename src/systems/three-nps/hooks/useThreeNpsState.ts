@@ -1,5 +1,6 @@
-import { useMemo, useReducer } from 'react';
-import { FRETBOARD_CONSTANTS } from '@/shared/constants/fretboard';
+import { useEffect, useMemo, useReducer } from 'react';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
 import { anchoredSelection } from '@/shared/utils/anchoredSelection';
 import type { StringIndex } from '@/shared/types/core';
@@ -7,7 +8,7 @@ import {
   encodeRoot,
   parseEnum,
   parseFlag,
-  parseInteger,
+  parseFret,
   parseList,
   parseRoot,
   withoutKeyDefaults,
@@ -28,7 +29,8 @@ type ThreeNpsAction =
   | { type: 'PAIR_DOWN' }
   | { type: 'TOGGLE_WHOLE_NECK' }
   | { type: 'TOGGLE_ALL_STRINGS' }
-  | { type: 'TOGGLE_SHOW_ALL_NOTES' };
+  | { type: 'TOGGLE_SHOW_ALL_NOTES' }
+  | { type: 'SET_FRET_COUNT'; payload: FretCount };
 
 /** Lowest pair uses the low E (5); highest pair uses the B string (1) */
 const LOWEST_PAIR_STRING = 5;
@@ -42,13 +44,16 @@ const selection = anchoredSelection<ThreeNpsState, ModeDegree, NpsPattern>({
   allIds: ALL_DEGREES,
   getIds: (state) => state.degrees,
   withIds: (state, degrees) => ({ ...state, degrees }),
-  sequence: (state) => buildSequence(state.root, getScope(state)),
+  sequence: (state) => buildSequence(state.root, getScope(state), state.fretCount),
   idOf: (pattern) => pattern.degree,
   positionOf: (pattern) => pattern.startFret,
 });
 const { anchorNear, reanchor } = selection;
 
-export function createInitialThreeNpsState(root = 0): ThreeNpsState {
+export function createInitialThreeNpsState(
+  root = 0,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ThreeNpsState {
   // Ionian at its lowest position on the neck
   return anchorNear(
     {
@@ -59,6 +64,7 @@ export function createInitialThreeNpsState(root = 0): ThreeNpsState {
       wholeNeck: false,
       allStrings: false,
       showAllNotes: false,
+      fretCount,
     },
     0
   );
@@ -87,10 +93,13 @@ export function encodeThreeNps(state: ThreeNpsState): URLSearchParams {
   return withoutKeyDefaults(state, encodeAll, createInitialThreeNpsState);
 }
 
-/** State from a link; anything missing or unrecognised keeps its default */
-export function decodeThreeNps(params: URLSearchParams): ThreeNpsState {
+/** State from a link on the player's neck; anything missing or unrecognised keeps its default */
+export function decodeThreeNps(
+  params: URLSearchParams,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ThreeNpsState {
   const root = parseRoot(params.get('key')) ?? createInitialThreeNpsState().root;
-  const defaults = createInitialThreeNpsState(root);
+  const defaults = createInitialThreeNpsState(root, fretCount);
   const degrees = parseList(params.get('modes'), (item) => {
     const degree = MODE_NAMES.indexOf(item.toLowerCase());
     return degree === -1 ? undefined : (degree as ModeDegree);
@@ -106,9 +115,10 @@ export function decodeThreeNps(params: URLSearchParams): ThreeNpsState {
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       allStrings: strings === undefined ? defaults.allStrings : strings === 'all',
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
+      fretCount,
     },
     // Never trusted as given: snaps to the nearest real pattern
-    parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? defaults.anchorFret
+    parseFret(params.get('at'), fretCount) ?? defaults.anchorFret
   );
 }
 
@@ -142,6 +152,8 @@ export function threeNpsReducer(state: ThreeNpsState, action: ThreeNpsAction): T
       return reanchor({ ...state, allStrings: !state.allStrings });
     case 'TOGGLE_SHOW_ALL_NOTES':
       return { ...state, showAllNotes: !state.showAllNotes };
+    case 'SET_FRET_COUNT':
+      return selection.setFretCount(state, action.payload);
     default:
       return state;
   }
@@ -155,9 +167,11 @@ export function threeNpsReducer(state: ThreeNpsState, action: ThreeNpsAction): T
  * pairs or scope keeps the same modes near the same spot on the neck.
  */
 export function useThreeNpsState() {
+  const { fretCount } = useFretCount();
   const [state, dispatch] = useReducer(threeNpsReducer, window.location.search, (search) =>
-    decodeThreeNps(new URLSearchParams(search))
+    decodeThreeNps(new URLSearchParams(search), fretCount)
   );
+  useEffect(() => dispatch({ type: 'SET_FRET_COUNT', payload: fretCount }), [fretCount]);
   useUrlSync(useMemo(() => encodeThreeNps(state), [state]));
 
   const actions = useMemo(

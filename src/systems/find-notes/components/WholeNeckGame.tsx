@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useFretCount } from '@/shared/hooks/fretCount';
 import { noteName, wholeNeckGoals } from '../utils/findNotes';
 import { useMarkedRound } from '../hooks/useMarkedRound';
 import { useSpaceKey } from '../hooks/useSpaceKey';
@@ -26,7 +27,8 @@ const noteKeyClass =
   'h-9 min-w-10 cursor-pointer rounded-lg px-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-900/15 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-100 dark:ring-white/15 dark:hover:bg-gray-700';
 
 /**
- * Whole neck: one note, every place it sits on every string, frets 0 to 21.
+ * Whole neck: one note, every place it sits on every string, from the open
+ * string to the player's last fret.
  * The player picks the note, or lets Random pick one, and the clock starts with
  * the pick. The player marks every place and sees what was right on Done.
  */
@@ -34,7 +36,8 @@ export default function WholeNeckGame() {
   // The note asked last, kept while the picker shows so Random can avoid it
   const [pc, setPc] = useState<number | null>(null);
   const [live, setLive] = useState(false);
-  const goals = useMemo(() => (pc === null ? [] : wholeNeckGoals(pc)), [pc]);
+  const { fretCount } = useFretCount();
+  const goals = useMemo(() => (pc === null ? [] : wholeNeckGoals(pc, fretCount)), [pc, fretCount]);
   const round = useMarkedRound(goals);
   const { result, reset, begin, check } = round;
 
@@ -88,7 +91,7 @@ export default function WholeNeckGame() {
               <span className={`ml-3 ${subClass}`}>
                 {result
                   ? `${right} of ${goals.length} in ${clock(round.seconds)}${result.wrong.size > 0 ? `, ${result.wrong.size} wrong` : ''}`
-                  : 'open string to fret 21'}
+                  : `open string to fret ${fretCount}`}
               </span>
             </p>
             <span className={clockClass}>{clock(round.seconds)}</span>

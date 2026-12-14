@@ -23,7 +23,8 @@ function selectionOf<Q extends string, I extends number, S>(
     allIds: config.inversions,
     getIds: (state) => state.inversions,
     withIds: (state, inversions) => ({ ...state, inversions }),
-    sequence: (state) => config.buildSequence(state.root, state.quality, state.stringSets[0]),
+    sequence: (state) =>
+      config.buildSequence(state.root, state.quality, state.stringSets[0], state.fretCount),
     idOf: (voicing) => voicing.inversion,
     positionOf: (voicing) => voicing.position,
   });
@@ -96,6 +97,8 @@ export function voicingSelectionReducer<Q extends string, I extends number, S>(
       return { ...state, wholeNeck: !state.wholeNeck };
     case 'TOGGLE_SHOW_ALL_NOTES':
       return { ...state, showAllNotes: !state.showAllNotes };
+    case 'SET_FRET_COUNT':
+      return selection.setFretCount(state, action.payload);
     default:
       return state;
   }

@@ -66,7 +66,7 @@ const DIGIT_KEYS = Object.fromEntries(INTERVAL_NUMBERS.map((n) => [String(n.numb
  */
 export default function IntervalsPage() {
   const { state, actions } = useIntervalsState();
-  const { rootString, rootFret, numbers, quality, showAllNotes } = state;
+  const { rootString, rootFret, numbers, quality, showAllNotes, fretCount } = state;
   const rootName = accidentals(KEY_NAMES.major[rootPcOf(state)]);
   const semitones = useMemo(() => semitonesOf(numbers, quality), [numbers, quality]);
 
@@ -74,7 +74,11 @@ export default function IntervalsPage() {
     const pattern = new Map<string, PatternNote>([
       [fretKey(rootString, rootFret), { colors: [ROOT_COLOR], key: 'R' }],
     ]);
-    for (const t of shapeTargets({ stringIndex: rootString, fret: rootFret }, semitones)) {
+    for (const t of shapeTargets(
+      { stringIndex: rootString, fret: rootFret },
+      semitones,
+      fretCount
+    )) {
       pattern.set(fretKey(t.stringIndex, t.fret), {
         colors: [COLOR_BY_SEMITONES.get(t.semitones)!],
         label: intervalLabel(t.semitones),
@@ -82,7 +86,7 @@ export default function IntervalsPage() {
       });
     }
     return buildNeckDots({ pattern });
-  }, [rootString, rootFret, semitones]);
+  }, [rootString, rootFret, semitones, fretCount]);
 
   const { setRootSpot } = actions;
   const selectFret = useCallback(
@@ -121,7 +125,7 @@ export default function IntervalsPage() {
     };
   });
 
-  const [low, high] = shapeWindow(rootFret);
+  const [low, high] = shapeWindow(rootFret, fretCount);
   const caption = (
     <span>
       <span

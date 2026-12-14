@@ -30,7 +30,8 @@ function parseFret(token: string): FretState | undefined {
   if (token === 'x' || token === 'X') return null;
   if (!/^\d{1,2}$/.test(token)) return undefined;
   const fret = Number(token);
-  return fret <= FRETBOARD_CONSTANTS.MAX_FRET ? fret : undefined;
+  // The chord dictionary stays on the default 21-fret neck, whatever the player's fret count
+  return fret <= FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT ? fret : undefined;
 }
 
 /** Shape from a link; `undefined` for anything malformed */

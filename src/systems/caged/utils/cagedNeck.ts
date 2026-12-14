@@ -1,3 +1,4 @@
+import type { FretCount } from '@/shared/constants/fretboard';
 import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
 import { shapeFret } from '@/shared/utils/cagedPositions';
 import { fretKey } from '@/shared/utils/fretPositions';
@@ -52,6 +53,8 @@ interface CagedView {
   showBlues: boolean;
   showScale: boolean;
   selectedScale: ScaleType;
+  /** Frets on the player's neck; the overlays stop at the last one */
+  fretCount: FretCount;
 }
 
 /**
@@ -59,13 +62,16 @@ interface CagedView {
  * each boxed around the selected shapes unless every shape is drawn.
  */
 export function cagedNeckLayers(view: CagedView): NeckLayers {
-  const { root, chordQuality, entries, showAllShapes } = view;
+  const { root, chordQuality, entries, showAllShapes, fretCount } = view;
   // Null in the full-neck view, where the pentatonic covers every fret
   const boxes = showAllShapes ? null : pentatonicBoxRanges(entries, chordQuality);
   const inScale = (intervals: readonly number[]) => (stringIndex: number, fret: number) =>
     isScaleNote(stringIndex, fret, root, intervals);
   const inBox = (test: (stringIndex: number, fret: number) => boolean) =>
-    positionsWhere((stringIndex, fret) => test(stringIndex, fret) && isInRanges(fret, boxes));
+    positionsWhere(
+      (stringIndex, fret) => test(stringIndex, fret) && isInRanges(fret, boxes),
+      fretCount
+    );
 
   const blueNote = BLUE_NOTE[chordQuality];
   const accent = new Map(
@@ -82,8 +88,8 @@ export function cagedNeckLayers(view: CagedView): NeckLayers {
     accent: view.showPentatonic && view.showBlues ? accent : undefined,
     scale: view.showScale
       ? showAllShapes
-        ? positionsWhere(isScaleNoteHere)
-        : scaleKeysInBoxes(entries, chordQuality, isScaleNoteHere)
+        ? positionsWhere(isScaleNoteHere, fretCount)
+        : scaleKeysInBoxes(entries, chordQuality, isScaleNoteHere, fretCount)
       : undefined,
   };
 }

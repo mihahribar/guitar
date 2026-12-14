@@ -5,13 +5,13 @@
  * match the defaults for that key are left out.
  */
 
-import { FRETBOARD_CONSTANTS } from '../constants/fretboard';
+import { FRETBOARD_CONSTANTS, type FretCount } from '../constants/fretboard';
 import type { VoicingSelection, VoicingUrlConfig } from '../types/voicing';
 import {
   encodeRoot,
   parseEnum,
   parseFlag,
-  parseInteger,
+  parseFret,
   parseList,
   parseRoot,
   withoutKeyDefaults,
@@ -42,13 +42,14 @@ export function encodeVoicingSelection<Q extends string, I extends number, S>(
   return withoutKeyDefaults(state, (s) => encodeAll(config, s), config.initial);
 }
 
-/** Settings from a link; anything missing or unrecognised keeps its default */
+/** Settings from a link on the player's neck; anything missing or unrecognised keeps its default */
 export function decodeVoicingSelection<Q extends string, I extends number, S>(
   config: VoicingUrlConfig<Q, I, S>,
-  params: URLSearchParams
+  params: URLSearchParams,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): VoicingSelection<Q, I, S> {
   const root = parseRoot(params.get('key')) ?? config.initial(0).root;
-  const defaults = config.initial(root);
+  const defaults = config.initial(root, fretCount);
   const inversions = parseList(params.get('inv'), (item) =>
     parseEnum(item, config.selection.inversions)
   );
@@ -70,8 +71,9 @@ export function decodeVoicingSelection<Q extends string, I extends number, S>(
         : defaults.stringSets,
       wholeNeck: parseFlag(params.get('neck')) ?? defaults.wholeNeck,
       showAllNotes: parseFlag(params.get('notes')) ?? defaults.showAllNotes,
+      fretCount,
     },
     // Never trusted as given: snaps to the nearest real voicing
-    parseInteger(params.get('at'), 0, FRETBOARD_CONSTANTS.MAX_FRET) ?? defaults.anchorFret
+    parseFret(params.get('at'), fretCount) ?? defaults.anchorFret
   );
 }

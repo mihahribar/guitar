@@ -1,4 +1,5 @@
 import type { ChordType, StringIndex } from '@/shared/types/core';
+import { FRETBOARD_CONSTANTS, type FretCount } from '@/shared/constants/fretboard';
 import { CAGED_SHAPE_DATA, FULL_CAGED_SEQUENCE } from '@/shared/constants/cagedShapes';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { sortByOrder, visibleByAnchor } from '@/shared/utils/anchoredSelection';
@@ -18,9 +19,10 @@ import type { ArpeggioNote, ArpeggioPosition } from '../types';
  */
 export function shapeWindow(
   shape: ChordType,
-  basePosition: number
+  basePosition: number,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): { minFret: number; maxFret: number } {
-  return scaleWindow(expandShapeFrets(CAGED_SHAPE_DATA[shape].pattern, basePosition));
+  return scaleWindow(expandShapeFrets(CAGED_SHAPE_DATA[shape].pattern, basePosition), fretCount);
 }
 
 /**
@@ -31,10 +33,11 @@ export function buildArpeggio(
   root: number,
   quality: ArpeggioType,
   shape: ChordType,
-  basePosition: number
+  basePosition: number,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): ArpeggioPosition {
   const chord = ARPEGGIO_TYPES[quality];
-  const { minFret, maxFret } = shapeWindow(shape, basePosition);
+  const { minFret, maxFret } = shapeWindow(shape, basePosition, fretCount);
   const candidates: ArpeggioNote[] = [];
 
   for (let s = 0; s < STANDARD_TUNING.length; s++) {
@@ -48,10 +51,14 @@ export function buildArpeggio(
   return { shape, basePosition, notes: dedupeUnisonsByLowestFret(candidates) };
 }
 
-/** Every arpeggio position up the neck, in the CAGED walk order */
-export function buildSequence(root: number, quality: ArpeggioType): ArpeggioPosition[] {
-  return buildCagedPositions(root).map(({ shape, basePosition }) =>
-    buildArpeggio(root, quality, shape, basePosition)
+/** Every arpeggio position up a neck of `fretCount` frets, in the CAGED walk order */
+export function buildSequence(
+  root: number,
+  quality: ArpeggioType,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
+): ArpeggioPosition[] {
+  return buildCagedPositions(root, fretCount).map(({ shape, basePosition }) =>
+    buildArpeggio(root, quality, shape, basePosition, fretCount)
   );
 }
 

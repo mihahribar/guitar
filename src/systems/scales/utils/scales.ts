@@ -5,7 +5,7 @@
  */
 
 import { CAGED_SHAPES_BY_QUALITY } from '@/shared/constants/cagedShapes';
-import { MAJOR_SCALE_STEPS } from '@/shared/constants/fretboard';
+import { MAJOR_SCALE_STEPS, type FretCount } from '@/shared/constants/fretboard';
 import type { ChordQuality, StringIndex } from '@/shared/types/core';
 import { buildCagedPositions, expandShapeFrets } from '@/shared/utils/cagedPositions';
 import { dedupeUnisonsByLowestFret, scaleWindow } from '@/shared/utils/fretWindow';
@@ -19,7 +19,6 @@ import {
 import { SCALES, type ScaleDef } from '../constants/scales';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
-const MAX_FRET = FRETBOARD_CONSTANTS.MAX_FRET;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);
 const LOW_E = 5 as StringIndex;
 
@@ -109,7 +108,12 @@ export function notesPerString(scale: ScaleDef): number {
  * and walks up the scale, N notes on each string, to the high E. A box that
  * runs off the neck is left out; its octave twin is kept.
  */
-function npsPositions(root: number, scale: ScaleDef, perString: number): ScalePosition[] {
+function npsPositions(
+  root: number,
+  scale: ScaleDef,
+  perString: number,
+  fretCount: FretCount
+): ScalePosition[] {
   const semitones = scaleSemitones(scale);
   const count = semitones.length;
   const stepAfter = (index: number) => {
@@ -121,7 +125,7 @@ function npsPositions(root: number, scale: ScaleDef, perString: number): ScalePo
   const positions: ScalePosition[] = [];
   for (let start = 0; start < count; start++) {
     const firstFret = mod(root + semitones[start] - STANDARD_TUNING[LOW_E], OCTAVE);
-    for (let startFret = firstFret; startFret <= MAX_FRET; startFret += OCTAVE) {
+    for (let startFret = firstFret; startFret <= fretCount; startFret += OCTAVE) {
       const notes: ScaleNote[] = [];
       let pitch = OPEN_PITCHES[LOW_E] + startFret;
       let index = start;
@@ -136,7 +140,7 @@ function npsPositions(root: number, scale: ScaleDef, perString: number): ScalePo
           index++;
         }
       }
-      if (notes.every(({ fret }) => fret >= 0 && fret <= MAX_FRET)) {
+      if (notes.every(({ fret }) => fret >= 0 && fret <= fretCount)) {
         positions.push({
           id: String(start),
           startFret: Math.min(...notes.map((n) => n.fret)),
@@ -153,15 +157,15 @@ function npsPositions(root: number, scale: ScaleDef, perString: number): ScalePo
  * chord, one fret either side, with a pitch on two strings kept at its lower
  * fret, as the CAGED page's scale overlay draws them.
  */
-function cagedPositions(root: number, scale: ScaleDef): ScalePosition[] {
+function cagedPositions(root: number, scale: ScaleDef, fretCount: FretCount): ScalePosition[] {
   const quality = tonicQuality(scale);
-  return buildCagedPositions(root).flatMap(({ shape, basePosition }) => {
+  return buildCagedPositions(root, fretCount).flatMap(({ shape, basePosition }) => {
     const shapeFrets = expandShapeFrets(
       CAGED_SHAPES_BY_QUALITY[quality][shape].pattern,
       basePosition
     );
     if (shapeFrets.length === 0) return [];
-    const { minFret, maxFret } = scaleWindow(shapeFrets);
+    const { minFret, maxFret } = scaleWindow(shapeFrets, fretCount);
     const candidates: { stringIndex: number; fretNumber: number; degree: number }[] = [];
     for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length; stringIndex++) {
       for (let fretNumber = minFret; fretNumber <= maxFret; fretNumber++) {
@@ -214,18 +218,19 @@ function withExtraNotes(
   });
 }
 
-/** Every position of the scale in the system, ordered up the neck */
+/** Every position of the scale in the system on a neck of `fretCount` frets, ordered up the neck */
 export function buildPositions(
   root: number,
   scale: ScaleDef,
-  system: PositionSystem
+  system: PositionSystem,
+  fretCount: FretCount = FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT
 ): ScalePosition[] {
   const base = scale.base ? scaleById(scale.base) : undefined;
   const source = base ?? scale;
   const positions =
     system === 'caged'
-      ? cagedPositions(root, source)
-      : npsPositions(root, source, notesPerString(source));
+      ? cagedPositions(root, source, fretCount)
+      : npsPositions(root, source, notesPerString(source), fretCount);
   const full = base ? withExtraNotes(positions, root, scale, base) : positions;
   return full.sort((a, b) => a.startFret - b.startFret || a.id.localeCompare(b.id));
 }

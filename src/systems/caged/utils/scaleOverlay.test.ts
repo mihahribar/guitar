@@ -97,7 +97,7 @@ describe('blue note inside every pentatonic box', () => {
           for (let stringIndex = 0; stringIndex < STANDARD_TUNING.length && !found; stringIndex++) {
             for (
               let fret = start;
-              fret <= Math.min(end, FRETBOARD_CONSTANTS.MAX_FRET) && !found;
+              fret <= Math.min(end, FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT) && !found;
               fret++
             ) {
               found = isScaleNote(stringIndex, fret, root, blue);

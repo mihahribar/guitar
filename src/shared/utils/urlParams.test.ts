@@ -3,6 +3,7 @@ import {
   encodeRoot,
   parseEnum,
   parseFlag,
+  parseFret,
   parseInteger,
   parseList,
   parseRoot,
@@ -106,5 +107,24 @@ describe('withoutDefaults', () => {
     const params = new URLSearchParams({ key: 'C', q: 'minor', notes: '1' });
     const defaults = new URLSearchParams({ key: 'C', q: 'major', notes: '0' });
     expect(withoutDefaults(params, defaults).toString()).toBe('q=minor&notes=1');
+  });
+});
+
+describe('parseFret', () => {
+  it('keeps a fret on the neck', () => {
+    expect(parseFret('17', 21)).toBe(17);
+    expect(parseFret('23', 24)).toBe(23);
+  });
+
+  it('holds a fret past the last one to the last fret', () => {
+    expect(parseFret('23', 21)).toBe(21);
+    expect(parseFret('99', 22)).toBe(22);
+    expect(parseFret('-3', 24)).toBe(0);
+  });
+
+  it('rejects anything that is not a whole number', () => {
+    expect(parseFret(null, 21)).toBeUndefined();
+    expect(parseFret('12.5', 21)).toBeUndefined();
+    expect(parseFret('twelve', 21)).toBeUndefined();
   });
 });

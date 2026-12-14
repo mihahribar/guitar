@@ -16,7 +16,7 @@ describe('buildVoicingSequence', () => {
     for (const { notes } of sequence) {
       for (const { fret } of notes) {
         expect(fret).toBeGreaterThanOrEqual(0);
-        expect(fret).toBeLessThanOrEqual(FRETBOARD_CONSTANTS.MAX_FRET);
+        expect(fret).toBeLessThanOrEqual(FRETBOARD_CONSTANTS.DEFAULT_FRET_COUNT);
       }
     }
   });

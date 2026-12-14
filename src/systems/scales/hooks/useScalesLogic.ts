@@ -36,11 +36,14 @@ function visiblePositions(state: ScalesState, sequence: readonly ScalePosition[]
  * colour, with the scale's tonic marked M as on the 3NPS page.
  */
 export function useScalesLogic(state: ScalesState) {
-  const { root, scaleId, system, labels } = state;
+  const { root, scaleId, system, labels, fretCount } = state;
   const scale = scaleById(scaleId) ?? SCALES[0];
   const allIds = positionIds(scale, system);
 
-  const sequence = useMemo(() => buildPositions(root, scale, system), [root, scale, system]);
+  const sequence = useMemo(
+    () => buildPositions(root, scale, system, fretCount),
+    [root, scale, system, fretCount]
+  );
   const visible = useMemo(() => visiblePositions(state, sequence), [state, sequence]);
   const names = useMemo(() => spellScale(root, scale), [root, scale]);
 

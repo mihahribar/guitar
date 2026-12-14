@@ -2,12 +2,24 @@
  * Fretboard, music theory and display constants shared by every system
  */
 
+/** The fret counts a player can pick in the settings menu */
+export const FRET_COUNTS = [21, 22, 24] as const;
+
+/** How many frets the player's neck has, and so its highest fret */
+export type FretCount = (typeof FRET_COUNTS)[number];
+
 /**
  * Fretboard dimensions and musical constants
  */
 export const FRETBOARD_CONSTANTS = {
-  /** Highest fret on the neck (a standard 21-fret electric) */
-  MAX_FRET: 21,
+  /**
+   * Frets on the neck until the player picks another count: a standard 21-fret
+   * electric. Links and the chord dictionary stay on this neck.
+   */
+  DEFAULT_FRET_COUNT: 21 as FretCount,
+
+  /** The highest fret of the longest neck a player can pick */
+  HIGHEST_FRET: 24,
 
   /** Number of semitones in an octave */
   CHROMATIC_OCTAVE: 12,
@@ -28,6 +40,9 @@ export const MUSIC_THEORY_CONSTANTS = {
  * Visual and UI constants
  */
 export const UI_CONSTANTS = {
-  /** Fret positions that should show position markers */
-  FRET_MARKERS: [3, 5, 7, 9, 12, 15, 17, 19, 21] as const,
+  /**
+   * Frets with an inlay and a fret number. 24 is a double dot like 12. A 22-fret
+   * neck has no marker at 22, so the list skips it.
+   */
+  FRET_MARKERS: [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] as const,
 } as const;
