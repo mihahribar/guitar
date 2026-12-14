@@ -12,6 +12,7 @@ export const APP_PAGES = [
   'metronome',
   'notes',
   'intervals',
+  'scales',
 ] as const;
 
 export type AppPage = (typeof APP_PAGES)[number];
