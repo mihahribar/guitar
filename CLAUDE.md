@@ -1,7 +1,7 @@
 # Fretboard Lab
 
 React + TypeScript app for learning guitar: CAGED chord shapes (major and minor), three-notes-per-string
-scales, triads, seventh chords, triad and seventh arpeggios, a chord dictionary and finder, a note explorer, interval shapes, a circle of fifths, chord progressions in a key, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
+scales, any scale in CAGED or notes-per-string positions, triads, seventh chords, triad and seventh arpeggios, a chord dictionary and finder, a note explorer, interval shapes, a circle of fifths, chord progressions in a key, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
 deploys to GitHub Pages.
 
 System-specific notes live in `src/systems/<system>/CLAUDE.md`.
@@ -33,7 +33,7 @@ changing any of them:
 
 ## Shareable URLs
 
-Every page has its own path (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`, `/intervals/`) and keeps
+Every page has its own path (`/caged/`, `/scales/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`, `/intervals/`) and keeps
 its settings in the query string, so a teacher can send a link to an exact setup.
 
 - **Paths**: GitHub Pages has no SPA fallback, so a Vite plugin in `vite.config.ts` emits an

@@ -68,6 +68,11 @@ const PAGES: Record<AppPage, { Component: ComponentType; name: string; loading: 
     name: 'IntervalsPage',
     loading: 'Loading intervals...',
   },
+  scales: {
+    Component: lazy(() => import('@/systems/scales/components/ScalesPage')),
+    name: 'ScalesPage',
+    loading: 'Loading scales...',
+  },
 };
 
 function AppContent() {

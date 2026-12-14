@@ -10,6 +10,7 @@ import { PROGRESSIONS_HELP } from '@/systems/progressions/constants/help';
 import { RHYTHM_HELP } from '@/systems/rhythm-game/constants/help';
 import { SEVENTHS_HELP } from '@/systems/sevenths/constants/help';
 import { THREE_NPS_HELP } from '@/systems/three-nps/constants/help';
+import { SCALES_HELP } from '@/systems/scales/constants/help';
 import { TRIADS_HELP } from '@/systems/triads/constants/help';
 import type { AppPage } from './pages';
 
@@ -27,4 +28,5 @@ export const PAGE_HELP: Record<AppPage, HelpContent> = {
   metronome: METRONOME_HELP,
   notes: NOTES_HELP,
   intervals: INTERVALS_HELP,
+  scales: SCALES_HELP,
 };
