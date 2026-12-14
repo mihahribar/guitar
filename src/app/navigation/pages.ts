@@ -12,6 +12,7 @@ export const APP_PAGES = [
   'metronome',
   'notes',
   'intervals',
+  'scales',
   'find',
 ] as const;
 

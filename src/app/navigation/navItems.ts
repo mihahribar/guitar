@@ -44,6 +44,12 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Interactive CAGED system explorer',
       },
       {
+        page: 'scales',
+        label: 'Scales',
+        shortLabel: 'Scales',
+        description: 'Any scale in any key, in CAGED or notes-per-string positions',
+      },
+      {
         page: '3nps',
         label: '3NPS',
         shortLabel: '3NPS',
