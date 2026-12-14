@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ShareButton from './ShareButton';
-import ThemeToggle from '../theme/ThemeToggle';
-import HandednessToggle from '../handedness/HandednessToggle';
+import SettingsMenu from './SettingsMenu';
 import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';
 import { useNavigation } from './navigationContext';
 import { initialSidebarCollapsed, NAV_GROUPS } from './navItems';
@@ -213,10 +212,10 @@ export default function AppNavigation() {
           <nav className="flex-1 overflow-y-auto" aria-label="Pages">
             <PageList compact={false} currentPage={currentPage} onSelect={selectFromDrawer} />
           </nav>
-          <div className="flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+          {/* Relative, so the settings menu opens above this row */}
+          <div className="relative flex items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
             <ShareButton />
-            <ThemeToggle />
-            <HandednessToggle />
+            <SettingsMenu />
             {/* The help is not a <dialog>, so it can't sit above one. Closing the drawer
                 here, before the help renders, also lets the help keep focus: closing it
                 in the effect would hand focus back to the menu button afterwards. */}
@@ -268,11 +267,10 @@ export default function AppNavigation() {
           <PageList compact={collapsed} currentPage={currentPage} onSelect={navigateTo} />
         </nav>
         <div
-          className={`flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}
+          className={`relative flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}
         >
           <ShareButton />
-          <ThemeToggle />
-          <HandednessToggle />
+          <SettingsMenu />
           <SettingsHelpButton onClick={() => setSettingsHelpOpen(true)} />
         </div>
       </aside>

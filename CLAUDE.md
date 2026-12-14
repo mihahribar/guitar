@@ -48,8 +48,8 @@ its settings in the query string, so a teacher can send a link to an exact setup
 
 ## Left-handed mode
 
-A toggle beside the theme toggle mirrors the neck for a left-handed player: nut and open
-strings on the right, frets 21 to 1, high E still on top.
+The Neck row in the gear's settings menu, `SettingsMenu`, mirrors the neck for a
+left-handed player: nut and open strings on the right, frets 21 to 1, high E still on top.
 
 - **Per player, not per link**: `useHandedness` (`src/shared/hooks/handedness.ts`) reads a
   provider that keeps it in localStorage. It stays out of the URL, so a teacher's link never
