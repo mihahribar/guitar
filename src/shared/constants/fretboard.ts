@@ -2,7 +2,7 @@
  * Fretboard, music theory and display constants shared by every system
  */
 
-/** The fret counts a player can pick in the settings menu */
+/** The fret counts a player can pick in the Settings menu */
 export const FRET_COUNTS = [21, 22, 24] as const;
 
 /** How many frets the player's neck has, and so its highest fret */

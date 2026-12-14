@@ -5,12 +5,12 @@ import { useFretCount } from '@/shared/hooks/fretCount';
 import { useHandedness } from '@/shared/hooks/handedness';
 import { useTheme } from '../theme/themeContext';
 
-/** A cog, the settings button's icon */
-export function GearIcon() {
+/** A cog, the settings item's icon */
+function GearIcon() {
   return (
     <svg
       aria-hidden="true"
-      className="w-5 h-5 text-gray-800 dark:text-gray-200"
+      className="w-4 h-4 shrink-0"
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"
@@ -43,8 +43,17 @@ interface Option {
  * a button with `aria-pressed`, so Tab, Enter and Space work and the arrow
  * keys stay free for the page.
  */
-function SettingRow({ label, options }: { label: string; options: readonly Option[] }) {
+function SettingRow({
+  label,
+  hint,
+  options,
+}: {
+  label: string;
+  hint?: string;
+  options: readonly Option[];
+}) {
   const labelId = useId();
+  const hintId = useId();
   return (
     <div>
       <span
@@ -56,6 +65,7 @@ function SettingRow({ label, options }: { label: string; options: readonly Optio
       <div
         role="group"
         aria-labelledby={labelId}
+        aria-describedby={hint ? hintId : undefined}
         className="grid grid-flow-col auto-cols-fr gap-1 p-1 rounded-lg bg-gray-100 dark:bg-gray-900"
       >
         {options.map(({ label: optionLabel, selected, onSelect }) => (
@@ -79,17 +89,29 @@ function SettingRow({ label, options }: { label: string; options: readonly Optio
           </button>
         ))}
       </div>
+      {hint && (
+        <p id={hintId} className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
 
 /**
- * The gear button and its menu of per-player settings: the theme, the
- * handedness and the fret count. All three stay on this device and out of shared links. The menu opens
- * upwards from the nearest positioned ancestor, the row of header buttons, so
- * it lines up with the row's left edge in the sidebar and in the drawer.
+ * The Settings item at the foot of the page list and its menu of per-player
+ * settings: the theme, the handedness and the fret count. All three stay on
+ * this device and out of shared links. In the sidebar the menu opens to the
+ * right of the item; in the drawer, which has no room beside it, it opens
+ * above. `compact` matches the collapsed sidebar, which shows only the gear.
  */
-export default function SettingsMenu() {
+export default function SettingsMenu({
+  compact = false,
+  opens,
+}: {
+  compact?: boolean;
+  opens: 'right' | 'up';
+}) {
   const { theme, toggleTheme } = useTheme();
   const { leftHanded, toggleHandedness } = useHandedness();
   const { fretCount, setFretCount } = useFretCount();
@@ -107,6 +129,7 @@ export default function SettingsMenu() {
 
   return (
     <div
+      className="relative"
       // Keys pressed in the menu are not page shortcuts, and Escape closes only the
       // menu, not the drawer around it
       onKeyDown={(event) => {
@@ -121,13 +144,23 @@ export default function SettingsMenu() {
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={`p-2 sm:px-2.5 rounded-lg transition-colors duration-200 cursor-pointer ${open ? 'bg-gray-200 dark:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700'}`}
+        className={`
+          flex items-center gap-2 w-full h-8 rounded-lg text-sm transition-colors duration-150 cursor-pointer
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+          ${compact ? 'justify-center px-1' : 'px-3 text-left'}
+          ${
+            open
+              ? 'bg-white text-gray-900 font-medium shadow-sm ring-1 ring-gray-900/10 dark:bg-gray-800 dark:text-white dark:shadow-none dark:ring-white/10'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-900/5 dark:hover:bg-white/5'
+          }
+        `}
         aria-label="Settings"
         aria-expanded={open}
         aria-controls={menuId}
-        title="Settings"
+        title={compact ? 'Settings' : undefined}
       >
         <GearIcon />
+        {!compact && 'Settings'}
       </button>
       {open && (
         <div
@@ -135,11 +168,12 @@ export default function SettingsMenu() {
           id={menuId}
           role="group"
           aria-label="Settings"
-          className="
-            absolute left-0 bottom-full mb-2 z-30 w-64 p-3 space-y-3
+          className={`
+            absolute z-30 p-3 space-y-3
+            ${opens === 'right' ? 'left-full bottom-0 ml-6 w-72' : 'inset-x-0 bottom-full mb-2'}
             rounded-xl bg-white dark:bg-gray-800 shadow-xl
             ring-1 ring-gray-900/10 dark:ring-white/10
-          "
+          `}
         >
           <SettingRow
             label="Theme"
@@ -158,6 +192,7 @@ export default function SettingsMenu() {
           />
           <SettingRow
             label="Neck"
+            hint="Left-handed mirrors the neck and the chord box, and ← moves up the neck."
             options={[
               {
                 label: 'Right-handed',
@@ -173,12 +208,16 @@ export default function SettingsMenu() {
           />
           <SettingRow
             label="Frets"
+            hint="The chord dictionary stays on 21 frets."
             options={FRET_COUNTS.map((count) => ({
               label: String(count),
               selected: fretCount === count,
               onSelect: () => setFretCount(count),
             }))}
           />
+          <p className="pt-3 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
+            This device remembers each choice, and a shared link never changes them.
+          </p>
         </div>
       )}
     </div>
