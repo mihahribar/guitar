@@ -24,10 +24,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (page: AppPage) => {
+  const navigateTo = (page: AppPage, search = '') => {
     if (page !== currentPage) {
       const path = pathForPage(page);
-      window.history.pushState(null, '', path);
+      // The page reads its settings from the query when it mounts
+      window.history.pushState(null, '', `${path}${search}`);
       // GoatCounter only counts the first load by itself; missing when blocked
       window.goatcounter?.count?.({ path });
     }

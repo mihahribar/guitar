@@ -95,12 +95,12 @@ function encodeAll(state: ScalesState): URLSearchParams {
   });
 }
 
-function encodeScales(state: ScalesState): URLSearchParams {
+export function encodeScales(state: ScalesState): URLSearchParams {
   return withoutDefaults(encodeAll(state), encodeAll(createInitialScalesState()));
 }
 
 /** State from a link; anything unrecognised keeps its default */
-function decodeScales(params: URLSearchParams): ScalesState {
+export function decodeScales(params: URLSearchParams): ScalesState {
   const defaults = createInitialScalesState();
   const base: ScalesState = {
     ...defaults,

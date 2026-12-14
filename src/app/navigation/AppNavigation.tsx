@@ -5,6 +5,7 @@ import { SettingsHelp, SettingsHelpButton } from './SettingsHelp';
 import { useNavigation } from './navigationContext';
 import { initialSidebarCollapsed, NAV_GROUPS } from './navItems';
 import PageHeading from './PageHeading';
+import SeeAlsoMenu from './SeeAlsoMenu';
 import type { AppPage } from './pages';
 
 const SIDEBAR_STORAGE_KEY = 'guitar-app-sidebar-collapsed';
@@ -178,6 +179,9 @@ export default function AppNavigation() {
           <MenuIcon path={ICON_MENU} />
         </button>
         <PageHeading />
+        <div className="ml-auto">
+          <SeeAlsoMenu />
+        </div>
       </header>
 
       {/* Mobile: drawer */}
