@@ -24,7 +24,7 @@ import {
   scaleInSentence,
   spellRoot,
   spellScale,
-} from '../utils/scales';
+} from '@/shared/utils/scales';
 import FormulaStrip from './FormulaStrip';
 import ScaleSelect from './ScaleSelect';
 

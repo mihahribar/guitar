@@ -20,6 +20,7 @@ An interactive web application for learning various guitar system with a modular
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
 - **Chords** - Pick a chord to see its shapes up the neck, or tap frets on a chord box to get its name, with each string's note and interval and every other way to read the shape
+- **Song breakdown** - A song as a map of its parts, each with its chords, scales and tab, and the reason every note outside the scale works
 - **Rhythm Practice** - Interactive rhythm training with musical notation display, customizable BPM, and audio feedback
 - **Metronome** - 1-240 BPM with tap tempo, 1-12 beats per bar, an accented first beat, 12 subdivisions and a stop timer
 - **Shareable links** - Every page keeps its settings in the URL, so a teacher can send a link to an exact exercise

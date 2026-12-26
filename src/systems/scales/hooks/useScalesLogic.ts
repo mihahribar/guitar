@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { visibleByAnchor } from '@/shared/utils/anchoredSelection';
 import { centerFret, coverageMap, fretKey, fretSpan } from '@/shared/utils/fretPositions';
 import { buildNeckDots, type PatternNote } from '@/shared/utils/neckDots';
-import { POSITION_COLORS, SCALES } from '../constants/scales';
+import { POSITION_COLORS, SCALES } from '@/shared/constants/scales';
 import {
   buildPositions,
   displayDegree,
@@ -12,7 +12,7 @@ import {
   spellScale,
   type ScaleNote,
   type ScalePosition,
-} from '../utils/scales';
+} from '@/shared/utils/scales';
 import type { LabelMode, ScalesState } from './useScalesState';
 
 /** What a dot says under the current label mode */

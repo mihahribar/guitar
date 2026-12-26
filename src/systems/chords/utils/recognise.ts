@@ -16,7 +16,7 @@ import {
 } from '@/shared/utils/musicTheory';
 import { MAJOR_SCALE_FIFTHS, noteParam, notePosition } from '@/shared/utils/keys';
 import type { ChordShape, ChordSpec } from '@/shared/types/chordShape';
-import type { StringLabel } from '../types/chordBox';
+import type { StringLabel } from '@/shared/types/chordBox';
 import {
   CHORD_TYPES,
   GENERIC_INTERVAL_LABELS,

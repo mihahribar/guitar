@@ -50,6 +50,43 @@ body {
   width: calc((100% - 2rem) / 21);
 }
 
+/* A few frets on their own: they share the width equally, so no scrolling */
+.fretboard-box {
+  table-layout: fixed;
+}
+
+.fretboard-box .fret-label {
+  width: 2rem;
+}
+
+/* A song's neck on a phone: docked at the bottom of the screen while the tab scrolls
+   above it. A screen too short for both keeps the neck in the page. */
+@media (width < 64rem) and (height >= 32rem) {
+  .neck-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    margin-inline: -1rem;
+    padding: 0 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: white;
+    border-top: 1px solid rgb(0 0 0 / 0.12);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.08);
+  }
+
+  .dark .neck-dock {
+    background: var(--color-gray-900);
+    border-color: rgb(255 255 255 / 0.15);
+  }
+
+  .neck-dock section[aria-label='Guitar fretboard'] {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .neck-dock .fret-cell {
+    height: 1.625rem;
+  }
+}
+
 .string-row {
   margin-bottom: 0.75rem;
 }

@@ -12,7 +12,7 @@ import { buildCagedPositions, expandShapeFrets } from './cagedPositions';
 import { STANDARD_TUNING, getNoteAtFret } from './musicTheory';
 import { buildSequence as buildThreeNps } from '@/systems/three-nps/utils/threeNps';
 import { buildSequence as buildArpeggios } from '@/systems/arpeggios/utils/arpeggios';
-import { buildPositions, scaleById } from '@/systems/scales/utils/scales';
+import { buildPositions, scaleById } from '@/shared/utils/scales';
 
 /** The note a real guitar sounds at a string and fret, worked out by hand */
 const noteOnGuitar = (stringIndex: number, fret: number) =>

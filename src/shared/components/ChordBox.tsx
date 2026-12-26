@@ -22,7 +22,7 @@ import type { KeyboardEvent } from 'react';
 import { UI_CONSTANTS } from '@/shared/constants/fretboard';
 import { useHandedness } from '@/shared/hooks/handedness';
 import type { ChordShape } from '@/shared/types/chordShape';
-import type { StringLabel } from '../types/chordBox';
+import type { StringLabel } from '@/shared/types/chordBox';
 import {
   BOX_FRETS,
   columnOf,
@@ -31,7 +31,7 @@ import {
   STRING_COUNT,
   tapCell,
   tapNut,
-} from '../utils/chordBox';
+} from '@/shared/utils/chordBox';
 
 interface ChordBoxProps {
   /** One fret state per string, index 0 = high E */
@@ -66,7 +66,9 @@ const GRID_BOTTOM = TOP + BOX_FRETS * FRET_GAP;
 const WIDTH = NUMBER_MARGIN + GRID_WIDTH + PLAIN_MARGIN;
 /** Lane under the grid for dots below the window */
 const BELOW_Y = GRID_BOTTOM + 14;
-const HEIGHT = GRID_BOTTOM + 66;
+const LABELLED_HEIGHT = GRID_BOTTOM + 66;
+/** Without labels the box ends just below the lane for dots under the window */
+const PLAIN_HEIGHT = GRID_BOTTOM + 24;
 const DOT_RADIUS = 13;
 
 /** Vertical centre of window row 1-5; row 0 is above the nut */
@@ -95,6 +97,7 @@ function ChordBox({
   label,
 }: ChordBoxProps) {
   const editable = onShapeChange !== undefined;
+  const height = labels ? LABELLED_HEIGHT : PLAIN_HEIGHT;
   // Mirrored for a left-handed player: fret numbers on the right, low E last
   const { leftHanded } = useHandedness();
   const gridLeft = leftHanded ? PLAIN_MARGIN : NUMBER_MARGIN;
@@ -173,7 +176,7 @@ function ChordBox({
 
   const drawing = (
     <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      viewBox={`0 0 ${WIDTH} ${height}`}
       className="absolute inset-0 w-full h-full"
       {...(editable
         ? { 'aria-hidden': true }
@@ -306,7 +309,7 @@ function ChordBox({
   );
 
   return (
-    <div className="relative w-60 max-w-full" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
+    <div className="relative w-60 max-w-full" style={{ aspectRatio: `${WIDTH} / ${height}` }}>
       {drawing}
       {editable && (
         <div
@@ -318,13 +321,13 @@ function ChordBox({
         >
           {rows.map((row) => {
             const top = row === 0 ? 0 : TOP + (row - 1) * FRET_GAP;
-            const height = row === 0 ? TOP : FRET_GAP;
+            const rowHeight = row === 0 ? TOP : FRET_GAP;
             return (
               <div
                 key={row}
                 role="row"
                 className="absolute inset-x-0"
-                style={{ top: percent(top, HEIGHT), height: percent(height, HEIGHT) }}
+                style={{ top: percent(top, height), height: percent(rowHeight, height) }}
               >
                 {strings.map((string) => {
                   const fret = shape[string];

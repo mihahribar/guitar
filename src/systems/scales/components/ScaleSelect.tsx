@@ -1,4 +1,4 @@
-import { SCALE_FAMILIES, SCALES } from '../constants/scales';
+import { SCALE_FAMILIES, SCALES } from '@/shared/constants/scales';
 
 /** The PillSelect look, with the scales grouped by family */
 const selectClass =

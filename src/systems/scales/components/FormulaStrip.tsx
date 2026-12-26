@@ -1,5 +1,5 @@
-import type { ScaleDef } from '../constants/scales';
-import { degreeSemitones, displayDegree, spellScale } from '../utils/scales';
+import type { ScaleDef } from '@/shared/constants/scales';
+import { degreeSemitones, displayDegree, spellScale } from '@/shared/utils/scales';
 
 /** The twelve semitones above the root, as a degree when the scale skips them */
 const CHROMATIC = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];

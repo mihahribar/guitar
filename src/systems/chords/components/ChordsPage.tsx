@@ -9,7 +9,7 @@
  */
 
 import { accidentals } from '@/shared/utils/accidentals';
-import ChordBox from './ChordBox';
+import ChordBox from '@/shared/components/ChordBox';
 import InfoDetails, { type LegendRow } from '@/shared/components/InfoDetails';
 import ShortcutList, { type ShortcutGroup } from '@/shared/components/ShortcutList';
 import { Chevron } from '@/shared/components/NeckStepper';
@@ -20,7 +20,7 @@ import {
   toolbarStateClass,
 } from '@/shared/components/voicing/styles';
 import { useHandedness } from '@/shared/hooks/handedness';
-import { MAX_WINDOW_START } from '../utils/chordBox';
+import { MAX_WINDOW_START } from '@/shared/utils/chordBox';
 import { useChords } from '../hooks/useChords';
 import ChordPicker from './ChordPicker';
 import ChordResult from './ChordResult';

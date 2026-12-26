@@ -61,7 +61,7 @@ import {
   scaleById,
   scaleInSentence,
   type ScalePosition,
-} from '@/systems/scales/utils/scales';
+} from '@/shared/utils/scales';
 import { SEVENTHS } from '@/systems/sevenths/system';
 import { decodeThreeNps, encodeThreeNps } from '@/systems/three-nps/hooks/useThreeNpsState';
 import { MODES } from '@/systems/three-nps/constants';

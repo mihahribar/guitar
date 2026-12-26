@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SCALES } from '../constants/scales';
+import { SCALES } from '@/shared/constants/scales';
 import {
   buildPositions,
   degreeSemitones,
