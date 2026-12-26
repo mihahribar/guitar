@@ -90,6 +90,14 @@ describe('flash', () => {
     expect(flashScore(twice)).toBe(1);
   });
 
+  it('finds a repeated prompt at the fret that found it before', () => {
+    const cThenD = extendFlash(flashTap(newFlash(C_ON_A), 4, 3), D_ON_A);
+    const cAgain = extendFlash(flashTap(cThenD, 4, 5), C_ON_A);
+    const state = flashTap(cAgain, 4, 3);
+    expect(flashScore(state)).toBe(3);
+    expect(state.mistakes).toBe(0);
+  });
+
   it('counts a wrong tap', () => {
     const state = flashTap(newFlash(C_ON_A), 5, 8);
     expect(state.miss).toBe('5-8');

@@ -176,18 +176,19 @@ export function currentTarget(state: FlashState): Target {
 
 /**
  * Judge a tap against the current prompt. Its note on its string finds it, at
- * any fret; a tap on a found position changes nothing; any other tap is a mistake.
+ * any fret, also one that found an earlier prompt; any other tap on a found
+ * position changes nothing; the rest are mistakes.
  */
 export function flashTap(state: FlashState, stringIndex: number, fret: number): FlashState {
   const key = fretKey(stringIndex, fret);
-  if (state.found.includes(key)) return { ...state, miss: null };
   const index = state.found.indexOf(null);
-  if (index === -1 || !sameTarget(state.targets[index], { stringIndex, pc: noteAt(key) })) {
-    return { ...state, miss: key, mistakes: state.mistakes + 1 };
+  if (index !== -1 && sameTarget(state.targets[index], { stringIndex, pc: noteAt(key) })) {
+    const found = [...state.found];
+    found[index] = key;
+    return { ...state, found, miss: null };
   }
-  const found = [...state.found];
-  found[index] = key;
-  return { ...state, found, miss: null };
+  if (state.found.includes(key)) return { ...state, miss: null };
+  return { ...state, miss: key, mistakes: state.mistakes + 1 };
 }
 
 /** Ask the next prompt, after the current one is found */
