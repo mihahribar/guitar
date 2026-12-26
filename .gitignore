@@ -28,3 +28,6 @@ coverage
 
 # Playwright MCP screenshots and snapshots
 .playwright-mcp
+
+# The player's own tabs: copyrighted, never commit
+/songs/

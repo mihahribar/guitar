@@ -105,6 +105,17 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    heading: 'Songs',
+    items: [
+      {
+        page: 'songs',
+        label: 'Song breakdown',
+        shortLabel: 'Songs',
+        description: 'A song part by part: its chords, its scales and why they work',
+      },
+    ],
+  },
+  {
     heading: 'Practice',
     items: [
       {

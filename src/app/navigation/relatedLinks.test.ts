@@ -18,7 +18,7 @@ import {
   encodeProgression,
 } from '@/systems/progressions/utils/progressionState';
 import { decodeScales, encodeScales } from '@/systems/scales/hooks/useScalesState';
-import { buildPositions, scaleById } from '@/systems/scales/utils/scales';
+import { buildPositions, scaleById } from '@/shared/utils/scales';
 import { SEVENTHS } from '@/systems/sevenths/system';
 import { decodeThreeNps, encodeThreeNps } from '@/systems/three-nps/hooks/useThreeNpsState';
 import { TRIADS } from '@/systems/triads/system';
