@@ -16,7 +16,7 @@ import {
   absoluteOpenPitches,
   getNoteAtFret,
 } from '@/shared/utils/musicTheory';
-import { SCALES, type ScaleDef } from '../constants/scales';
+import { SCALES, type ScaleDef } from '@/shared/constants/scales';
 
 const OCTAVE = FRETBOARD_CONSTANTS.CHROMATIC_OCTAVE;
 const OPEN_PITCHES = absoluteOpenPitches(STANDARD_TUNING);

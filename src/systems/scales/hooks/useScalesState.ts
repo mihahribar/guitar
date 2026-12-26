@@ -13,14 +13,14 @@ import {
   parseRoot,
   withoutDefaults,
 } from '@/shared/utils/urlParams';
-import { DEFAULT_SCALE_ID, SCALES } from '../constants/scales';
+import { DEFAULT_SCALE_ID, SCALES } from '@/shared/constants/scales';
 import {
   buildPositions,
   positionIds,
   scaleById,
   type PositionSystem,
   type ScalePosition,
-} from '../utils/scales';
+} from '@/shared/utils/scales';
 
 export type LabelMode = 'degrees' | 'notes' | 'none';
 

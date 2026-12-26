@@ -23,6 +23,8 @@ interface FretboardDisplayProps {
    * No-op when undefined or when the table already fits the container.
    */
   scrollToFret?: number;
+  /** Draw only these frets, first to last, every one numbered; the whole neck when left out */
+  fretRange?: readonly [number, number];
   /** A toolbar continues the card, so the card leaves its bottom edge to it (see `Toolbar`) */
   joined?: boolean;
   /**
@@ -82,6 +84,7 @@ function FretboardDisplay({
   ariaLabel,
   scrollToFret,
   onFretSelect,
+  fretRange,
   joined = false,
 }: FretboardDisplayProps) {
   const dotAt = (si: StringIndex, fi: FretNumber) => neck.get(fretKey(si, fi));
@@ -93,7 +96,9 @@ function FretboardDisplay({
   // Left-handed, the frets run from the last to 1 and the string labels sit right of the neck
   const { leftHanded } = useHandedness();
   const { fretCount } = useFretCount();
-  const frets = fretOrder(leftHanded, fretCount);
+  const frets = fretOrder(leftHanded, fretCount).filter(
+    (fret) => !fretRange || (fret >= fretRange[0] && fret <= fretRange[1])
+  );
 
   // Smooth-scroll the active fret into the horizontal center of the viewport when
   // `scrollToFret` changes. No-op if the table already fits inside the container, so
@@ -324,13 +329,18 @@ function FretboardDisplay({
       aria-label="Guitar fretboard"
     >
       <div ref={scrollContainerRef} className="overflow-x-auto">
-        <table className="fretboard-grid w-full border-collapse" role="grid" aria-label={ariaLabel}>
+        <table
+          className={`${fretRange ? 'fretboard-box' : 'fretboard-grid'} w-full border-collapse`}
+          role="grid"
+          aria-label={ariaLabel}
+        >
           <thead>
             <tr>
               {!leftHanded && <th className="fret-label w-8"></th>}
               {frets.map((fret) => (
                 <th key={fret} className="text-center pb-2 relative">
-                  {(UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fret) && (
+                  {(fretRange ||
+                    (UI_CONSTANTS.FRET_MARKERS as readonly number[]).includes(fret)) && (
                     <div className="text-xs text-gray-400 dark:text-gray-500 font-mono">{fret}</div>
                   )}
                 </th>

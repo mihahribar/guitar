@@ -6,7 +6,7 @@ import {
   setString,
   tapCell,
   tapNut,
-} from './chordBox';
+} from '@/shared/utils/chordBox';
 import type { ChordShape } from '@/shared/types/chordShape';
 
 // Index 0 = high E. C major, x32010 written low to high

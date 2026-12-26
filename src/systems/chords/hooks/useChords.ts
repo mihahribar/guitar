@@ -5,7 +5,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useUrlSync } from '@/shared/hooks/useUrlSync';
-import { fittingWindowStart } from '../utils/chordBox';
+import { fittingWindowStart } from '@/shared/utils/chordBox';
 import type { ChordShape, ChordSpec } from '@/shared/types/chordShape';
 import { chordName, recognise } from '../utils/recognise';
 import { findVoicings, nearestShape, shapePosition } from '@/shared/utils/chordShapes';
