@@ -8,6 +8,7 @@ const VIEWPORT_MARGIN = 8;
  * Whether a page's info overlay is open, with the refs and id that tie its
  * button to it. Escape or a press outside the two closes it. The overlay opens
  * upwards, so it is capped at the room above its bottom edge and scrolls past it.
+ * The page's scroll padding, set while a bar covers the top, is not free room.
  */
 export function useInfoOverlay() {
   const [open, setOpen] = useState(false);
@@ -19,7 +20,9 @@ export function useInfoOverlay() {
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
     if (!open || !overlay) return;
-    overlay.style.maxHeight = `${overlay.getBoundingClientRect().bottom - VIEWPORT_MARGIN}px`;
+    const covered = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const room = overlay.getBoundingClientRect().bottom - covered - VIEWPORT_MARGIN;
+    overlay.style.maxHeight = `${room}px`;
   }, [open]);
   const id = useId();
   return { open, toggle, buttonRef, overlayRef, id };

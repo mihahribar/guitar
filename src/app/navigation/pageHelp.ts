@@ -13,6 +13,7 @@ import { SEVENTHS_HELP } from '@/systems/sevenths/constants/help';
 import { THREE_NPS_HELP } from '@/systems/three-nps/constants/help';
 import { SCALES_HELP } from '@/systems/scales/constants/help';
 import { TRIADS_HELP } from '@/systems/triads/constants/help';
+import { PRACTICE_HELP } from '../practice/help';
 import type { AppPage } from './pages';
 
 /** The explanation the ⓘ beside each page's title opens */
@@ -31,4 +32,5 @@ export const PAGE_HELP: Record<AppPage, HelpContent> = {
   intervals: INTERVALS_HELP,
   scales: SCALES_HELP,
   find: FIND_NOTES_HELP,
+  practice: PRACTICE_HELP,
 };

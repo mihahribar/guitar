@@ -360,7 +360,7 @@ describe('relatedLinks', () => {
   });
 
   it('returns nothing for pages with nothing related', () => {
-    for (const page of ['rhythm', 'metronome', 'find'] as const) {
+    for (const page of ['rhythm', 'metronome', 'find', 'practice'] as const) {
       expect(hasRelatedLinks(page)).toBe(false);
       expect(relatedLinks(page, '?key=C')).toEqual([]);
     }

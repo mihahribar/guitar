@@ -108,6 +108,12 @@ export const NAV_GROUPS: NavGroup[] = [
     heading: 'Practice',
     items: [
       {
+        page: 'practice',
+        label: 'My practice',
+        shortLabel: 'Mine',
+        description: 'Your weekly practice plan, one guided session a day',
+      },
+      {
         page: 'rhythm',
         label: 'Rhythm',
         shortLabel: 'Rhythm',

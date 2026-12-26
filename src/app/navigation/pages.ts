@@ -14,6 +14,7 @@ export const APP_PAGES = [
   'intervals',
   'scales',
   'find',
+  'practice',
 ] as const;
 
 export type AppPage = (typeof APP_PAGES)[number];
