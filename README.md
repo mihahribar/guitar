@@ -20,6 +20,7 @@ An interactive web application for learning various guitar system with a modular
 - **Scale Overlay** - Overlay any of the supported scales and modes over the chord shapes
 - **All Notes Display** - Toggle to show natural note names (E, F, G, A, B, C, D) on all fret positions for fretboard navigation
 - **Chords** - Pick a chord to see its shapes up the neck, or tap frets on a chord box to get its name, with each string's note and interval and every other way to read the shape
+- **My practice** - A weekly practice plan built from five questions, with a guided session a day: each step opens its page already set up, with a countdown and one short instruction
 - **Rhythm Practice** - Interactive rhythm training with musical notation display, customizable BPM, and audio feedback
 - **Metronome** - 1-240 BPM with tap tempo, 1-12 beats per bar, an accented first beat, 12 subdivisions and a stop timer
 - **Shareable links** - Every page keeps its settings in the URL, so a teacher can send a link to an exact exercise
@@ -175,6 +176,14 @@ set their own floor in that range; CI runs Node 24).
 - **Shift + Arrow Keys (←/→)**: Move the starting chord down/up the neck
 - **Arrow Keys (↑/↓)**: Move to the string set toward the high/low strings
 
+### My practice
+
+- Click "My practice" and answer five questions: your level, your goal, your topics, your practice days and how long a day lasts
+- Press "Start practice" to play today's routine. A bar shows the step, what to play and the time left, and Next opens the following step
+- Open any day of the week to see its steps, start it, or change its topics and minutes
+- "Change setup" asks the questions again and replaces the plan
+- The plan, the finished days and the minutes stay in this browser. The Share link carries the plan and nothing else
+
 ### Rhythm Practice
 
 - Click "Rhythm" to access the rhythm training system
@@ -214,7 +223,7 @@ set their own floor in that range; CI runs Node 24).
 ### Sharing a Setup
 
 Every page has its own address (`/caged/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`,
-`/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`), and the
+`/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`, `/practice/`), and the
 address bar always holds the page's current settings. Set up an exercise, then press the share
 button in the top bar: it opens the share sheet on phones and copies the link everywhere else.
 Opening the link restores the same setup, and reloading the page keeps yours.
@@ -234,6 +243,7 @@ Settings left at their defaults are left out of the link. Links can also be writ
 | Progressions        | `q` major/minor, `chords` (3 or 7), `prog` degrees 1-7 joined by `-`, `set` (a Triads or 7ths set), `at` first chord's fret       | `/progressions/?key=Bb&chords=7&prog=2-5-1&set=dgbe`         |
 | Rhythm              | `bpm`, `panels` four pattern ids, `pool` pattern ids (or `none`), `random=1`, `audio=1`, `metronome=0`                            | `/rhythm/?bpm=80&panels=quarter,two-eighths,triplet,quarter` |
 | Notes               | `notes=1` note names                                                                                                              | `/notes/?key=Bb&notes=1`                                     |
+| My practice         | `type` (open, barre, shredder), `goal` (songs, solos, neck), `topics`, `min`, and `mon` to `sun` as steps with minutes            | `/practice/?mon=warmup.3,rhythm.2,chords.7,find.3`           |
 
 Anything the app doesn't recognise falls back to its default, and `at` (the fret the selection
 sits near) snaps to the nearest real position.
@@ -257,6 +267,7 @@ This project features a **modular multi-system architecture** designed for scala
 ```
 src/
 ├── app/                    # App shell: error boundary, theme, page navigation
+│   ├── practice/          # Practice plan: setup, week, session bar, exercise table (+ tests)
 │   ├── theme/             # Theme context, provider and toggle
 │   └── navigation/        # Page list and paths, navigation context, top bar
 ├── shared/                 # Reusable components, utilities, and types

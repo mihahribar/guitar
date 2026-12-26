@@ -2,7 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 're
 import { useDismiss } from '@/shared/hooks/dismiss';
 import { useFretCount } from '@/shared/hooks/fretCount';
 import { useNavigation } from './navigationContext';
-import { hasRelatedLinks, type AppPage } from './pages';
+import { hasRelatedLinks } from './pages';
 import type { RelatedLink } from './relatedLinks';
 
 /**
@@ -48,11 +48,11 @@ function isPlainClick(event: MouseEvent) {
  * they carry the current settings. Pages with nothing related hide the button.
  */
 export default function SeeAlsoMenu() {
-  const { currentPage, navigateTo } = useNavigation();
+  const { currentPage, visit, navigateTo } = useNavigation();
   const { fretCount } = useFretCount();
-  // The page the menu was opened on, so moving to another page closes it
-  const [openOn, setOpenOn] = useState<{ page: AppPage; links: RelatedLink[] } | null>(null);
-  const open = openOn?.page === currentPage;
+  // The page load the menu was opened on, so moving to another page or setup closes it
+  const [openOn, setOpenOn] = useState<{ visit: number; links: RelatedLink[] } | null>(null);
+  const open = openOn?.visit === visit;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   // Stable across renders, so useDismiss does not re-subscribe on each one
@@ -72,10 +72,10 @@ export default function SeeAlsoMenu() {
       return;
     }
     // Read the settings now, before the page can change them
-    const page = currentPage;
     const search = window.location.search;
     loadRelatedLinks().then(
-      ({ relatedLinks }) => setOpenOn({ page, links: relatedLinks(page, search, fretCount) }),
+      ({ relatedLinks }) =>
+        setOpenOn({ visit, links: relatedLinks(currentPage, search, fretCount) }),
       // A chunk missing after a deploy leaves the menu closed, and the next click tries again
       () => undefined
     );

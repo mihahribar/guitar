@@ -166,3 +166,22 @@ body {
 .tempo-slider:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 3px var(--color-blue-300);
 }
+
+/* Keeps a focused control clear of the practice session bar, which covers the
+   bottom of the screen on a phone and the top on a wide one. The bar is one row
+   from 64rem, and stacked below that */
+html:has([data-session-bar]) {
+  scroll-padding-bottom: 12rem;
+}
+
+@media (width >= 48rem) {
+  html:has([data-session-bar]) {
+    scroll-padding: 12rem 0 0;
+  }
+}
+
+@media (width >= 64rem) {
+  html:has([data-session-bar]) {
+    scroll-padding-top: 8rem;
+  }
+}

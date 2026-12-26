@@ -1,7 +1,7 @@
 # Fretboard Lab
 
 React + TypeScript app for learning guitar: CAGED chord shapes (major and minor), three-notes-per-string
-scales, any scale in CAGED or notes-per-string positions, triads, seventh chords, triad and seventh arpeggios, a chord dictionary and finder, a note explorer, interval shapes, a circle of fifths, chord progressions in a key, note-finding games, rhythm practice and a metronome. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
+scales, any scale in CAGED or notes-per-string positions, triads, seventh chords, triad and seventh arpeggios, a chord dictionary and finder, a note explorer, interval shapes, a circle of fifths, chord progressions in a key, note-finding games, rhythm practice, a metronome and a weekly practice plan. Live at [guitar.hribar.org](https://guitar.hribar.org); every push to `main`
 deploys to GitHub Pages.
 
 System-specific notes live in `src/systems/<system>/CLAUDE.md`.
@@ -33,7 +33,7 @@ changing any of them:
 
 ## Shareable URLs
 
-Every page has its own path (`/caged/`, `/scales/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`, `/intervals/`, `/find/`) and keeps
+Every page has its own path (`/caged/`, `/scales/`, `/3nps/`, `/triads/`, `/sevenths/`, `/arpeggios/`, `/chords/`, `/fifths/`, `/progressions/`, `/rhythm/`, `/metronome/`, `/notes/`, `/intervals/`, `/find/`, `/practice/`) and keeps
 its settings in the query string, so a teacher can send a link to an exact setup.
 
 - **Paths**: GitHub Pages has no SPA fallback, so a Vite plugin in `vite.config.ts` emits an
@@ -50,6 +50,26 @@ its settings in the query string, so a teacher can send a link to an exact setup
   page's own decoder and writes each link with the target's own encoder. It carries a key,
   quality or position only when both pages mean the same thing by it. A page missing from
   its `SOURCES` hides the button.
+
+## Practice plan
+
+`/practice/` ("My practice") lives in `src/app/practice/`, in the app layer, because its steps open
+every system's page. It may import from systems. Systems never import from it.
+
+- **The plan link is public**: `planUrl.ts` writes each day in full (`mon=warmup.5,rhythm.5,caged.8,find.4`),
+  so a change to `buildPlan` never alters a link already sent. The step kinds, type ids and goal ids in
+  `types.ts` are part of the format. The link never carries the log.
+- **Opening a link**: a plan that differs from the saved one is shown first, and `usePracticePlan`
+  leaves the address alone until the learner decides. Otherwise the address holds the saved plan.
+- **Exercises are a table**: a row in `exercises.ts` names a page, its settings in that page's own link
+  format, and one instruction. A renamed param or id on a page needs the same change there.
+  `sessionSteps` picks the row from the week, the weekday and the plan's days that hold that kind, so an
+  edit to one day can move the exercises of another. The page shows the same steps that Start opens.
+- **Storage**: three localStorage keys in `storage.ts` hold the plan as its link query, the open session
+  and a 60-day log. Reads validate and never throw.
+- **Session**: `sessionStore.ts` keeps the clock outside React. Nothing moves on at zero, a reload brings
+  the session back paused, and it closes when its local day ends. Finish marks today done. End session
+  keeps the minutes only.
 
 ## Left-handed mode
 

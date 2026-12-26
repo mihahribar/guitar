@@ -224,7 +224,7 @@ export default function AppNavigation() {
       {/* Desktop: sidebar */}
       <aside
         className={`
-          hidden md:flex flex-col shrink-0 sticky top-0 z-20 h-dvh p-3 gap-3
+          hidden md:flex flex-col shrink-0 sticky top-0 z-[45] h-dvh p-3 gap-3
           bg-gray-50 dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700
           transition-[width] duration-200
           ${collapsed ? 'w-20' : 'w-56'}
